@@ -217,9 +217,31 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                             <?= htmlspecialchars((string) $dept['name']) ?>
                         </h3>
 
-                        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7; margin-bottom: 20px;">
+                        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
                             <?= htmlspecialchars((string) $dept['description']) ?>
                         </p>
+
+                        <?php 
+                        $deptCourses = !empty($dept['courses_json']) ? (is_array($dept['courses_json']) ? $dept['courses_json'] : json_decode((string)$dept['courses_json'], true)) : [];
+                        ?>
+                        <?php if (!empty($deptCourses) && is_array($deptCourses)): ?>
+                            <div style="margin-bottom: 18px; padding: 12px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                <div style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: #0284c7; margin-bottom: 8px;">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <path d="M10 2v7.31M14 9.3V1.99M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0"/>
+                                    </svg>
+                                    <span>المعامل والمقررات التخصصية المعتمدة:</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                    <?php foreach ($deptCourses as $c): ?>
+                                        <span style="font-size: 0.76rem; font-weight: 700; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px;">
+                                            <span style="color: #059669; font-family: monospace; font-size: 0.72rem; font-weight: 800;"><?= htmlspecialchars((string)($c['code'] ?? '')) ?></span>
+                                            <span><?= htmlspecialchars((string)($c['name'] ?? '')) ?></span>
+                                        </span>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div style="border-top: 1px solid #f1f5f9; padding-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #64748b;">

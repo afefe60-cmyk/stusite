@@ -13,6 +13,7 @@ final class Storage
         $this->database->initializeSchema();
         $this->seedFromLegacyIfNeeded();
         $this->seedDepartmentsIfNeeded();
+        $this->enrichSpecializedDepartmentsIfNeeded();
         $this->enrichCollegesLocationIfNeeded();
         $this->seedDeanshipsIfNeeded();
         $this->seedAdministrationsIfNeeded();
@@ -53,7 +54,7 @@ final class Storage
                  ORDER BY created_at ASC, id ASC'
             ),
             'departments' => $this->fetchAll(
-                'SELECT id, college_slug, name, degree, duration, description, created_at
+                'SELECT id, college_slug, name, degree, duration, description, courses_json, created_at
                  FROM departments
                  ORDER BY id ASC'
             ),
@@ -212,7 +213,7 @@ final class Storage
     public function getDepartments(string $collegeSlug): array
     {
         $stmt = $this->database->pdo()->prepare(
-            'SELECT id, college_slug, name, degree, duration, description, created_at
+            'SELECT id, college_slug, name, degree, duration, description, courses_json, created_at
              FROM departments
              WHERE college_slug = :slug
              ORDER BY id ASC'
@@ -226,8 +227,8 @@ final class Storage
     public function addDepartment(array $payload): void
     {
         $stmt = $this->database->pdo()->prepare(
-            'INSERT INTO departments (college_slug, name, degree, duration, description)
-             VALUES (:college_slug, :name, :degree, :duration, :description)'
+            'INSERT INTO departments (college_slug, name, degree, duration, description, courses_json)
+             VALUES (:college_slug, :name, :degree, :duration, :description, :courses_json)'
         );
         $stmt->execute([
             'college_slug' => (string) ($payload['college_slug'] ?? ''),
@@ -235,6 +236,7 @@ final class Storage
             'degree' => (string) ($payload['degree'] ?? 'بكالوريوس'),
             'duration' => (string) ($payload['duration'] ?? '4 سنوات'),
             'description' => (string) ($payload['description'] ?? ''),
+            'courses_json' => !empty($payload['courses_json']) ? (is_array($payload['courses_json']) ? json_encode($payload['courses_json'], JSON_UNESCAPED_UNICODE) : (string) $payload['courses_json']) : null,
         ]);
 
         $this->cache = null;
@@ -894,6 +896,366 @@ final class Storage
 
         foreach ($defaultDepartments as $dept) {
             $stmt->execute($dept);
+        }
+    }
+
+    private function enrichSpecializedDepartmentsIfNeeded(): void
+    {
+        $pdo = $this->database->pdo();
+
+        try {
+            $deptCols = $pdo->query('SHOW COLUMNS FROM departments')->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('courses_json', $deptCols, true)) {
+                $pdo->exec('ALTER TABLE departments ADD COLUMN courses_json TEXT NULL AFTER description');
+            }
+        } catch (\Throwable) {}
+
+        $count = (int) $pdo->query("SELECT COUNT(*) FROM departments WHERE college_slug = 'aljerf'")->fetchColumn();
+        if ($count > 0) {
+            return;
+        }
+
+        $specializedDepartments = [
+            // 1. كلية الجريف شرق التقانية
+            [
+                'college_slug' => 'aljerf',
+                'name' => 'قسم هندسة الاتصالات والشبكات',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة (B.Tech)',
+                'duration' => '4 سنوات (8 فصول دراسية)',
+                'description' => 'إعداد مهندسين تقانيين في مجالات هندسة الاتصالات اللاسلكية، شبكات الألياف الضوئية، معالجة الإشارات الرقمية، وأنظمة الاتصالات الصناعية والفضائية.',
+                'courses' => [
+                    ['code' => 'ELE-311', 'name' => 'معمل هندسة الاتصالات اللاسلكية'],
+                    ['code' => 'ENG-302', 'name' => 'معالجة الإشارات الرقمية (DSP)'],
+                    ['code' => 'NET-322', 'name' => 'أمن الشبكات والبروتوكولات الصناعية'],
+                    ['code' => 'ELE-221', 'name' => 'الكهرومغناطيسية والموجات الدقيقة'],
+                ]
+            ],
+            [
+                'college_slug' => 'aljerf',
+                'name' => 'قسم القوى والآلات الكهربائية',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة (B.Tech)',
+                'duration' => '4 سنوات',
+                'description' => 'تخريج كوادر متخصصة في محطات توليد ونقل الطاقة الكهربائية، التمديدات الصناعية الكبرى، محطات التحويل والشبكات الذكية.',
+                'courses' => [
+                    ['code' => 'ELE-313', 'name' => 'ورشة التمديدات والتحكم الآلي (PLC)'],
+                    ['code' => 'ELE-325', 'name' => 'الطاقة المتجددة والخلايا الكهروضوئية'],
+                    ['code' => 'ELE-222', 'name' => 'معمل الإلكترونيات الصناعية المتقدمة'],
+                ]
+            ],
+            [
+                'college_slug' => 'aljerf',
+                'name' => 'قسم التحكم والآلات الدقيقة',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة (B.Tech)',
+                'duration' => '4 سنوات',
+                'description' => 'هندسة نظم التحكم الآلي الصناعي، المتحكمات المنطقية المبرمجة، الروبوتات الصناعية، وأجهزة القياس والمعايرة الدقيقة في المصانع.',
+                'courses' => [
+                    ['code' => 'COM-223', 'name' => 'شبكات الحاسوب الصناعية (SCADA)'],
+                    ['code' => 'INS-312', 'name' => 'معمل أجهزة القياس والتحكم التناسبي'],
+                    ['code' => 'ROB-401', 'name' => 'تطبيقات الأتمتة والروبوتات الصناعية'],
+                ]
+            ],
+            [
+                'college_slug' => 'aljerf',
+                'name' => 'قسم تكنولوجيا السيارات والمحركات',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة (B.Tech)',
+                'duration' => '4 سنوات',
+                'description' => 'هندسة وتكنولوجيا محركات الديزل والبنزين، تشخيص أعطال السيارات بالحاسوب، والتحول نحو المركبات الهجينة والكهربائية الحديثة.',
+                'courses' => [
+                    ['code' => 'AUT-211', 'name' => 'معمل الفحص والتشخيص الحاسوبي للمركبات (OBD)'],
+                    ['code' => 'AUT-315', 'name' => 'ورشة أنظمة الحقن الإلكتروني والمحركات الهجينة'],
+                    ['code' => 'AUT-402', 'name' => 'هندسة نقل القدرة وديناميكا السيارات'],
+                ]
+            ],
+            [
+                'college_slug' => 'aljerf',
+                'name' => 'قسم التبريد والتكييف الصناعي',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة (B.Tech)',
+                'duration' => '4 سنوات',
+                'description' => 'تصميم وتشغيل وصيانة منظومات التبريد المركزي والتجاري، غرف التجميد والتبريد للمنتجات الغذائية والدوائية، ومحطات التكييف الكبرى.',
+                'courses' => [
+                    ['code' => 'REF-210', 'name' => 'معمل الثرموديناميكا ودورات التبريد'],
+                    ['code' => 'HVAC-320', 'name' => 'ورشة أنظمة التكييف المركزي والمبردات المائية (Chillers)'],
+                    ['code' => 'REF-405', 'name' => 'التحكم الآلي وترشيد الطاقة في مجمعات التبريد'],
+                ]
+            ],
+            [
+                'college_slug' => 'aljerf',
+                'name' => 'قسم التصنيع الميكانيكي والإنتاج (CNC)',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة (B.Tech)',
+                'duration' => '4 سنوات',
+                'description' => 'التشغيل الميكانيكي المتقدم، برمجة ماكينات التحكم الرقمي بالحاسوب (CNC)، والتصميم والنمذجة بمساعدة الحاسوب (CAD/CAM).',
+                'courses' => [
+                    ['code' => 'MEC-215', 'name' => 'ورشة الخراطة والتشغيل الدقيق للمعادن'],
+                    ['code' => 'CNC-330', 'name' => 'معمل برمجة وتشغيل ماكينات CNC وCAD/CAM'],
+                    ['code' => 'MFG-410', 'name' => 'هندسة المواد وضبط الجودة الصناعية'],
+                ]
+            ],
+            [
+                'college_slug' => 'aljerf',
+                'name' => 'قسم هندسة البرمجيات وتطوير الويب',
+                'degree' => 'بكالوريوس الشرف في تكنولوجيا المعلومات',
+                'duration' => '4 سنوات',
+                'description' => 'تصميم وهندسة البرمجيات المؤسسية، تطوير الأنظمة والتطبيقات السحابية، أمن التطبيقات، وإدارة مشاريع التحول الرقمي.',
+                'courses' => [
+                    ['code' => 'SWE-212', 'name' => 'معمل هندسة وتطوير النظم البرمجية الكاملة'],
+                    ['code' => 'DB-314', 'name' => 'قواعد البيانات الموزعة والحوسبة السحابية'],
+                    ['code' => 'SEC-415', 'name' => 'أمن البرمجيات واختبار الاختراق'],
+                ]
+            ],
+            [
+                'college_slug' => 'aljerf',
+                'name' => 'قسم الشبكات وأمن المعلومات',
+                'degree' => 'بكالوريوس الشرف في تكنولوجيا المعلومات',
+                'duration' => '4 سنوات',
+                'description' => 'بناء وإدارة البنى التحتية للشبكات المتقدمة، الأمن السيبراني، حماية الخوادم، والتحقيق الجنائي الرقمي.',
+                'courses' => [
+                    ['code' => 'NET-301', 'name' => 'معمل توجيه وتبديل الشبكات المتقدمة (Cisco/CCNA)'],
+                    ['code' => 'CYB-340', 'name' => 'معمل الأمن السيبراني وجدران الحماية'],
+                    ['code' => 'SRV-412', 'name' => 'إدارة الخوادم الافتراضية والأنظمة السحابية'],
+                ]
+            ],
+
+            // 2. كلية بورتسودان التقانية
+            [
+                'college_slug' => 'port-sudan',
+                'name' => 'قسم صيانة المحركات والآلات البحرية',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة البحرية',
+                'duration' => '4 سنوات',
+                'description' => 'تشغيل وصيانة محركات الديزل البحرية العملاقة، التوربينات والمراجل البخارية، ومحطات القوى المساعدة على متن السفن والناقلات.',
+                'courses' => [
+                    ['code' => 'MAR-201', 'name' => 'معمل محركات الديزل البحرية وأنظمة الوقود'],
+                    ['code' => 'MAR-310', 'name' => 'ورشة الآلات المساعدة والمضخات البحرية'],
+                    ['code' => 'MAR-420', 'name' => 'محاكاة غرف المحركات البحرية والمحاور'],
+                ]
+            ],
+            [
+                'college_slug' => 'port-sudan',
+                'name' => 'قسم تقنية الموانئ واللوجستيات البحرية',
+                'degree' => 'بكالوريوس تكنولوجيا إدارة الموانئ',
+                'duration' => '4 سنوات',
+                'description' => 'إدارة أرصفة الموانئ، مناولة وتخزين الحاويات، سلاسل الإمداد اللوجستية البحرية، وإجراءات السلامة والأمن البحري الدولي (ISPS Code).',
+                'courses' => [
+                    ['code' => 'PRT-215', 'name' => 'تشغيل محطات الحاويات ومعدات التفريغ'],
+                    ['code' => 'LOG-320', 'name' => 'سلاسل التوريد واللوجستيات البحرية الدولية'],
+                    ['code' => 'SAF-401', 'name' => 'السلامة البحرية والامتثال لمعايير IMO وISPS'],
+                ]
+            ],
+            [
+                'college_slug' => 'port-sudan',
+                'name' => 'قسم الاتصالات والملاحة البحرية والصناعية',
+                'degree' => 'بكالوريوس الشرف في الهندسة الإلكترونية',
+                'duration' => '4 سنوات',
+                'description' => 'أنظمة الرادار، السونار، وأجهزة التوجيه الملاحي الفضائي (GPS/ECDIS)، وشبكات الاستغاثة والسلامة البحرية (GMDSS).',
+                'courses' => [
+                    ['code' => 'NAV-302', 'name' => 'معمل أجهزة الرادار والملاحة الإلكترونية (ECDIS)'],
+                    ['code' => 'COM-318', 'name' => 'أنظمة الاتصالات البحرية والاستغاثة العالمية (GMDSS)'],
+                    ['code' => 'SAT-412', 'name' => 'الاتصالات الفضائية البحرية وتتبع السفن (AIS)'],
+                ]
+            ],
+            [
+                'college_slug' => 'port-sudan',
+                'name' => 'قسم القوى الكهربائية ومعدات الموانئ الساحلية',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة الكهربائية',
+                'duration' => '4 سنوات',
+                'description' => 'صيانة الأوناش العملاقة (Gantry Cranes)، شبكات الضغط العالي بمحطات الموانئ، والأنظمة الكهربائية الساحلية المقاومة للملوحة.',
+                'courses' => [
+                    ['code' => 'PRT-311', 'name' => 'كهرباء الأوناش والروافع الجسرية بالموانئ'],
+                    ['code' => 'ELE-340', 'name' => 'الحماية الكاثودية ومنع التآكل الكهروكيميائي'],
+                ]
+            ],
+            [
+                'college_slug' => 'port-sudan',
+                'name' => 'قسم نظم المعلومات البحرية والجمركية',
+                'degree' => 'بكالوريوس تقنية المعلومات',
+                'duration' => '4 سنوات',
+                'description' => 'الأنظمة الرقمية للتخليص الجمركي، التتبع الآلي للشحنات، وأمن البيانات وشبكات الاتصال في الموانئ والمنافذ البحرية.',
+                'courses' => [
+                    ['code' => 'CUS-210', 'name' => 'النظم الإلكترونية لإدارة الموانئ والجمارك'],
+                    ['code' => 'NET-325', 'name' => 'شبكات البيانات الساحلية وتأمين المنافذ الرقمية'],
+                ]
+            ],
+
+            // 3. كلية كسلا التقانية
+            [
+                'college_slug' => 'computer-science',
+                'name' => 'قسم المساحة ونظم المعلومات الجغرافية (GIS)',
+                'degree' => 'بكالوريوس تكنولوجيا المساحة',
+                'duration' => '4 سنوات',
+                'description' => 'الرفع المساحي الطبوغرافي والهندسي باستخدام المحطة الشاملة (Total Station)، تقنيات GPS، والاستشعار عن بعد في تخطيط المدن والمشاريع.',
+                'courses' => [
+                    ['code' => 'SUR-201', 'name' => 'معمل المساحة الطبوغرافية والمحطة الشاملة (Total Station)'],
+                    ['code' => 'GIS-310', 'name' => 'معمل نظم المعلومات الجغرافية والتحليل المكاني (ArcGIS)'],
+                    ['code' => 'GPS-415', 'name' => 'المساحة بالأقمار الاصطناعية والاستشعار عن بعد'],
+                ]
+            ],
+            [
+                'college_slug' => 'computer-science',
+                'name' => 'قسم تكنولوجيا البناء والتشييد',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة المدنية',
+                'duration' => '4 سنوات',
+                'description' => 'إدارة وتكنولوجيا مواقع التشييد، ضبط الجودة والفحص المخبري للخرسانة ومواد البناء، وهندسة الطرق والمنشآت المائية.',
+                'courses' => [
+                    ['code' => 'CIV-220', 'name' => 'معمل فحص واختبار المواد والخرسانة'],
+                    ['code' => 'CON-330', 'name' => 'إدارة وحساب الكميات لمشاريع التشييد'],
+                    ['code' => 'RDS-410', 'name' => 'هندسة التربة وتكنولوجيا رصف الطرق'],
+                ]
+            ],
+            [
+                'college_slug' => 'computer-science',
+                'name' => 'قسم الطاقة الشمسية والمتجددة',
+                'degree' => 'بكالوريوس تكنولوجيا الطاقة النظيفة',
+                'duration' => '4 سنوات',
+                'description' => 'تصميم وتركيب وصيانة محطات الطاقة الشمسية الكهروضوئية، أنظمة الضخ الزراعي الشمسي، وبطاريات تخزين الطاقة لمشاريع التنمية.',
+                'courses' => [
+                    ['code' => 'SOL-215', 'name' => 'معمل الألواح الكهروضوئية ومنظمات الشحن'],
+                    ['code' => 'PMP-320', 'name' => 'ورشة أنظمة الضخ الشمسي والري المحوري'],
+                    ['code' => 'SOL-425', 'name' => 'تصميم المحطات الشمسية المتصلة بالشبكة (Grid-Tie)'],
+                ]
+            ],
+            [
+                'college_slug' => 'computer-science',
+                'name' => 'قسم القوى والتركيبات الكهربائية',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة',
+                'duration' => '4 سنوات',
+                'description' => 'تمديدات القوى الكهربائية المنزلية والصناعية، حماية شبكات التوزيع، وصيانة المحولات والمولدات الكهربائية.',
+                'courses' => [
+                    ['code' => 'ELE-230', 'name' => 'ورشة التمديدات الكهربائية الصناعية والقواطع'],
+                    ['code' => 'TRN-340', 'name' => 'صيانة المحولات الكهربائية وخطوط النقل'],
+                ]
+            ],
+            [
+                'college_slug' => 'computer-science',
+                'name' => 'قسم تقنية المعلومات والشبكات',
+                'degree' => 'بكالوريوس تقنية المعلومات',
+                'duration' => '4 سنوات',
+                'description' => 'إدارة قواعد البيانات ونظم المعلومات المؤسسية، الدعم الفني للبنى التحتية، وتأمين الشبكات المحلية والواسعة.',
+                'courses' => [
+                    ['code' => 'IT-205', 'name' => 'معمل صيانة وتجميع الحاسوب والدعم الفني'],
+                    ['code' => 'NET-312', 'name' => 'إدارة شبكات الحاسوب وأمن البيانات'],
+                ]
+            ],
+
+            // 4. كلية ود مدني التقانية
+            [
+                'college_slug' => 'business-technology',
+                'name' => 'قسم هندسة الغزل والنسيج والصناعات التحويلية',
+                'degree' => 'بكالوريوس تكنولوجيا هندسة النسيج',
+                'duration' => '4 سنوات',
+                'description' => 'تشغيل وصيانة خطوط الغزل الآلي الحديثة، هندسة تراكيب الأقمشة والمنسوجات، وفحص ومراقبة جودة الألياف والقطن السوداني.',
+                'courses' => [
+                    ['code' => 'TEX-210', 'name' => 'معمل اختبار ومراقبة جودة الألياف والقطن'],
+                    ['code' => 'SPN-315', 'name' => 'ورشة ماكينات الغزل والتحضيرات الآلية'],
+                    ['code' => 'WVN-420', 'name' => 'تكنولوجيا النسيج الحديث والتراكيب النسجية'],
+                ]
+            ],
+            [
+                'college_slug' => 'business-technology',
+                'name' => 'قسم الصباغة والتجهيز الكيميائي للمنسوجات',
+                'degree' => 'بكالوريوس تكنولوجيا الكيمياء الصناعية',
+                'duration' => '4 سنوات',
+                'description' => 'كيمياء صباغة وطباعة الأقمشة والقطن، التجهيز النهائي واللمعان، والتحكم في المحاليل الكيميائية ومعالجة المياه الصناعية.',
+                'courses' => [
+                    ['code' => 'DYE-225', 'name' => 'معمل كيمياء الصباغة والطباعة النسجية'],
+                    ['code' => 'FIN-335', 'name' => 'تكنولوجيا التجهيز النهائي ومعالجة المنسوجات'],
+                    ['code' => 'ENV-410', 'name' => 'معالجة المخلفات السائلة والمياه الصناعية'],
+                ]
+            ],
+            [
+                'college_slug' => 'business-technology',
+                'name' => 'قسم الإنتاج والتصنيع الميكانيكي',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة',
+                'duration' => '4 سنوات',
+                'description' => 'خطوط الإنتاج الصناعي، تخطيط وجدولة العمليات التصنيعية، الصيانة الوقائية للآلات الصناعية، وضبط الجودة الشاملة.',
+                'courses' => [
+                    ['code' => 'MFG-212', 'name' => 'ورشة تشكيل وتشغيل المعادن والإنتاج'],
+                    ['code' => 'MNT-330', 'name' => 'الصيانة الميكانيكية الوقائية لخطوط المصانع'],
+                ]
+            ],
+            [
+                'college_slug' => 'business-technology',
+                'name' => 'قسم الأنظمة الهيدروليكية والنيوماتيكية',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة',
+                'duration' => '4 سنوات',
+                'description' => 'تصميم وصيانة الدوائر الهيدروليكية والنيوماتيكية، المحابس التناسبية، ونظم نقل القدرة بالسوائل للماكينات الثقيلة والزراعية.',
+                'courses' => [
+                    ['code' => 'HYD-218', 'name' => 'معمل الدوائر الهيدروليكية وصمامات التحكم'],
+                    ['code' => 'PNE-325', 'name' => 'ورشة الهواء المضغوط والأنظمة النيوماتيكية'],
+                ]
+            ],
+            [
+                'college_slug' => 'business-technology',
+                'name' => 'قسم المحاسبة والتمويل الرقمي (FinTech)',
+                'degree' => 'بكالوريوس تكنولوجيا الأعمال',
+                'duration' => '4 سنوات',
+                'description' => 'المحاسبة الإلكترونية، التكنولوجيا المالية (FinTech)، التحليل المالي الرقمي، وتطبيقات التدقيق المالي الآلي.',
+                'courses' => [
+                    ['code' => 'ACC-202', 'name' => 'معمل البرمجيات والأنظمة المحاسبية المتكاملة (ERP)'],
+                    ['code' => 'FIN-315', 'name' => 'التكنولوجيا المالية والدفع الإلكتروني (FinTech)'],
+                ]
+            ],
+
+            // 5. كلية نيالا التقانية
+            [
+                'college_slug' => 'engineering',
+                'name' => 'قسم تكنولوجيا الهندسة المدنية وإدارة المياه',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة المدنية',
+                'duration' => '4 سنوات',
+                'description' => 'هندسة مصادر المياه، حفر وتجهيز الآبار الارتوازية، تصميم السدود الترابية وحصاد مياه الأمطار، وتكنولوجيا مواد البناء المحلية.',
+                'courses' => [
+                    ['code' => 'WTR-210', 'name' => 'معمل هيدروليكا المياه وحصاد الأمطار'],
+                    ['code' => 'WEL-325', 'name' => 'ورشة حفر وصيانة الآبار ومحطات الضخ'],
+                    ['code' => 'MAT-415', 'name' => 'تكنولوجيا مواد البناء المحلية واختبارات التربة'],
+                ]
+            ],
+            [
+                'college_slug' => 'engineering',
+                'name' => 'قسم تكنولوجيا الآلات والميكنة الزراعية',
+                'degree' => 'بكالوريوس تكنولوجيا الهندسة الميكانيكية',
+                'duration' => '4 سنوات',
+                'description' => 'تشغيل وصيانة الجرارات والآلات الزراعية الحديثة، معدات الحصاد والتجهيز، ومحطات الضخ للري المحوري والسطحي.',
+                'courses' => [
+                    ['code' => 'AGR-215', 'name' => 'ورشة صيانة الجرارات والمحركات الزراعية'],
+                    ['code' => 'HRV-330', 'name' => 'ميكنة العمليات الزراعية وآلات الحصاد'],
+                ]
+            ],
+            [
+                'college_slug' => 'engineering',
+                'name' => 'قسم تكنولوجيا الطاقة الشمسية والكهرباء الريفية',
+                'degree' => 'بكالوريوس تكنولوجيا الطاقة',
+                'duration' => '4 سنوات',
+                'description' => 'منظومات الطاقة الشمسية المنفصلة عن الشبكة (Off-Grid)، إنارة وكهربة القرى والمراكز الريفية، وصيانة المولدات الاحتياطية.',
+                'courses' => [
+                    ['code' => 'OFF-220', 'name' => 'معمل المنظومات الشمسية المستقلة وبنوك البطاريات'],
+                    ['code' => 'GEN-340', 'name' => 'ورشة صيانة وتشغيل مولدات الديزل ومحطات التوزيع'],
+                ]
+            ],
+            [
+                'college_slug' => 'engineering',
+                'name' => 'قسم تقنية المعلومات والاتصالات الريفية',
+                'degree' => 'بكالوريوس تقنية المعلومات',
+                'duration' => '4 سنوات',
+                'description' => 'شبكات الاتصال اللاسلكي بعيد المدى، نظم الدعم الفني، وربط المؤسسات الصحية والتعليمية بالخدمات الرقمية.',
+                'courses' => [
+                    ['code' => 'WIR-312', 'name' => 'معمل الشبكات اللاسلكية طويلة المدى (Wireless LAN)'],
+                    ['code' => 'SYS-330', 'name' => 'صيانة النظم الحاسوبية والدعم التقني الميداني'],
+                ]
+            ],
+        ];
+
+        $insert = $pdo->prepare(
+            'INSERT INTO departments (college_slug, name, degree, duration, description, courses_json)
+             VALUES (:college_slug, :name, :degree, :duration, :description, :courses_json)'
+        );
+
+        foreach ($specializedDepartments as $dept) {
+            $insert->execute([
+                'college_slug' => $dept['college_slug'],
+                'name' => $dept['name'],
+                'degree' => $dept['degree'],
+                'duration' => $dept['duration'],
+                'description' => $dept['description'],
+                'courses_json' => json_encode($dept['courses'], JSON_UNESCAPED_UNICODE),
+            ]);
         }
     }
 

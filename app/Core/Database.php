@@ -125,10 +125,19 @@ final class Database
                 degree VARCHAR(100) NOT NULL DEFAULT "بكالوريوس",
                 duration VARCHAR(50) NOT NULL DEFAULT "4 سنوات",
                 description TEXT NOT NULL,
+                courses_json TEXT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 INDEX idx_dept_college (college_slug)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
+
+        // Ensure courses_json column exists
+        try {
+            $deptCols = $this->pdo()->query('SHOW COLUMNS FROM departments')->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('courses_json', $deptCols, true)) {
+                $this->pdo()->exec('ALTER TABLE departments ADD COLUMN courses_json TEXT NULL AFTER description');
+            }
+        } catch (\Throwable) {}
 
         $this->pdo()->exec(
             'CREATE TABLE IF NOT EXISTS inquiries (
