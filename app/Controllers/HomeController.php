@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 final class HomeController extends Controller
 {
+    public function comingSoon(): void
+    {
+        $this->render('home/coming-soon', []);
+    }
+
     public function index(): void
     {
         $data = $this->storage->all();

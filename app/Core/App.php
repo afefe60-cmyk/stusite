@@ -31,6 +31,27 @@ final class App
 
         $database = new Database($this->config['database']);
         $storage = new Storage($database, $this->config['legacy_storage_path'] ?? null);
+
+        // Coming Soon / Maintenance Mode Interceptor
+        if (!empty($this->config['coming_soon'])) {
+            $path = $this->requestPath();
+            $allowedAdminPaths = ['/login', '/logout', '/admin', '/site-admin'];
+            $isAllowed = false;
+            foreach ($allowedAdminPaths as $allowed) {
+                if ($path === $allowed || str_starts_with($path, $allowed . '/')) {
+                    $isAllowed = true;
+                    break;
+                }
+            }
+
+            $isAdminPreview = (Auth::user() !== null && isset($_GET['preview']));
+
+            if (!$isAllowed && !$isAdminPreview) {
+                (new HomeController($this->config, $storage))->comingSoon();
+                return;
+            }
+        }
+
         $router = new Router($this->config, $storage);
 
         $router->get('/', [HomeController::class, 'index']);

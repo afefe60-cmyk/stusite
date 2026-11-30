@@ -13,6 +13,7 @@ if ($configuredBaseUrl === false || $configuredBaseUrl === null || trim($configu
 return [
     'name' => 'Sudan Technological University',
     'short_name' => 'STU',
+    'coming_soon' => true,
     'base_url' => $configuredBaseUrl,
     'database' => require __DIR__ . '/database.php',
     'legacy_storage_path' => __DIR__ . '/../storage/data.json',
