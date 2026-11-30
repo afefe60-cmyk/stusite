@@ -1,0 +1,184 @@
+{
+    "hero":  {
+                 "title":  "جامعة السودان التقانية",
+                 "subtitle":  "منصة جامعية عصرية تبرز الكليات والأخبار والفعاليات والمحتوى الأكاديمي بروح حديثة وواضحة.",
+                 "slides":  [
+                                {
+                                    "image":  "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format\u0026fit=crop\u0026w=1600\u0026q=80",
+                                    "title":  "جامعة السودان التقانية",
+                                    "caption":  "تعليم جامعي يربط المعرفة الأكاديمية بالتطبيق العملي وخدمة المجتمع."
+                                },
+                                {
+                                    "image":  "https://images.unsplash.com/photo-1562774053-701939374585?auto=format\u0026fit=crop\u0026w=1600\u0026q=80",
+                                    "title":  "كليات متعددة وتخصصات نوعية",
+                                    "caption":  "بيئة تعليمية متكاملة للكليات التقنية والهندسية والإدارية."
+                                },
+                                {
+                                    "image":  "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format\u0026fit=crop\u0026w=1600\u0026q=80",
+                                    "title":  "بحث علمي وابتكار",
+                                    "caption":  "منصة مؤسسية حديثة تعرض الإنجازات والفعاليات والمبادرات الطلابية."
+                                }
+                            ],
+                 "stats":  [
+                               {
+                                   "label":  "كلية ومعهد",
+                                   "value":  "6+"
+                               },
+                               {
+                                   "label":  "برنامج أكاديمي",
+                                   "value":  "32"
+                               },
+                               {
+                                   "label":  "معمل وبحث",
+                                   "value":  "14"
+                               }
+                           ]
+             },
+    "site_settings":  {
+                          "university_name_ar":  "جامعة السودان التقانية",
+                          "university_name_en":  "Sudan Technological University",
+                          "topbar_links":  [
+                                               {
+                                                   "label":  "الرئيسية",
+                                                   "url":  "/"
+                                               },
+                                               {
+                                                   "label":  "الأخبار",
+                                                   "url":  "/news"
+                                               },
+                                               {
+                                                   "label":  "الأحداث",
+                                                   "url":  "/events"
+                                               },
+                                               {
+                                                   "label":  "المقالات",
+                                                   "url":  "/articles"
+                                               },
+                                               {
+                                                   "label":  "الكليات",
+                                                   "url":  "/#colleges"
+                                               },
+                                               {
+                                                   "label":  "عن الجامعة",
+                                                   "url":  "/#about-stu"
+                                               }
+                                           ],
+                          "footer_about":  "بوابة جامعية حديثة مبنية بمنهجية PHP MVC مع إدارة مستقلة لكل كلية.",
+                          "footer_next_step":  "الخطوة التالية المقترحة: ربط المشروع بقاعدة MySQL ونظام رفع وسائط كامل."
+                      },
+    "about_tabs":  [
+                       {
+                           "key":  "vision",
+                           "title":  "الرؤية",
+                           "content":  "الريادة في التعليم التقاني والبحث التطبيقي وبناء شراكات فاعلة تخدم التنمية الوطنية والإقليمية."
+                       },
+                       {
+                           "key":  "mission",
+                           "title":  "الرسالة",
+                           "content":  "تقديم تعليم جامعي تقاني متميز، وإنتاج معرفة تطبيقية، وتنمية قدرات الطلاب بما يعزز الابتكار والمسؤولية المجتمعية."
+                       },
+                       {
+                           "key":  "goals",
+                           "title":  "الأهداف",
+                           "content":  "تطوير البرامج الأكاديمية، دعم البحث العلمي، توسيع الشراكات، ورفع جودة الخدمات الرقمية والإدارية في الجامعة."
+                       }
+                   ],
+    "colleges":  [
+                     {
+                         "slug":  "engineering",
+                         "name":  "كلية نيالا التقانية",
+                         "headline":  "تعليم هندسي تطبيقي مرتبط بالاحتياج الصناعي وسوق العمل.",
+                         "about":  "برامج تركّز على الهندسة المدنية والكهربائية والميكانيكية مع تعلم عملي ومشاريع واقعية.",
+                         "dean":  "Prof. Ahmed Omer",
+                         "subdomain":  "engineering",
+                         "cover_image":  "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format\u0026fit=crop\u0026w=1400\u0026q=80",
+                         "gallery_image":  "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format\u0026fit=crop\u0026w=1000\u0026q=80"
+                     },
+                     {
+                         "slug":  "computer-science",
+                         "name":  "كلية كسلا التقانية",
+                         "headline":  "الابتكار الرقمي، الذكاء الاصطناعي، وأنظمة البرمجيات.",
+                         "about":  "كلية تجمع بين البرمجة والشبكات والأمن السيبراني والبحث القائم على البيانات.",
+                         "dean":  "Dr. Sara Ibrahim",
+                         "subdomain":  "cs",
+                         "cover_image":  "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format\u0026fit=crop\u0026w=1400\u0026q=80",
+                         "gallery_image":  "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format\u0026fit=crop\u0026w=1000\u0026q=80"
+                     },
+                     {
+                         "slug":  "business-technology",
+                         "name":  "كلية مدني التقانية",
+                         "headline":  "تعليم إداري يواكب الاقتصاد الرقمي وريادة الأعمال.",
+                         "about":  "برامج متعددة التخصصات في تحليلات الأعمال والريادة والتقنيات المالية.",
+                         "dean":  "Dr. Huda Elamin",
+                         "subdomain":  "business",
+                         "cover_image":  "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format\u0026fit=crop\u0026w=1400\u0026q=80",
+                         "gallery_image":  "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format\u0026fit=crop\u0026w=1000\u0026q=80"
+                     },
+                     {
+                         "slug":  "aljerf",
+                         "name":  "كلية الجريف التقانية",
+                         "headline":  "كلية تقنية تركز على التعليم التطبيقي وبناء المهارات المهنية الحديثة.",
+                         "about":  "كلية الجريف التقانية تقدم برامج تعليمية عملية ومتكاملة تدعم إعداد كوادر مؤهلة في التخصصات التقنية المختلفة.",
+                         "dean":  "د. صفاء",
+                         "subdomain":  "",
+                         "cover_image":  "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format\u0026fit=crop\u0026w=1600\u0026q=80",
+                         "gallery_image":  "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format\u0026fit=crop\u0026w=1600\u0026q=80"
+                     }
+                 ],
+    "users":  [
+                  {
+                      "name":  "Site Admin",
+                      "username":  "admin",
+                      "password":  "$2y$10$ZsVPP6ZtjXfcqV7tzp2NX.yzLAYtyyi68zXwsU9dhxabz7mlGqVqK",
+                      "college_slug":  "",
+                      "role":  "site_admin"
+                  },
+                  {
+                      "name":  "Engineering Editor",
+                      "username":  "engineering",
+                      "password":  "$2y$10$h2e1T2NJYL1S48fAjenwrOqsy/qS37t/7Gq2p1zyCGyd.ZoA2U0B.",
+                      "college_slug":  "engineering",
+                      "role":  "college_editor"
+                  },
+                  {
+                      "name":  "CS Editor",
+                      "username":  "cs",
+                      "password":  "$2y$10$4OYFx1kW46drE0bBJpF.R.c8vF6qTbYOgqqAj3VnGWzpXUWNND8q2",
+                      "college_slug":  "computer-science",
+                      "role":  "college_editor"
+                  },
+                  {
+                      "name":  "Business Editor",
+                      "username":  "business",
+                      "password":  "$2y$10$uqiq/aqvIXkfjdtT56w36Ou7.JXh/xbl.wlP3GPLPjetpklGX3QKq",
+                      "college_slug":  "business-technology",
+                      "role":  "college_editor"
+                  }
+              ],
+    "content":  [
+                    {
+                        "id":  "news001",
+                        "type":  "news",
+                        "college_slug":  "engineering",
+                        "title":  "انطلاق ورشة التصميم المستدام لطلاب الهندسة",
+                        "excerpt":  "ورشة تطبيقية تربط مقررات التصميم الهندسي بتحديات البنية التحتية الحديثة.",
+                        "created_at":  "2026-04-12"
+                    },
+                    {
+                        "id":  "event001",
+                        "type":  "event",
+                        "college_slug":  "computer-science",
+                        "title":  "أسبوع الذكاء الاصطناعي في STU",
+                        "excerpt":  "لقاءات وعروض وجلسات عملية في الأنظمة الذكية وتطبيقات التعلم الآلي.",
+                        "created_at":  "2026-04-15"
+                    },
+                    {
+                        "id":  "article001",
+                        "type":  "article",
+                        "college_slug":  "business-technology",
+                        "title":  "تنمية الفكر الريادي داخل البرامج التقنية",
+                        "excerpt":  "كيف يمكن للفرق متعددة التخصصات تحويل مشاريع الطلاب إلى مبادرات قابلة للنمو.",
+                        "created_at":  "2026-04-18"
+                    }
+                ]
+}
