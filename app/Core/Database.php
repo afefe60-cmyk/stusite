@@ -23,12 +23,16 @@ final class Database
         $password = (string) ($this->config['password'] ?? '');
         $charset = (string) ($this->config['charset'] ?? 'utf8mb4');
 
-        $serverDsn = sprintf('mysql:host=%s;port=%d;charset=%s', $host, $port, $charset);
-        $serverPdo = new PDO($serverDsn, $username, $password, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-        $serverPdo->exec(sprintf('CREATE DATABASE IF NOT EXISTS `%s` CHARACTER SET %s COLLATE %s_unicode_ci', $database, $charset, $charset));
+        try {
+            $serverDsn = sprintf('mysql:host=%s;port=%d;charset=%s', $host, $port, $charset);
+            $serverPdo = new PDO($serverDsn, $username, $password, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]);
+            $serverPdo->exec(sprintf('CREATE DATABASE IF NOT EXISTS `%s` CHARACTER SET %s COLLATE %s_unicode_ci', $database, $charset, $charset));
+        } catch (\Throwable) {
+            // Shared hosting / production: user cannot CREATE DATABASE. Silently continue.
+        }
 
         $databaseDsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port, $database, $charset);
         $this->pdo = new PDO($databaseDsn, $username, $password, [

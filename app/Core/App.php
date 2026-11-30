@@ -29,9 +29,6 @@ final class App
     {
         Auth::setBaseUrl($this->config['base_url'] ?? '');
 
-        $database = new Database($this->config['database']);
-        $storage = new Storage($database, $this->config['legacy_storage_path'] ?? null);
-
         // Coming Soon / Maintenance Mode Interceptor
         if (!empty($this->config['coming_soon'])) {
             $path = $this->requestPath();
@@ -47,9 +44,17 @@ final class App
             $isAdminPreview = (Auth::user() !== null && isset($_GET['preview']));
 
             if (!$isAllowed && !$isAdminPreview) {
-                (new HomeController($this->config, $storage))->comingSoon();
+                View::render('home/coming-soon', ['config' => $this->config]);
                 return;
             }
+        }
+
+        try {
+            $database = new Database($this->config['database']);
+            $storage = new Storage($database, $this->config['legacy_storage_path'] ?? null);
+        } catch (\Throwable $e) {
+            View::render('home/coming-soon', ['config' => $this->config]);
+            return;
         }
 
         $router = new Router($this->config, $storage);
