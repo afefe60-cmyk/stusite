@@ -253,6 +253,10 @@ function setupMobileMenu() {
     const mobileClose = document.querySelector('.nav-mobile-close');
     const mobileCollegesToggle = document.querySelector('.nav-mobile-colleges-toggle');
     const mobileCollegesList = document.querySelector('.nav-mobile-colleges-list');
+    const mobileDeanshipsToggle = document.querySelector('.nav-mobile-deanships-toggle');
+    const mobileDeanshipsList = document.querySelector('.nav-mobile-deanships-list');
+    const mobileAdminsToggle = document.querySelector('.nav-mobile-admins-toggle');
+    const mobileAdminsList = document.querySelector('.nav-mobile-admins-list');
     const mobileSearchBtn = document.querySelector('.nav-mobile-search-btn');
     const desktopMegaToggle = document.querySelector('.nav-mega-toggle');
     const desktopMegaItem = document.querySelector('.nav-desktop-item-mega');
@@ -317,14 +321,19 @@ function setupMobileMenu() {
         });
     }
 
-    if (mobileCollegesToggle && mobileCollegesList) {
-        mobileCollegesToggle.addEventListener('click', () => {
-            const expanded = mobileCollegesToggle.getAttribute('aria-expanded') === 'true';
-            mobileCollegesToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-            mobileCollegesToggle.textContent = expanded ? '+' : '-';
-            mobileCollegesList.hidden = expanded;
+    const bindMobileToggle = (btn, list) => {
+        if (!btn || !list) return;
+        btn.addEventListener('click', () => {
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+            btn.textContent = expanded ? '+' : '-';
+            list.hidden = expanded;
         });
-    }
+    };
+
+    bindMobileToggle(mobileCollegesToggle, mobileCollegesList);
+    bindMobileToggle(mobileDeanshipsToggle, mobileDeanshipsList);
+    bindMobileToggle(mobileAdminsToggle, mobileAdminsList);
 
     if (desktopMegaToggle && desktopMegaItem) {
         desktopMegaToggle.addEventListener('click', () => {
@@ -499,32 +508,41 @@ function setupUserDropdown() {
     });
 }
 
-// Colleges dropdown live search filter (Option 2)
+// Colleges, Deanships, and Administrations dropdown live search filter
 function initCollegesDropdownFilter() {
-    const searchInput = document.getElementById('ncd-quick-search');
-    const collegesList = document.getElementById('ncd-colleges-list');
-    const emptyMsg = document.getElementById('ncd-empty-msg');
-    if (!searchInput || !collegesList) return;
+    const setupFilter = (inputId, listId, emptyId) => {
+        const searchInput = document.getElementById(inputId);
+        const list = document.getElementById(listId);
+        const emptyMsg = document.getElementById(emptyId);
+        if (!searchInput || !list) return;
 
-    searchInput.addEventListener('input', () => {
-        const query = searchInput.value.trim().toLowerCase();
-        let visibleCount = 0;
-        const items = collegesList.querySelectorAll('.ncd-list-item');
-        items.forEach(item => {
-            const searchData = (item.getAttribute('data-search') || '').toLowerCase();
-            const isMatch = !query || searchData.includes(query);
-            item.style.display = isMatch ? 'flex' : 'none';
-            if (isMatch) visibleCount++;
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+            const items = list.querySelectorAll('.ncd-list-item');
+            items.forEach(item => {
+                const searchData = (item.getAttribute('data-search') || '').toLowerCase();
+                const isMatch = !query || searchData.includes(query);
+                item.style.display = isMatch ? 'flex' : 'none';
+                if (isMatch) visibleCount++;
+            });
+
+            if (emptyMsg) {
+                emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
         });
 
-        if (emptyMsg) {
-            emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
-        }
-    });
+        // Prevent closing dropdown when typing/clicking inside search box
+        searchInput.addEventListener('click', (e) => e.stopPropagation());
+        searchInput.addEventListener('keydown', (e) => e.stopPropagation());
+    };
 
-    // Prevent closing dropdown when typing/clicking inside search box
-    searchInput.addEventListener('click', (e) => e.stopPropagation());
-    searchInput.addEventListener('keydown', (e) => e.stopPropagation());
+    // 1. Colleges Filter
+    setupFilter('ncd-quick-search', 'ncd-colleges-list', 'ncd-empty-msg');
+    // 2. Deanships Filter
+    setupFilter('ncd-quick-search-deanships', 'ncd-deanships-list', 'ncd-empty-deanships-msg');
+    // 3. Administrations Filter
+    setupFilter('ncd-quick-search-admins', 'ncd-admins-list', 'ncd-empty-admins-msg');
 }
 
 // Homepage Colleges Interactive Carousel (Option B)

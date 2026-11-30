@@ -4783,7 +4783,9 @@ select {
     flex: 1;
 }
 
-.nav-mobile-colleges-toggle {
+.nav-mobile-colleges-toggle,
+.nav-mobile-deanships-toggle,
+.nav-mobile-admins-toggle {
     width: 44px;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
@@ -4794,7 +4796,9 @@ select {
     cursor: pointer;
 }
 
-.nav-mobile-colleges-list {
+.nav-mobile-colleges-list,
+.nav-mobile-deanships-list,
+.nav-mobile-admins-list {
     display: flex;
     flex-direction: column;
     gap: 6px;

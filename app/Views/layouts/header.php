@@ -4,6 +4,15 @@ $siteData = $siteData ?? [];
 $siteSettings = $siteData['site_settings'] ?? [];
 $topbarLinks = $siteSettings['topbar_links'] ?? [];
 $colleges = $siteData['colleges'] ?? [];
+$deanships = $siteData['deanships'] ?? [];
+$administrations = $siteData['administrations'] ?? [];
+
+$collegeMap = [];
+foreach ($colleges as $c) {
+    if (!empty($c['slug'])) {
+        $collegeMap[$c['slug']] = $c['name'];
+    }
+}
 $logoPath = __DIR__ . '/../../../public/assets/images/logo.png';
 $logoUrl = $config['base_url'] . '/public/assets/images/logo.png';
 $hasLogo = is_file($logoPath);
@@ -212,6 +221,8 @@ if ($isCollegeContext) {
                         $url = (string) ($link['url'] ?? '');
                         $resolvedUrl = stu_nav_url($config['base_url'], $url);
                         $isCollegesMenu = $label === 'الكليات' || $url === '/#colleges';
+                        $isDeanshipsMenu = $label === 'العمادات' || $url === '/deanships';
+                        $isAdministrationsMenu = $label === 'الإدارات' || $url === '/administrations';
                         ?>
                         <?php if ($isCollegesMenu): ?>
                             <div class="nav-desktop-item nav-desktop-item-dropdown">
@@ -269,6 +280,133 @@ if ($isCollegeContext) {
                                     <div class="ncd-footer">
                                         <a href="<?= htmlspecialchars($resolvedUrl) ?>" class="ncd-footer-action">
                                             <span>استعراض كافة الكليات على الخريطة التفاعلية</span>
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php elseif ($isDeanshipsMenu): ?>
+                            <div class="nav-desktop-item nav-desktop-item-dropdown">
+                                <a class="nav-desktop-link nav-colleges-parent-link" href="<?= htmlspecialchars($resolvedUrl) ?>" aria-expanded="false" aria-haspopup="true">
+                                    <span><?= htmlspecialchars($label) ?></span>
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="nav-chevron">
+                                        <path d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </a>
+                                <div class="nav-colleges-dropdown-panel" id="desktop-deanships-panel">
+                                    <!-- Header -->
+                                    <div class="ncd-header">
+                                        <div class="ncd-title-box">
+                                            <strong>عمادات الجامعة</strong>
+                                            <span class="ncd-badge"><?= count($deanships) ?> عمادات</span>
+                                        </div>
+                                        <a href="<?= htmlspecialchars($resolvedUrl) ?>" class="ncd-view-all">كافة العمادات &larr;</a>
+                                    </div>
+
+                                    <!-- Quick Search Input -->
+                                    <div class="ncd-search-wrap">
+                                        <svg class="ncd-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                            <circle cx="11" cy="11" r="8"></circle>
+                                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                        </svg>
+                                        <input type="text" id="ncd-quick-search-deanships" class="ncd-search-input" placeholder="ابحث باسم العمادة أو العميد..." autocomplete="off">
+                                    </div>
+
+                                    <!-- Scrollable List of Deanships -->
+                                    <div class="ncd-scroll-list" id="ncd-deanships-list">
+                                        <?php foreach ($deanships as $dns): ?>
+                                            <a class="ncd-list-item" href="<?= htmlspecialchars($config['base_url']) ?>/deanship/<?= urlencode((string) $dns['slug']) ?>" data-search="<?= htmlspecialchars(mb_strtolower((string)$dns['name'] . ' ' . (string)($dns['dean_name'] ?? '') . ' ' . (string)($dns['location'] ?? ''))) ?>">
+                                                <div class="ncd-item-crest">
+                                                    <span class="ncd-item-fallback"><?= !empty($dns['icon']) ? htmlspecialchars((string) $dns['icon']) : '🎓' ?></span>
+                                                </div>
+                                                <div class="ncd-item-text">
+                                                    <strong class="ncd-college-name"><?= htmlspecialchars((string) $dns['name']) ?></strong>
+                                                    <span class="ncd-college-state"><?= !empty($dns['dean_name']) ? '👤 ' . htmlspecialchars((string) $dns['dean_name']) : 'عمادة معتمدة' ?><?= !empty($dns['location']) ? ' &bull; 📍 ' . htmlspecialchars((string) $dns['location']) : '' ?></span>
+                                                </div>
+                                                <svg class="ncd-arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                                </svg>
+                                            </a>
+                                        <?php endforeach; ?>
+                                        <div class="ncd-empty-msg" id="ncd-empty-deanships-msg" style="display: none;">
+                                            <span>لا توجد عمادات مطابقة للبحث</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Footer action -->
+                                    <div class="ncd-footer">
+                                        <a href="<?= htmlspecialchars($resolvedUrl) ?>" class="ncd-footer-action">
+                                            <span>استعراض الهيكل التنظيمي للعمادات الأكاديمية</span>
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php elseif ($isAdministrationsMenu): ?>
+                            <div class="nav-desktop-item nav-desktop-item-dropdown">
+                                <a class="nav-desktop-link nav-colleges-parent-link" href="<?= htmlspecialchars($resolvedUrl) ?>" aria-expanded="false" aria-haspopup="true">
+                                    <span><?= htmlspecialchars($label) ?></span>
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="nav-chevron">
+                                        <path d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </a>
+                                <div class="nav-colleges-dropdown-panel" id="desktop-admins-panel">
+                                    <!-- Header -->
+                                    <div class="ncd-header">
+                                        <div class="ncd-title-box">
+                                            <strong>إدارات ووحدات الجامعة</strong>
+                                            <span class="ncd-badge"><?= count($administrations) ?> إدارة</span>
+                                        </div>
+                                        <a href="<?= htmlspecialchars($resolvedUrl) ?>" class="ncd-view-all">دليل الإدارات &larr;</a>
+                                    </div>
+
+                                    <!-- Quick Search Input -->
+                                    <div class="ncd-search-wrap">
+                                        <svg class="ncd-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                            <circle cx="11" cy="11" r="8"></circle>
+                                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                        </svg>
+                                        <input type="text" id="ncd-quick-search-admins" class="ncd-search-input" placeholder="ابحث باسم الإدارة أو المدير أو الكلية..." autocomplete="off">
+                                    </div>
+
+                                    <!-- Scrollable List of Administrations -->
+                                    <div class="ncd-scroll-list" id="ncd-admins-list">
+                                        <?php foreach ($administrations as $adm): ?>
+                                            <?php 
+                                            $admCollege = !empty($adm['college_slug']) && isset($collegeMap[$adm['college_slug']]) ? $collegeMap[$adm['college_slug']] : '';
+                                            $searchStr = (string)$adm['name'] . ' ' . (string)($adm['manager_name'] ?? '') . ' ' . (string)($adm['role_title'] ?? '') . ' ' . ($admCollege !== '' ? $admCollege : 'إدارة مركزية رئاسة الجامعة');
+                                            ?>
+                                            <a class="ncd-list-item" href="<?= htmlspecialchars($config['base_url']) ?>/administration/<?= (int) $adm['id'] ?>" data-search="<?= htmlspecialchars(mb_strtolower($searchStr)) ?>">
+                                                <div class="ncd-item-crest">
+                                                    <span class="ncd-item-fallback"><?= !empty($adm['icon']) ? htmlspecialchars((string) $adm['icon']) : '🏢' ?></span>
+                                                </div>
+                                                <div class="ncd-item-text">
+                                                    <strong class="ncd-college-name"><?= htmlspecialchars((string) $adm['name']) ?></strong>
+                                                    <span class="ncd-college-state">
+                                                        <?php if ($admCollege !== ''): ?>
+                                                            🏛️ <?= htmlspecialchars($admCollege) ?>
+                                                        <?php else: ?>
+                                                            🏢 إدارة مركزية
+                                                        <?php endif; ?>
+                                                        <?php if (!empty($adm['manager_name'])): ?>
+                                                            &bull; <?= htmlspecialchars((string) $adm['manager_name']) ?>
+                                                        <?php endif; ?>
+                                                    </span>
+                                                </div>
+                                                <svg class="ncd-arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                                </svg>
+                                            </a>
+                                        <?php endforeach; ?>
+                                        <div class="ncd-empty-msg" id="ncd-empty-admins-msg" style="display: none;">
+                                            <span>لا توجد إدارات مطابقة للبحث</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Footer action -->
+                                    <div class="ncd-footer">
+                                        <a href="<?= htmlspecialchars($resolvedUrl) ?>" class="ncd-footer-action">
+                                            <span>استعراض كافة الإدارات والوحدات التنظيمية</span>
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
                                         </a>
                                     </div>
@@ -402,6 +540,8 @@ if ($isCollegeContext) {
                 $url = (string) ($link['url'] ?? '');
                 $resolvedUrl = stu_nav_url($config['base_url'], $url);
                 $isCollegesMenu = $label === 'الكليات' || $url === '/#colleges';
+                $isDeanshipsMenu = $label === 'العمادات' || $url === '/deanships';
+                $isAdministrationsMenu = $label === 'الإدارات' || $url === '/administrations';
                 ?>
                 <?php if ($isCollegesMenu): ?>
                     <div class="nav-mobile-group">
@@ -415,10 +555,52 @@ if ($isCollegeContext) {
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <?php if (!empty($col['logo_image'])): ?>
                                             <img src="<?= htmlspecialchars(stu_resolve_img_url($config['base_url'], (string) $col['logo_image'])) ?>" alt="" style="width: 22px; height: 22px; border-radius: 4px; object-fit: contain;">
+                                        <?php else: ?>
+                                            <span style="font-size: 15px;">🏛️</span>
                                         <?php endif; ?>
                                         <strong><?= htmlspecialchars((string) $col['name']) ?></strong>
                                     </div>
                                     <small>📍 <?= htmlspecialchars((string) ($col['state'] ?? '')) ?></small>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php elseif ($isDeanshipsMenu): ?>
+                    <div class="nav-mobile-group">
+                        <div class="nav-mobile-group-head">
+                            <a class="nav-mobile-link" href="<?= htmlspecialchars($resolvedUrl) ?>"><?= htmlspecialchars($label) ?></a>
+                            <button class="nav-mobile-deanships-toggle" type="button" aria-expanded="false" aria-controls="nav-mobile-deanships-list">+</button>
+                        </div>
+                        <div class="nav-mobile-deanships-list" id="nav-mobile-deanships-list" hidden>
+                            <?php foreach ($deanships as $dns): ?>
+                                <a href="<?= htmlspecialchars($config['base_url']) ?>/deanship/<?= urlencode((string) $dns['slug']) ?>" class="mobile-college-item">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 15px;"><?= !empty($dns['icon']) ? htmlspecialchars((string) $dns['icon']) : '🎓' ?></span>
+                                        <strong><?= htmlspecialchars((string) $dns['name']) ?></strong>
+                                    </div>
+                                    <small><?= !empty($dns['dean_name']) ? '👤 ' . htmlspecialchars((string) $dns['dean_name']) : 'عمادة معتمدة' ?><?= !empty($dns['location']) ? ' &bull; 📍 ' . htmlspecialchars((string) $dns['location']) : '' ?></small>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php elseif ($isAdministrationsMenu): ?>
+                    <div class="nav-mobile-group">
+                        <div class="nav-mobile-group-head">
+                            <a class="nav-mobile-link" href="<?= htmlspecialchars($resolvedUrl) ?>"><?= htmlspecialchars($label) ?></a>
+                            <button class="nav-mobile-admins-toggle" type="button" aria-expanded="false" aria-controls="nav-mobile-admins-list">+</button>
+                        </div>
+                        <div class="nav-mobile-admins-list" id="nav-mobile-admins-list" hidden>
+                            <?php foreach ($administrations as $adm): ?>
+                                <?php $admCollege = !empty($adm['college_slug']) && isset($collegeMap[$adm['college_slug']]) ? $collegeMap[$adm['college_slug']] : ''; ?>
+                                <a href="<?= htmlspecialchars($config['base_url']) ?>/administration/<?= (int) $adm['id'] ?>" class="mobile-college-item">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 15px;"><?= !empty($adm['icon']) ? htmlspecialchars((string) $adm['icon']) : '🏢' ?></span>
+                                        <strong><?= htmlspecialchars((string) $adm['name']) ?></strong>
+                                    </div>
+                                    <small>
+                                        <?= $admCollege !== '' ? '🏛️ ' . htmlspecialchars($admCollege) : '🏢 إدارة مركزية' ?>
+                                        <?= !empty($adm['manager_name']) ? ' &bull; ' . htmlspecialchars((string) $adm['manager_name']) : '' ?>
+                                    </small>
                                 </a>
                             <?php endforeach; ?>
                         </div>
