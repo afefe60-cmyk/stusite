@@ -41,9 +41,9 @@ final class App
                 }
             }
 
-            $isAdminPreview = (Auth::user() !== null && isset($_GET['preview']));
+            $isPreview = (isset($_GET['preview']) || Auth::user() !== null);
 
-            if (!$isAllowed && !$isAdminPreview) {
+            if (!$isAllowed && !$isPreview) {
                 View::render('home/coming-soon', ['config' => $this->config]);
                 return;
             }
