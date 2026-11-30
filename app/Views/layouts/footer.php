@@ -162,28 +162,36 @@ $resolvedFooterLogoUrl = is_file($footerLogoPath) ? $footerLogoUrl : $defaultLog
                 </a>
             </div>
 
-            <!-- Quick Service Buttons (Identical to Reference Design) -->
+            <!-- Quick Service Buttons (Upgraded with STU Academy & University Services) -->
             <div class="rafiq-quick-prompts" id="rafiq-quick-prompts">
                 <div class="rafiq-prompts-grid">
                     <button type="button" class="rafiq-prompt-btn" data-query="الكليات والتخصصات">
                         <span class="rafiq-btn-text">الكليات والتخصصات</span>
                         <span class="rafiq-btn-icon">🎓</span>
                     </button>
+                    <button type="button" class="rafiq-prompt-btn" data-query="الاختبارات والنتائج">
+                        <span class="rafiq-btn-text">الاختبارات والنتائج</span>
+                        <span class="rafiq-btn-icon">📝</span>
+                    </button>
+                    <button type="button" class="rafiq-prompt-btn" data-query="التعليم الإلكتروني">
+                        <span class="rafiq-btn-text">التعليم الإلكتروني</span>
+                        <span class="rafiq-btn-icon">💻</span>
+                    </button>
+                    <button type="button" class="rafiq-prompt-btn" data-query="بطاقة STU Pass">
+                        <span class="rafiq-btn-text">بطاقة STU Pass</span>
+                        <span class="rafiq-btn-icon">🪪</span>
+                    </button>
                     <button type="button" class="rafiq-prompt-btn" data-query="القبول والتسجيل">
                         <span class="rafiq-btn-text">القبول والتسجيل</span>
                         <span class="rafiq-btn-icon">📋</span>
                     </button>
-                    <button type="button" class="rafiq-prompt-btn" data-query="الرسوم والمصروفات">
-                        <span class="rafiq-btn-text">الرسوم والمصروفات</span>
+                    <button type="button" class="rafiq-prompt-btn" data-query="الرسوم والدفع الإلكتروني">
+                        <span class="rafiq-btn-text">الرسوم وبنكك</span>
                         <span class="rafiq-btn-icon">🪙</span>
                     </button>
-                    <button type="button" class="rafiq-prompt-btn" data-query="مواقع الفروع">
-                        <span class="rafiq-btn-text">مواقع الفروع</span>
-                        <span class="rafiq-btn-icon">📍</span>
-                    </button>
-                    <button type="button" class="rafiq-prompt-btn rafiq-prompt-full" data-query="الدعم الفني والإرشاد">
-                        <span class="rafiq-btn-text">الدعم الفني والإرشاد</span>
-                        <span class="rafiq-btn-icon">🎧</span>
+                    <button type="button" class="rafiq-prompt-btn rafiq-prompt-full" data-query="العمادات والإدارات ومواقع الفروع">
+                        <span class="rafiq-btn-text">العمادات والإدارات ومواقع الفروع</span>
+                        <span class="rafiq-btn-icon">🏛️</span>
                     </button>
                 </div>
             </div>

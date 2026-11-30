@@ -1,6 +1,7 @@
 /**
  * RAFIQ AL-TALIB (رفيق الطالب)
- * The Smart University Student Assistant for Sudan Technological University
+ * The Smart University Student Assistant for Sudan Technological University (STU)
+ * Integrated with STU Academy Knowledge Base & Live College Directory
  */
 
 function setupRafiqAssistant() {
@@ -121,24 +122,16 @@ function setupRafiqAssistant() {
 
     // Typing Indicator
     function showTypingIndicator() {
-        const id = 'rafiq-typing-box';
-        const existing = document.getElementById(id);
-        if (existing) existing.remove();
-
         const typingDiv = document.createElement('div');
-        typingDiv.id = id;
-        typingDiv.className = 'rafiq-msg rafiq-msg-bot';
+        typingDiv.className = 'rafiq-msg rafiq-msg-bot rafiq-typing-indicator-msg';
+        typingDiv.id = 'rafiq-typing-box';
         typingDiv.innerHTML = `
             <div class="rafiq-msg-avatar">
                 <img src="${avatarUrl}" alt="رفيق">
             </div>
             <div class="rafiq-msg-content">
-                <div class="rafiq-bubble" style="padding: 10px 14px;">
-                    <div class="rafiq-typing-indicator">
-                        <span class="rafiq-typing-dot"></span>
-                        <span class="rafiq-typing-dot"></span>
-                        <span class="rafiq-typing-dot"></span>
-                    </div>
+                <div class="rafiq-bubble rafiq-typing-bubble">
+                    <span></span><span></span><span></span>
                 </div>
             </div>
         `;
@@ -151,7 +144,7 @@ function setupRafiqAssistant() {
         if (el) el.remove();
     }
 
-    // Handle Quick Prompt Buttons
+    // Handle Quick Prompt Buttons & Dynamic Action Prompts
     messagesContainer.addEventListener('click', (e) => {
         const promptBtn = e.target.closest('.rafiq-prompt-btn');
         if (promptBtn) {
@@ -177,143 +170,258 @@ function setupRafiqAssistant() {
         appendMessage('user', query);
         showTypingIndicator();
 
-        // Realistic response delay for natural conversational rhythm
         setTimeout(() => {
             removeTypingIndicator();
             const responseHtml = generateRafiqResponse(query, baseUrl);
             appendMessage('bot', responseHtml);
-        }, 450);
+        }, 420);
     }
 
-    // Rafiq Al-Talib Academic Knowledge Engine
+    // Rafiq Al-Talib Academic Knowledge Engine (Upgraded with STU Academy & Verified 33 Colleges)
     function generateRafiqResponse(rawQuery, base) {
         const q = rawQuery.toLowerCase().trim();
 
         // 1. Greetings
         if (/^(مرحبا|اهلا|أهلا|سلام|السلام|صباح|مساء|هاي|هلا|من انت|من أنت)/.test(q)) {
             return `
-                <p>مرحباً بك يا صديقي! أنا <strong>رفيق الطالب</strong>، مرشدك التفاعلي في جامعة السودان التقانية 🎓</p>
-                <p>يسعدني تزويدك بكافة المعلومات عن البرامج الأكاديمية، مواعيد القبول، الرسوم، ومواقع كلياتنا في ولايات السودان.</p>
+                <p>مرحباً بك يا صديقي! أنا <strong>رفيق الطالب</strong>، مرشدك الذكي في رحاب جامعة السودان التقانية 🎓</p>
+                <p>يمكنني مساعدتك في استعراض <strong>الكليات الـ 33 بالولايات</strong>، <strong>العمادات والإدارات</strong>، تفاصيل <strong>الاختبارات المعملية</strong>، <strong>بطاقة STU Pass</strong>، <strong>التعليم الإلكتروني</strong>، وشروط القبول والرسوم.</p>
                 <div class="rafiq-action-links">
-                    <a href="${base}/#colleges" class="rafiq-action-link">🏛️ استعراض الكليات</a>
-                    <a href="${base}/news" class="rafiq-action-link">📰 أحدث الأخبار</a>
-                    <a href="tel:+249183712345" class="rafiq-action-link">📞 اتصال فوري</a>
+                    <a href="${base}/#colleges" class="rafiq-action-link">🏛️ دليل الكليات الـ 33</a>
+                    <a href="${base}/deanships" class="rafiq-action-link">🎓 العمادات</a>
+                    <a href="${base}/administrations" class="rafiq-action-link">🏢 الإدارات</a>
                 </div>
             `;
         }
 
-        // 2. Colleges & Academic Programs
+        // 2. Specialized College: Al-Jereif East (الجريف شرق التقانية)
+        if (q.includes('جريف') || q.includes('سيارات') || q.includes('تبريد') || q.includes('cnc') || q.includes('plc') || q.includes('scada') || q.includes('اتصالات') || q.includes('برمج') || q.includes('شبكات')) {
+            return `
+                <p>⚙️ <strong>كلية الجريف شرق التقانية (ولاية الخرطوم - شرق النيل):</strong></p>
+                <p>تعد من أعرق كليات الجامعة التقانية، وتضم 8 أقسام هندسية وتكنولوجية متقدمة:</p>
+                <ul>
+                    <li><strong>الاتصالات والشبكات:</strong> معمل الاتصالات اللاسلكية (ELE-311)، معالجة الإشارات (DSP)، وأمن الشبكات الصناعية.</li>
+                    <li><strong>القوى والتحكم والآلات الدقيقة:</strong> ورشة التحكم الآلي (PLC ELE-313)، شبكات (SCADA)، والطاقة المتجددة.</li>
+                    <li><strong>تكنولوجيا السيارات والتبريد وCNC:</strong> التشخيص الحاسوبي للمركبات (OBD)، التكييف المركزي، وماكينات التحكم الرقمي (CNC).</li>
+                    <li><strong>تقنية المعلومات:</strong> هندسة البرمجيات وتطوير الويب، والشبكات وأمن المعلومات (CCNA).</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/college/aljerf#programs" class="rafiq-action-link">استعراض أقسام ومعامل الجريف شرق ➔</a>
+                    <a href="${base}/college/aljerf/contact" class="rafiq-action-link">تواصل مع الكلية</a>
+                </div>
+            `;
+        }
+
+        // 3. Specialized College: Port Sudan (بورتسودان التقانية)
+        if (q.includes('بورتسودان') || q.includes('بحر') || q.includes('سفن') || q.includes('موانئ') || q.includes('ميناء') || q.includes('ملاح') || q.includes('لوجست')) {
+            return `
+                <p>⚓ <strong>كلية بورتسودان التقانية (ولاية البحر الأحمر):</strong></p>
+                <p>متخصصة في علوم البحار وتكنولوجيا الموانئ والنقل البحري، وتشمل:</p>
+                <ul>
+                    <li><strong>صيانة المحركات البحرية:</strong> معمل محركات الديزل البحرية (MAR-201) ومحاكاة غرف المحركات.</li>
+                    <li><strong>تقنية الموانئ واللوجستيات:</strong> تشغيل محطات الحاويات (PRT-215) ومعايير السلامة البحرية الدولية (IMO/ISPS).</li>
+                    <li><strong>الاتصالات والملاحة البحرية:</strong> أجهزة الرادار (ECDIS) ونظام الاستغاثة العالمي (GMDSS).</li>
+                    <li><strong>القوى الساحلية ونظم الموانئ:</strong> كهرباء الأوناش العملاقة، ونظم التخليص الجمركي والملاحي.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/college/port-sudan#programs" class="rafiq-action-link">زيارة بوابة بورتسودان التقانية ➔</a>
+                </div>
+            `;
+        }
+
+        // 4. Specialized College: Wad Medani (ود مدني التقانية)
+        if (q.includes('مدني') || q.includes('نسيج') || q.includes('غزل') || q.includes('صباغ') || q.includes('هيدروليك') || q.includes('fintech') || q.includes('محاسب')) {
+            return `
+                <p>🧵 <strong>كلية ود مدني التقانية (ولاية الجزيرة):</strong></p>
+                <p>تجمع بين الصناعات التحويلية والهندسة الميكانيكية وتكنولوجيا الأعمال، ومن أبرز أقسامها:</p>
+                <ul>
+                    <li><strong>هندسة الغزل والنسيج:</strong> معمل فحص جودة الألياف والقطن (TEX-210) وماكينات الغزل الآلي.</li>
+                    <li><strong>الصباغة والتجهيز الكيميائي:</strong> معمل كيمياء الصباغة والطباعة ومعالجة المياه الصناعية.</li>
+                    <li><strong>الإنتاج والهيدروليك والنيوماتيك:</strong> ورش التشغيل والأنظمة الهيدروليكية للآلات الثقيلة والزراعية.</li>
+                    <li><strong>المحاسبة والتمويل الرقمي (FinTech):</strong> نظم ERP والتكنولوجيا المالية والدفع الإلكتروني.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/college/business-technology#programs" class="rafiq-action-link">زيارة بوابة ود مدني التقانية ➔</a>
+                </div>
+            `;
+        }
+
+        // 5. Specialized College: Kassala (كسلا التقانية)
+        if (q.includes('كسلا') || q.includes('مساح') || q.includes('gis') || q.includes('شمس') || q.includes('متجدد') || q.includes('بناء') || q.includes('تشييد')) {
+            return `
+                <p>☀️ <strong>كلية كسلا التقانية (ولاية كسلا):</strong></p>
+                <p>تتميز ببرامج هندسة المساحة والطاقة النظيفة والتشييد وتقانة المعلومات:</p>
+                <ul>
+                    <li><strong>المساحة ونظم المعلومات الجغرافية (GIS):</strong> معمل المحطة الشاملة (Total Station SUR-201) والتحليل المكاني (ArcGIS).</li>
+                    <li><strong>الطاقة الشمسية والمتجددة:</strong> الألواح الكهروضوئية وأنظمة الضخ الزراعي الشمسي (PMP-320).</li>
+                    <li><strong>تكنولوجيا البناء والتشييد:</strong> مختبر فحص الخرسانة والتربة وهندسة الطرق.</li>
+                    <li><strong>القوى الكهربائية وتقنية المعلومات:</strong> التمديدات الصناعية وإدارة الشبكات.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/college/computer-science#programs" class="rafiq-action-link">زيارة بوابة كسلا التقانية ➔</a>
+                </div>
+            `;
+        }
+
+        // 6. Specialized College: Nyala (نيالا التقانية)
+        if (q.includes('نيالا') || q.includes('دارفور') || q.includes('مياه') || q.includes('آبار') || q.includes('زراع') || q.includes('ميكنة')) {
+            return `
+                <p>🌾 <strong>كلية نيالا التقانية (ولاية جنوب دارفور):</strong></p>
+                <p>تخدم التنمية الإقليمية ببرامج تطبيقية متخصصة:</p>
+                <ul>
+                    <li><strong>الهندسة المدنية وإدارة المياه:</strong> هيدروليكا المياه، حفر الآبار الارتوازية، وحصاد مياه الأمطار.</li>
+                    <li><strong>الآلات والميكنة الزراعية:</strong> صيانة الجرارات وآلات الحصاد ومحطات الضخ.</li>
+                    <li><strong>الطاقة الشمسية الريفية:</strong> المنظومات الشمسية المستقلة (Off-Grid) لكهربة المناطق الريفية.</li>
+                    <li><strong>تقنية المعلومات والاتصالات:</strong> الشبكات اللاسلكية بعيدة المدى والدعم التقني.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/college/engineering#programs" class="rafiq-action-link">زيارة بوابة نيالا التقانية ➔</a>
+                </div>
+            `;
+        }
+
+        // 7. Exams, Labs & Results (نظام الاختبارات والتقييم المستمر - STU Academy)
+        if (q.includes('اختبار') || q.includes('امتحان') || q.includes('جدول') || q.includes('نتيج') || q.includes('درجات') || q.includes('معدل') || q.includes('جلوس')) {
+            return `
+                <p>📝 <strong>نظام الاختبارات والتقييم الأكاديمي (STU):</strong></p>
+                <p>في جامعة السودان التقانية نعتمد نظام <strong>«الاختبارات»</strong> المعملية والتطبيقية والتحريرية المستمرة بدلاً من الامتحانات التقليدية فقط:</p>
+                <ul>
+                    <li><strong>الاختبارات المعملية والورش:</strong> تعقد داخل المعامل والورش التخصصية وتقييمها أساسي في كل مقرر تطبيقي.</li>
+                    <li><strong>الاختبارات التحريرية النهائية:</strong> توزع فيها أرقام الجلوس والقاعات والمدرجات قبل موعدها رسمياً.</li>
+                    <li><strong>تقديرات النتائج والمعدل:</strong> يحسب المعدل الفصلي (SGPA) والتراكمي (CGPA) من 4.00 نقاط بناءً على درجات العملي والنهائي والساعات المعتمدة.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/deanships" class="rafiq-action-link">عمادة الشؤون العلمية ➔</a>
+                    <a href="${base}/news" class="rafiq-action-link">إعلانات الجداول والنتائج</a>
+                </div>
+            `;
+        }
+
+        // 8. E-Learning Platform & Assignments (التعليم الإلكتروني)
+        if (q.includes('تعليم') || q.includes('الكترون') || q.includes('إلكترون') || q.includes('واجب') || q.includes('محاضر') || q.includes('فصل افتراضي') || q.includes('مكتب') || q.includes('خطة')) {
+            return `
+                <p>💻 <strong>منصة التعليم الإلكتروني والمصادر الرقمية:</strong></p>
+                <p>توفر الجامعة منظومة تعليم إلكتروني متكاملة لطلابها في جميع الولايات، وتشمل:</p>
+                <ul>
+                    <li><strong>الواجبات والتكليفات الفصلية:</strong> تسليم التقارير الهندسية وتقارير المعامل والورش إلكترونياً.</li>
+                    <li><strong>الفصول الافتراضية:</strong> محاضرات وشروحات تفاعلية مباشرة ومسجلة.</li>
+                    <li><strong>المكتبة الإلكترونية والمقررات:</strong> مراجع ومذكرات تقنية معتمدة بإشراف <strong>عمادة المكتبات</strong>.</li>
+                    <li><strong>الخطة الدراسية والنقاش:</strong> متابعة مسار المقررات ومنتديات الحوار الأكاديمي.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/deanship/libraries" class="rafiq-action-link">عمادة المكتبات ➔</a>
+                    <a href="${base}/deanships" class="rafiq-action-link">كافة العمادات</a>
+                </div>
+            `;
+        }
+
+        // 9. STU Pass Digital ID Card (بطاقة الطالب الرقمية)
+        if (q.includes('بطاق') || q.includes('pass') || q.includes('qr') || q.includes('كارنيه') || q.includes('هوية')) {
+            return `
+                <p>🪪 <strong>بطاقة الطالب الرقمية الذكية (STU Pass):</strong></p>
+                <ul>
+                    <li>بطاقة إلكترونية موحدة لكل طالب مقيد بالجامعة تحمل رقمه الجامعي (مثل: <code>STU-2024-EL-0412</code>).</li>
+                    <li>مزودة برمز <strong>QR Code مشفر</strong> للتحقق الفوري من القيد الأكاديمي.</li>
+                    <li>تُستخدم للدخول المعتمد إلى <strong>المعامل التخصصية، الورش التطبيقية، المكتبات، وقاعات الاختبارات</strong>.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/deanship/student-affairs" class="rafiq-action-link">عمادة شؤون الطلاب ➔</a>
+                </div>
+            `;
+        }
+
+        // 10. Deanships & Administrations (العمادات والإدارات)
+        if (q.includes('عماد') || q.includes('إدار') || q.includes('ادار') || q.includes('هيكل') || q.includes('عميد') || q.includes('مدير')) {
+            return `
+                <p>🏛️ <strong>العمادات والإدارات بجامعة السودان التقانية:</strong></p>
+                <ul>
+                    <li><strong>العمادات الأكاديمية:</strong> عمادة الشؤون العلمية، عمادة شؤون الطلاب، وعمادة المكتبات.</li>
+                    <li><strong>الإدارات المركزية:</strong> الشؤون العلمية والتعليمية، الشؤون المالية، الموارد البشرية، تقانة المعلومات، العلاقات العامة، والمشروعات الهندسية.</li>
+                    <li><strong>إدارات الكليات:</strong> مسجل الكلية وشؤون الطلاب، إدارة المعامل والورش التطبيقية، ووحدة التدريب الميداني والشراكات.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/deanships" class="rafiq-action-link">دليل العمادات ➔</a>
+                    <a href="${base}/administrations" class="rafiq-action-link">دليل الإدارات ➔</a>
+                </div>
+            `;
+        }
+
+        // 11. General Colleges & Academic Programs
         if (q.includes('كلية') || q.includes('كليات') || q.includes('تخصص') || q.includes('برنامج') || q.includes('اقسام') || q.includes('أقسام')) {
             return `
-                <p>🏛️ <strong>كليات وبرامج جامعة السودان التقانية:</strong></p>
-                <p>تضم الجامعة منظومة متطورة من الكليات التخصصية المنتشرة بالولايات:</p>
+                <p>🏛️ <strong>كليات جامعة السودان التقانية (33 كلية بالولايات):</strong></p>
+                <p>تنتشر كليات الجامعة في ولايات السودان لتقديم تعليم تقاني تطبيقي رائد، ومن أبرزها:</p>
                 <ul>
-                    <li><strong>كلية الهندسة:</strong> تخصصات الهندسة الكهربائية، الميكانيكية، والمدنية (أم درمان).</li>
-                    <li><strong>كلية علوم الحاسوب وتقانة المعلومات:</strong> هندسة البرمجيات، شبكات، ونظم المعلومات.</li>
-                    <li><strong>كلية العلوم الإدارية والتكنولوجية:</strong> تقانة إدارة الأعمال والمحاسبة المالية.</li>
-                    <li><strong>كلية الجرف التقانية:</strong> ولاية الجزيرة (التقانات الزراعية والحيوانية).</li>
-                    <li><strong>كلية نيالا التقانية:</strong> ولاية جنوب دارفور (هندسة وعلوم إدارية).</li>
+                    <li><strong>كلية الجريف شرق التقانية (الخرطوم):</strong> الاتصالات، الكهرباء، التحكم <code>PLC/SCADA</code>، السيارات، التبريد، <code>CNC</code>، والبرمجيات.</li>
+                    <li><strong>كلية بورتسودان التقانية (البحر الأحمر):</strong> المحركات البحرية، الموانئ واللوجستيات، والملاحة البحرية.</li>
+                    <li><strong>كلية كسلا التقانية (كسلا):</strong> المساحة و<code>GIS</code>، البناء والتشييد، والطاقة الشمسية.</li>
+                    <li><strong>كلية ود مدني التقانية (الجزيرة):</strong> الغزل والنسيج، الصباغة، الهيدروليك، والمحاسبة <code>FinTech</code>.</li>
+                    <li><strong>كلية نيالا التقانية (جنوب دارفور):</strong> إدارة المياه، الميكنة الزراعية، والطاقة الريفية.</li>
                 </ul>
                 <div class="rafiq-action-links">
-                    <a href="${base}/#colleges" class="rafiq-action-link">عرض الدليل الكامل للكليات ➔</a>
-                    <a href="${base}/college/engineering" class="rafiq-action-link">كلية الهندسة</a>
-                    <a href="${base}/college/computer-science" class="rafiq-action-link">علوم الحاسوب</a>
+                    <a href="${base}/#colleges" class="rafiq-action-link">عرض الدليل الكامل (33 كلية) ➔</a>
+                    <a href="${base}/college/aljerf" class="rafiq-action-link">الجريف شرق</a>
+                    <a href="${base}/college/port-sudan" class="rafiq-action-link">بورتسودان</a>
                 </div>
             `;
         }
 
-        // 3. Engineering Specific
-        if (q.includes('هندس') || q.includes('كهربا') || q.includes('ميكانيك') || q.includes('مدني')) {
+        // 12. Admission & Semester Registration (القبول والتسجيل الفصلي)
+        if (q.includes('قبول') || q.includes('تسجيل') || q.includes('شروط') || q.includes('نسبة') || q.includes('تقديم') || q.includes('مستند') || q.includes('ساعات') || q.includes('تجسير')) {
             return `
-                <p>⚙️ <strong>كلية الهندسة - جامعة السودان التقانية:</strong></p>
-                <p>تقع الكلية في مجمع أم درمان، وتمنح درجات البكالوريوس التقني والدبلوم في:</p>
+                <p>📋 <strong>إرشادات القبول والتسجيل الفصلي:</strong></p>
                 <ul>
-                    <li>الهندسة الكهربائية (نظم القوى والتحكم الصناعي).</li>
-                    <li>الهندسة الميكانيكية والإنتاج.</li>
-                    <li>الهندسة المدنية وتشييد المباني.</li>
-                    <li>هندسة الاتصالات والإلكترونيات.</li>
+                    <li><strong>القبول العام والخاص:</strong> عبر الإدارة العامة للقبول بوزارة التعليم العالي، أو التقديم المباشر والتجسير في كليات الجامعة.</li>
+                    <li><strong>المستندات المطلوبة:</strong> الرقم الوطني، أصل الشهادة الثانوية (أو الدبلوم للتجسير)، و4 صور شخصية.</li>
+                    <li><strong>التسجيل الفصلي والعبء الدراسي:</strong> يختار الطالب مقرراته المعملية والنظرية بحد أدنى <strong>12 ساعة</strong> وحد أقصى <strong>18 ساعة معتمدة</strong> في الفصل.</li>
                 </ul>
                 <div class="rafiq-action-links">
-                    <a href="${base}/college/engineering" class="rafiq-action-link">زيارة بوابة كلية الهندسة ➔</a>
-                    <a href="${base}/college/engineering/contact" class="rafiq-action-link">مراسلة عمادة الهندسة</a>
+                    <a href="https://wa.me/249183712345?text=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%82%D8%A8%D9%88%D9%84%20%D9%88%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84" target="_blank" rel="noopener noreferrer" class="rafiq-action-link" style="background: #E8F5E9; border-color: #A5D6A7; color: #1B5E20 !important;">💬 واتساب القبول والتسجيل</a>
+                    <a href="tel:+249183712345" class="rafiq-action-link">📞 استفسار هاتفي</a>
                 </div>
             `;
         }
 
-        // 4. Computer Science / IT
-        if (q.includes('حاسوب') || q.includes('كمبيوتر') || q.includes('برمج') || q.includes('it') || q.includes('شبكات') || q.includes('تقنية معلومات')) {
+        // 13. Tuition Fees, Electronic Payment & Grants (الرسوم والدفع الإلكتروني)
+        if (q.includes('رسوم') || q.includes('مصروف') || q.includes('قسط') || q.includes('اقساط') || q.includes('منح') || q.includes('دفع') || q.includes('بنكك') || q.includes('فوري') || q.includes('مالي')) {
             return `
-                <p>💻 <strong>كلية علوم الحاسوب وتقانة المعلومات:</strong></p>
-                <p>تركز الكلية على تلبية متطلبات التحول الرقمي وسوق العمل التقني عبر برامج:</p>
+                <p>🪙 <strong>الرسوم الدراسية والسجل المالي والدفع الإلكتروني:</strong></p>
                 <ul>
-                    <li>بكالوريوس تقانة المعلومات (IT).</li>
-                    <li>دبلوم هندسة البرمجيات وتطوير الويب والتطبيقات.</li>
-                    <li>دبلوم أمن المعلومات وشبكات الحاسوب.</li>
+                    <li><strong>الدفع الإلكتروني الميسر:</strong> يمكن للطلاب سداد الرسوم الدراسية ورسوم الشهادات إلكترونياً عبر تطبيقي <strong>بنكك</strong> أو <strong>فوري</strong> وإرفاق إشعار السداد للسجل المالي بالكلية.</li>
+                    <li><strong>القبول العام والخاص:</strong> رسوم القبول العام حكومية مدعومة، وتتوفر أقساط ميسرة للقبول الخاص والموازي.</li>
+                    <li><strong>المنح والرعاية:</strong> إعفاءات للمتفوقين أكاديمياً، وأسر الشهداء، وتنسيق مستمر مع الصندوق القومي لرعاية الطلاب.</li>
                 </ul>
                 <div class="rafiq-action-links">
-                    <a href="${base}/college/computer-science" class="rafiq-action-link">بوابة كلية علوم الحاسوب ➔</a>
+                    <a href="tel:+249183712345" class="rafiq-action-link">استفسر من الشؤون المالية</a>
                 </div>
             `;
         }
 
-        // 5. Admission & Registration
-        if (q.includes('قبول') || q.includes('تسجيل') || q.includes('شروط') || q.includes('نسبة') || q.includes('معدل') || q.includes('تقديم') || q.includes('مستند')) {
-            return `
-                <p>📋 <strong>إرشادات وشروط القبول والتسجيل:</strong></p>
-                <ul>
-                    <li><strong>المؤهل المطلوب:</strong> الشهادة الثانوية السودانية أو ما يعادلها من الشهادات المعتمدة من وزارة التربية والتعليم.</li>
-                    <li><strong>القبول العام:</strong> يتم مركزياً عبر الإدارة العامة للقبول بوزارة التعليم العالي والبحث العلمي.</li>
-                    <li><strong>القبول المباشر / الخاص:</strong> متاح مباشرة عبر عمادة القبول والتسجيل بكليات الجامعة في مختلف الولايات.</li>
-                    <li><strong>برامج التجسير:</strong> متاح لخريجي الدبلومات التقانية لمواصلة دراسة البكالوريوس التقني.</li>
-                    <li><strong>المستندات المطلوبة:</strong> الرقم الوطني، أصل الشهادة الثانوية، و4 صور شخصية حديثة.</li>
-                </ul>
-                <div class="rafiq-action-links">
-                    <a href="https://wa.me/249183712345?text=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%82%D8%A8%D9%88%D9%84%20%D9%88%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84" target="_blank" rel="noopener noreferrer" class="rafiq-action-link" style="background: #E8F5E9; border-color: #A5D6A7; color: #1B5E20 !important;">💬 تواصل واتساب مع القبول</a>
-                    <a href="tel:+249183712345" class="rafiq-action-link">📞 الاستفسار الهاتفي</a>
-                    <a href="${base}/news" class="rafiq-action-link">إعلانات مواعيد التقديم</a>
-                </div>
-            `;
-        }
-
-        // 6. Tuition Fees & Grants
-        if (q.includes('رسوم') || q.includes('مصروف') || q.includes('قسط') || q.includes('اقساط') || q.includes('منح') || q.includes('دفع') || q.includes('تكلفة')) {
-            return `
-                <p>🪙 <strong>الرسوم والمصروفات والمنح الدراسية:</strong></p>
-                <ul>
-                    <li><strong>رسوم القبول العام:</strong> رسوم حكومية رمزية ومدعومة بالكامل للطلاب السودانيين المقبولين عبر التنسيق العام.</li>
-                    <li><strong>رسوم القبول الخاص والموازي:</strong> محددة وفق لوائح وزارة التعليم العالي وتسدد بنظام الأقساط الميسرة طوال الفصول الدراسية.</li>
-                    <li><strong>المنح والتخفيضات:</strong> تقدم الجامعة إعفاءات وتسهيلات للمتفوقين أكاديمياً، ولأسر الشهداء، بالإضافة إلى الرعاية الاجتماعية عبر الصندوق القومي لرعاية الطلاب.</li>
-                </ul>
-                <div class="rafiq-action-links">
-                    <a href="tel:+249183712345" class="rafiq-action-link">استفسر عن رسوم برنامج محدد</a>
-                </div>
-            `;
-        }
-
-        // 7. Campus Locations & Branches
+        // 14. Campus Locations & Branches
         if (q.includes('موقع') || q.includes('عنوان') || q.includes('فروع') || q.includes('فرع') || q.includes('اين') || q.includes('أين') || q.includes('مكان') || q.includes('ولاية')) {
             return `
-                <p>📍 <strong>مواقع وإحداثيات فروع الجامعة:</strong></p>
+                <p>📍 <strong>المقر الرئيسي وفروع الجامعة بالولايات:</strong></p>
                 <ul>
-                    <li>🏛️ <strong>رئاسة الجامعة:</strong> ولاية الخرطوم - أم درمان - شارع الإذاعة (بجوار هيئة البث الإذاعي والتلفزيوني).</li>
-                    <li>🏢 <strong>مجمع كليات الخرطوم:</strong> يشمل كليات الهندسة، علوم الحاسوب، والعلوم الإدارية.</li>
-                    <li>🌿 <strong>مجمع ولاية الجزيرة:</strong> كلية الجرف التقانية - منطقة الجرف.</li>
-                    <li>🌄 <strong>مجمع ولاية جنوب دارفور:</strong> كلية نيالا التقانية - مدينة نيالا.</li>
+                    <li>🏛️ <strong>رئاسة الجامعة:</strong> ولاية الخرطوم - أم درمان - شارع الإذاعة.</li>
+                    <li>⚙️ <strong>ولاية الخرطوم:</strong> الجريف شرق التقانية، الصديق أحمد البشير، وأم ضوابان.</li>
+                    <li>⚓ <strong>ولاية البحر الأحمر:</strong> كلية بورتسودان التقانية.</li>
+                    <li>🌿 <strong>ولاية الجزيرة:</strong> ود مدني، المحيريبا، الفعج، فارس، النوبة، والستيب.</li>
+                    <li>☀️ <strong>ولاية كسلا ودارفور وكردفان والشمالية ونهر النيل والنيل الأبيض وسنار والنيل الأزرق:</strong> 33 كلية تغطي كافة أرجاء السودان.</li>
                 </ul>
                 <div class="rafiq-action-links">
-                    <a href="${base}/#colleges" class="rafiq-action-link">استعراض مواقع الكليات بالخريطة ➔</a>
+                    <a href="${base}/#colleges" class="rafiq-action-link">استعراض الخريطة التفاعلية للكليات ➔</a>
                 </div>
             `;
         }
 
-        // 8. Contact & Support
+        // 15. Contact & Support
         if (q.includes('تواصل') || q.includes('اتصال') || q.includes('هاتف') || q.includes('تلفون') || q.includes('بريد') || q.includes('ايميل') || q.includes('دعم')) {
             return `
                 <p>🎧 <strong>قنوات الدعم والتواصل المباشر مع الجامعة:</strong></p>
                 <ul>
                     <li>📞 <strong>الخط المباشر:</strong> <a href="tel:+249183712345" dir="ltr">+249 183 712345</a></li>
                     <li>📧 <strong>البريد الإلكتروني:</strong> <a href="mailto:info@stu.edu.sd">info@stu.edu.sd</a></li>
-                    <li>🕒 <strong>أوقات الاستقبال:</strong> الأحد إلى الخميس من 8:00 صباحاً حتى 3:30 عصراً.</li>
+                    <li>🕒 <strong>ساعات العمل:</strong> الأحد إلى الخميس من 8:00 صباحاً حتى 3:30 عصراً.</li>
                     <li>📍 <strong>المقر الرئيسي:</strong> الخرطوم - أم درمان - شارع الإذاعة.</li>
                 </ul>
                 <div class="rafiq-action-links">
@@ -323,22 +431,23 @@ function setupRafiqAssistant() {
             `;
         }
 
-        // 9. Thanks & Appreciation
+        // 16. Thanks & Appreciation
         if (q.includes('شكر') || q.includes('تسلم') || q.includes('ممتاز') || q.includes('يعطيك') || q.includes('جزاك')) {
             return `
-                <p>على الرحب والسعة دائماً يا صديقي! 😊</p>
-                <p>أنا هنا دائماً لخدمتك ومرافقتك في مسيرتك الجامعية. هل لديك أي استفسار آخر ترغب في معرفته؟</p>
+                <p>على الرحب والسعة دائماً يا هندسة! 😊</p>
+                <p>أنا هنا دائماً لمرافقتك في رحلتك التقانية والأكاديمية. هل لديك أي استفسار آخر ترغب في معرفته؟</p>
             `;
         }
 
-        // 10. Fallback Assistant Response
+        // 17. Fallback Assistant Response with Search & Quick Links
         return `
-            <p>أهلاً بك! لقد فهمت سؤالك حول: <em>"${escapeHtml(rawQuery)}"</em>.</p>
-            <p>للحصول على المعلومة الدقيقة، يمكنك اختيار أحد الموضوعات الأكثر طلباً أدناه، أو التواصل الفوري مع قسم شؤون الطلاب:</p>
+            <p>أهلاً بك! لقد استلمت استفسارك حول: <em>"${escapeHtml(rawQuery)}"</em>.</p>
+            <p>يمكنك البحث مباشرة في قاعدة بيانات الموقع، أو استعراض الأقسام الرئيسية التالية:</p>
             <div class="rafiq-action-links">
-                <a href="${base}/#colleges" class="rafiq-action-link">🎓 دليل الكليات</a>
                 <a href="${base}/search?q=${encodeURIComponent(rawQuery)}" class="rafiq-action-link">🔍 البحث عن "${escapeHtml(rawQuery)}" في الموقع</a>
-                <a href="tel:+249183712345" class="rafiq-action-link">📞 اتصال مباشر بالجامعة</a>
+                <a href="${base}/#colleges" class="rafiq-action-link">🎓 دليل الكليات</a>
+                <a href="${base}/deanships" class="rafiq-action-link">🏛️ العمادات</a>
+                <a href="https://wa.me/249183712345" target="_blank" rel="noopener noreferrer" class="rafiq-action-link">💬 واتساب القبول</a>
             </div>
         `;
     }
