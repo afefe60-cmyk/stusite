@@ -1371,10 +1371,12 @@ final class Storage
                 'university_name_en' => 'Sudan Technological University',
                 'topbar_links' => [
                     ['label' => 'الرئيسية', 'url' => '/'],
+                    ['label' => 'الكليات', 'url' => '/#colleges'],
+                    ['label' => 'العمادات', 'url' => '/deanships'],
+                    ['label' => 'الإدارات', 'url' => '/administrations'],
                     ['label' => 'الأخبار', 'url' => '/news'],
                     ['label' => 'الأحداث', 'url' => '/events'],
                     ['label' => 'المقالات', 'url' => '/articles'],
-                    ['label' => 'الكليات', 'url' => '/#colleges'],
                     ['label' => 'عن الجامعة', 'url' => '/#about-stu'],
                 ],
                 'footer_about' => 'صرح أكاديمي رائد في التعليم التقني والتكنولوجي، يهدف إلى إعداد كوادر مهنية متخصصة تساهم في التنمية المستدامة وبناء المستقبل عبر مختلف ولايات السودان.',

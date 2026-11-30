@@ -384,7 +384,7 @@ $assetVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
                         </div>
 
                         <div class="builder-nav-grid-modern">
-                            <?php for ($index = 0; $index < 6; $index++): ?>
+                            <?php for ($index = 0; $index < 8; $index++): ?>
                                 <div class="builder-nav-card">
                                     <div class="nav-card-badge">الرابط <?= $index + 1 ?></div>
                                     <label>

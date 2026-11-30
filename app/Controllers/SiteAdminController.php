@@ -40,7 +40,7 @@ final class SiteAdminController extends Controller
         }
 
         $navLinks = [];
-        for ($index = 1; $index <= 6; $index++) {
+        for ($index = 1; $index <= 8; $index++) {
             $label = $this->input("nav_{$index}_label");
             $url = $this->input("nav_{$index}_url");
 

@@ -280,12 +280,6 @@ if ($isCollegeContext) {
                             </a>
                         <?php endif; ?>
                     <?php endforeach; ?>
-                    <a class="nav-desktop-link" href="<?= htmlspecialchars($config['base_url']) ?>/deanships">
-                        <span>العمادات</span>
-                    </a>
-                    <a class="nav-desktop-link" href="<?= htmlspecialchars($config['base_url']) ?>/administrations">
-                        <span>الإدارات</span>
-                    </a>
                 <?php endif; ?>
             </nav>
         </div>
@@ -433,13 +427,6 @@ if ($isCollegeContext) {
                     <a class="nav-mobile-link" href="<?= htmlspecialchars($resolvedUrl) ?>"><?= htmlspecialchars($label) ?></a>
                 <?php endif; ?>
             <?php endforeach; ?>
-            <hr class="mobile-divider">
-            <a class="nav-mobile-link" href="<?= htmlspecialchars($config['base_url']) ?>/deanships">
-                🎓 عمادات الجامعة
-            </a>
-            <a class="nav-mobile-link" href="<?= htmlspecialchars($config['base_url']) ?>/administrations">
-                🏛️ إدارات الجامعة
-            </a>
         </nav>
     <?php endif; ?>
 
