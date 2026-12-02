@@ -292,7 +292,22 @@ $typeBadges = [
                 <h2>عمادات جامعة السودان التقانية</h2>
                 <p>الأجهزة الأكاديمية والتنفيذية المشرفة على القبول، رعاية شؤون الطلاب، البحث العلمي والابتكار، وضمان الجودة.</p>
             </div>
-            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="colleges-header-controls">
+                <!-- Carousel Nav Arrows -->
+                <div class="colleges-nav-arrows">
+                    <button type="button" class="colleges-nav-btn colleges-nav-prev" id="deanships-nav-prev" aria-label="السابق" title="السابق">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <span class="colleges-nav-counter">
+                        <strong id="deanships-active-num">1</strong>
+                        <span class="cnc-sep">/</span>
+                        <span><?= count($deanships ?? []) ?></span>
+                    </span>
+                    <button type="button" class="colleges-nav-btn colleges-nav-next" id="deanships-nav-next" aria-label="التالي" title="التالي">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                </div>
+
                 <a href="<?= htmlspecialchars($config['base_url']) ?>/deanships" class="btn-portal-header-link">
                     دليل العمادات الكامل &larr;
                 </a>
@@ -302,47 +317,57 @@ $typeBadges = [
             </div>
         </div>
 
-        <div class="deanships-grid">
-            <?php foreach (($deanships ?? []) as $dean): ?>
-                <div class="deanship-card">
-                    <div class="deanship-card-header">
-                        <div class="deanship-icon-wrap">
-                            <span class="deanship-icon"><?= htmlspecialchars((string) ($dean['icon'] ?? '🎓')) ?></span>
+        <!-- Carousel Track Viewport -->
+        <div class="colleges-carousel-viewport" id="deanships-carousel-viewport">
+            <div class="colleges-carousel-track" id="deanships-carousel-track">
+                <?php foreach (($deanships ?? []) as $idx => $dean): ?>
+                    <article class="deanship-card colleges-carousel-card" data-card-index="<?= $idx ?>">
+                        <div class="deanship-card-header">
+                            <div class="deanship-icon-wrap">
+                                <span class="deanship-icon"><?= htmlspecialchars((string) ($dean['icon'] ?? '🎓')) ?></span>
+                            </div>
+                            <div class="deanship-title-wrap">
+                                <h3 class="deanship-name"><?= htmlspecialchars((string) $dean['name']) ?></h3>
+                                <span class="deanship-dean-lead">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <?= htmlspecialchars((string) $dean['dean_name']) ?>
+                                </span>
+                            </div>
                         </div>
-                        <div class="deanship-title-wrap">
-                            <h3 class="deanship-name"><?= htmlspecialchars((string) $dean['name']) ?></h3>
-                            <span class="deanship-dean-lead">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                                <?= htmlspecialchars((string) $dean['dean_name']) ?>
-                            </span>
+                        
+                        <p class="deanship-desc"><?= htmlspecialchars((string) $dean['description']) ?></p>
+
+                        <div class="deanship-duties-box">
+                            <strong class="duties-label">أبرز المهام والخدمات:</strong>
+                            <ul class="duties-list">
+                                <?php 
+                                $duties = array_filter(array_map('trim', explode('•', (string) ($dean['duties'] ?? ''))));
+                                foreach ($duties as $duty): 
+                                ?>
+                                    <li><?= htmlspecialchars($duty) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
                         </div>
-                    </div>
-                    
-                    <p class="deanship-desc"><?= htmlspecialchars((string) $dean['description']) ?></p>
 
-                    <div class="deanship-duties-box">
-                        <strong class="duties-label">أبرز المهام والخدمات:</strong>
-                        <ul class="duties-list">
-                            <?php 
-                            $duties = array_filter(array_map('trim', explode('•', (string) ($dean['duties'] ?? ''))));
-                            foreach ($duties as $duty): 
-                            ?>
-                                <li><?= htmlspecialchars($duty) ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
+                        <div class="deanship-card-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                            <a href="<?= htmlspecialchars($config['base_url']) ?>/deanship/<?= urlencode((string) $dean['slug']) ?>" class="btn-deanship-explore-sm">
+                                <span>بوابة العمادة والخدمات</span>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </a>
+                            <a href="mailto:<?= htmlspecialchars((string) ($dean['contact_email'] ?? 'info@stu.edu.sd')) ?>" class="deanship-contact-btn" title="مراسلة العمادة">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                            </a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </div>
 
-                    <div class="deanship-card-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-                        <a href="<?= htmlspecialchars($config['base_url']) ?>/deanship/<?= urlencode((string) $dean['slug']) ?>" class="btn-deanship-explore-sm">
-                            <span>بوابة العمادة والخدمات</span>
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                        </a>
-                        <a href="mailto:<?= htmlspecialchars((string) ($dean['contact_email'] ?? 'info@stu.edu.sd')) ?>" class="deanship-contact-btn" title="مراسلة العمادة">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                        </a>
-                    </div>
-                </div>
-            <?php endforeach; ?>
+        <!-- Progress Indicator Bar -->
+        <div class="colleges-carousel-progress" id="deanships-carousel-progress">
+            <div class="colleges-progress-bar">
+                <div class="colleges-progress-fill" id="deanships-progress-fill"></div>
+            </div>
         </div>
     </div>
 </section>
@@ -358,7 +383,22 @@ $typeBadges = [
                 <h2>إدارات رئاسة الجامعة</h2>
                 <p>المنظومة الإدارية والتقنية والمالية المشرفة على سير العمل الأكاديمي والخدمي بكافة المجمعات الجامعية.</p>
             </div>
-            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="colleges-header-controls">
+                <!-- Carousel Nav Arrows -->
+                <div class="colleges-nav-arrows">
+                    <button type="button" class="colleges-nav-btn colleges-nav-prev" id="admins-nav-prev" aria-label="السابق" title="السابق">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <span class="colleges-nav-counter">
+                        <strong id="admins-active-num">1</strong>
+                        <span class="cnc-sep">/</span>
+                        <span><?= count($administrations ?? []) ?></span>
+                    </span>
+                    <button type="button" class="colleges-nav-btn colleges-nav-next" id="admins-nav-next" aria-label="التالي" title="التالي">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                </div>
+
                 <a href="<?= htmlspecialchars($config['base_url']) ?>/administrations" class="btn-portal-header-link">
                     دليل الإدارات الكامل &larr;
                 </a>
@@ -368,33 +408,43 @@ $typeBadges = [
             </div>
         </div>
 
-        <div class="administrations-grid">
-            <?php foreach (($administrations ?? []) as $admin): ?>
-                <div class="admin-card">
-                    <div class="admin-card-top">
-                        <div class="admin-icon-box">
-                            <span><?= htmlspecialchars((string) ($admin['icon'] ?? '🏛️')) ?></span>
+        <!-- Carousel Track Viewport -->
+        <div class="colleges-carousel-viewport" id="admins-carousel-viewport">
+            <div class="colleges-carousel-track" id="admins-carousel-track">
+                <?php foreach (($administrations ?? []) as $idx => $admin): ?>
+                    <article class="admin-card colleges-carousel-card" data-card-index="<?= $idx ?>">
+                        <div class="admin-card-top">
+                            <div class="admin-icon-box">
+                                <span><?= htmlspecialchars((string) ($admin['icon'] ?? '🏛️')) ?></span>
+                            </div>
+                            <div class="admin-meta-info">
+                                <span class="admin-role-badge"><?= htmlspecialchars((string) ($admin['role_title'] ?? 'مدير الإدارة')) ?></span>
+                                <strong class="admin-manager-name"><?= htmlspecialchars((string) $admin['manager_name']) ?></strong>
+                            </div>
                         </div>
-                        <div class="admin-meta-info">
-                            <span class="admin-role-badge"><?= htmlspecialchars((string) ($admin['role_title'] ?? 'مدير الإدارة')) ?></span>
-                            <strong class="admin-manager-name"><?= htmlspecialchars((string) $admin['manager_name']) ?></strong>
+
+                        <h3 class="admin-name"><?= htmlspecialchars((string) $admin['name']) ?></h3>
+                        <p class="admin-desc"><?= htmlspecialchars((string) $admin['description']) ?></p>
+
+                        <div class="admin-card-bottom" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <a href="<?= htmlspecialchars($config['base_url']) ?>/administration/<?= (int) $admin['id'] ?>" class="btn-admin-details-sm">
+                                <span>التفاصيل والخدمات</span>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </a>
+                            <span class="admin-contact-tag">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                            </span>
                         </div>
-                    </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </div>
 
-                    <h3 class="admin-name"><?= htmlspecialchars((string) $admin['name']) ?></h3>
-                    <p class="admin-desc"><?= htmlspecialchars((string) $admin['description']) ?></p>
-
-                    <div class="admin-card-bottom" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                        <a href="<?= htmlspecialchars($config['base_url']) ?>/administration/<?= (int) $admin['id'] ?>" class="btn-admin-details-sm">
-                            <span>التفاصيل والخدمات</span>
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                        </a>
-                        <span class="admin-contact-tag">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                        </span>
-                    </div>
-                </div>
-            <?php endforeach; ?>
+        <!-- Progress Indicator Bar -->
+        <div class="colleges-carousel-progress" id="admins-carousel-progress">
+            <div class="colleges-progress-bar">
+                <div class="colleges-progress-fill" id="admins-progress-fill"></div>
+            </div>
         </div>
     </div>
 </section>

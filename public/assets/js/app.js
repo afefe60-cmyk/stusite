@@ -545,32 +545,35 @@ function initCollegesDropdownFilter() {
     setupFilter('ncd-quick-search-admins', 'ncd-admins-list', 'ncd-empty-admins-msg');
 }
 
-// Homepage Colleges Interactive Carousel (Option B)
-function initCollegesCarousel() {
-    const track = document.getElementById('colleges-carousel-track');
-    const prevBtn = document.getElementById('colleges-nav-prev');
-    const nextBtn = document.getElementById('colleges-nav-next');
-    const counterCurrent = document.getElementById('colleges-active-num');
-    const progressFill = document.getElementById('colleges-progress-fill');
+// Homepage Interactive Carousels (Colleges, Deanships & Administrations) with Auto-Scroll
+function initSectionCarousel({ trackId, prevBtnId, nextBtnId, counterId, progressFillId, autoScrollMs = 4500 }) {
+    const track = document.getElementById(trackId);
+    const prevBtn = document.getElementById(prevBtnId);
+    const nextBtn = document.getElementById(nextBtnId);
+    const counterCurrent = document.getElementById(counterId);
+    const progressFill = document.getElementById(progressFillId);
 
     if (!track) return;
     const cards = Array.from(track.querySelectorAll('.colleges-carousel-card'));
     if (!cards.length) return;
 
     let currentIndex = 0;
+    let isPaused = false;
+    let autoTimer = null;
+
+    const isRtl = () => document.documentElement.dir === 'rtl' || getComputedStyle(track).direction === 'rtl';
 
     const updateControls = () => {
         const trackRect = track.getBoundingClientRect();
-        const isRtl = document.documentElement.dir === 'rtl' || getComputedStyle(track).direction === 'rtl';
+        const rtl = isRtl();
 
         let minDiff = Infinity;
         let activeIdx = 0;
 
         cards.forEach((card, idx) => {
             const cardRect = card.getBoundingClientRect();
-            // In RTL, comparison is relative to trackRect.right; in LTR, relative to trackRect.left
-            const diff = isRtl 
-                ? Math.abs(trackRect.right - cardRect.right) 
+            const diff = rtl
+                ? Math.abs(trackRect.right - cardRect.right)
                 : Math.abs(cardRect.left - trackRect.left);
 
             if (diff < minDiff) {
@@ -601,18 +604,50 @@ function initCollegesCarousel() {
     const scrollToIndex = (index) => {
         if (index < 0 || index >= cards.length) return;
         currentIndex = index;
-        cards[index].scrollIntoView({
-            behavior: 'smooth',
-            inline: 'start',
-            block: 'nearest'
+        const trackRect = track.getBoundingClientRect();
+        const cardRect = cards[index].getBoundingClientRect();
+        const delta = isRtl()
+            ? (cardRect.right - trackRect.right)
+            : (cardRect.left - trackRect.left);
+
+        track.scrollBy({
+            left: delta,
+            behavior: 'smooth'
         });
-        setTimeout(updateControls, 350);
+        setTimeout(updateControls, 380);
+    };
+
+    const startAutoScroll = () => {
+        if (autoTimer) clearInterval(autoTimer);
+        if (!autoScrollMs || cards.length <= 1) return;
+
+        autoTimer = setInterval(() => {
+            if (isPaused || document.hidden) return;
+            // Skip if all cards fit within viewport
+            if (track.scrollWidth <= track.clientWidth + 6) return;
+
+            const rtl = isRtl();
+            const atEnd = rtl
+                ? (Math.abs(track.scrollLeft) + track.clientWidth >= track.scrollWidth - 10)
+                : (track.scrollLeft + track.clientWidth >= track.scrollWidth - 10);
+
+            if (atEnd || currentIndex >= cards.length - 1) {
+                scrollToIndex(0);
+            } else {
+                scrollToIndex(currentIndex + 1);
+            }
+        }, autoScrollMs);
+    };
+
+    const resetAutoScroll = () => {
+        startAutoScroll();
     };
 
     if (prevBtn) {
         prevBtn.addEventListener('click', () => {
             if (currentIndex > 0) {
                 scrollToIndex(currentIndex - 1);
+                resetAutoScroll();
             }
         });
     }
@@ -621,9 +656,19 @@ function initCollegesCarousel() {
         nextBtn.addEventListener('click', () => {
             if (currentIndex < cards.length - 1) {
                 scrollToIndex(currentIndex + 1);
+                resetAutoScroll();
             }
         });
     }
+
+    // Pause on hover/touch for comfortable reading & manual scrollbar dragging
+    const container = track.closest('section') || track;
+    container.addEventListener('mouseenter', () => { isPaused = true; });
+    container.addEventListener('mouseleave', () => { isPaused = false; });
+    track.addEventListener('touchstart', () => { isPaused = true; }, { passive: true });
+    track.addEventListener('touchend', () => {
+        setTimeout(() => { isPaused = false; }, 1500);
+    }, { passive: true });
 
     let scrollTimeout;
     track.addEventListener('scroll', () => {
@@ -631,8 +676,41 @@ function initCollegesCarousel() {
         scrollTimeout = setTimeout(updateControls, 60);
     }, { passive: true });
 
-    // Initial update
+    // Initial update & start auto-scroll
     updateControls();
+    startAutoScroll();
+}
+
+function initCollegesCarousel() {
+    // 1. Colleges Carousel
+    initSectionCarousel({
+        trackId: 'colleges-carousel-track',
+        prevBtnId: 'colleges-nav-prev',
+        nextBtnId: 'colleges-nav-next',
+        counterId: 'colleges-active-num',
+        progressFillId: 'colleges-progress-fill',
+        autoScrollMs: 4000
+    });
+
+    // 2. Deanships Carousel
+    initSectionCarousel({
+        trackId: 'deanships-carousel-track',
+        prevBtnId: 'deanships-nav-prev',
+        nextBtnId: 'deanships-nav-next',
+        counterId: 'deanships-active-num',
+        progressFillId: 'deanships-progress-fill',
+        autoScrollMs: 4500
+    });
+
+    // 3. Administrations Carousel
+    initSectionCarousel({
+        trackId: 'admins-carousel-track',
+        prevBtnId: 'admins-nav-prev',
+        nextBtnId: 'admins-nav-next',
+        counterId: 'admins-active-num',
+        progressFillId: 'admins-progress-fill',
+        autoScrollMs: 4200
+    });
 }
 
 // Initialize when DOM is ready
