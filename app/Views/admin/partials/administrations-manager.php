@@ -107,7 +107,7 @@
                                         </label>
                                         <label>
                                             <span>التبعية (الجامعة المركزية أو كلية معينة) <strong style="color:#ef4444;">*</strong></span>
-                                            <select name="college_slug" required>
+                                            <select name="college_slug">
                                                 <option value="" <?= empty($a['college_slug']) ? 'selected' : '' ?>>🏛️ إدارة جامعية عامة (المقر المركزي)</option>
                                                 <?php foreach ($colleges as $c): ?>
                                                     <option value="<?= htmlspecialchars($c['slug']) ?>" <?= ($a['college_slug'] ?? '') === $c['slug'] ? 'selected' : '' ?>>
@@ -182,7 +182,7 @@
                         </label>
                         <label>
                             <span>التبعية <strong style="color: #ef4444;">*</strong></span>
-                            <select name="college_slug" required>
+                            <select name="college_slug">
                                 <option value="">🏛️ إدارة جامعية عامة (المقر المركزي)</option>
                                 <?php foreach ($colleges as $c): ?>
                                     <option value="<?= htmlspecialchars($c['slug']) ?>">🎓 <?= htmlspecialchars($c['name']) ?></option>
