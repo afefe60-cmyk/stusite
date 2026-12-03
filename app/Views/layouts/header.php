@@ -3,12 +3,15 @@ $currentUser = Auth::user();
 $siteData = $siteData ?? [];
 $siteSettings = $siteData['site_settings'] ?? [];
 $topbarLinks = $siteSettings['topbar_links'] ?? [];
-$colleges = $siteData['colleges'] ?? [];
-$deanships = $siteData['deanships'] ?? [];
-$administrations = $siteData['administrations'] ?? [];
+$navColleges = $siteData['colleges'] ?? [];
+$navDeanships = $siteData['deanships'] ?? [];
+$navAdministrations = array_values(array_filter(
+    $siteData['administrations'] ?? [],
+    static fn (array $adm): bool => trim((string) ($adm['college_slug'] ?? '')) === ''
+));
 
 $collegeMap = [];
-foreach ($colleges as $c) {
+foreach ($navColleges as $c) {
     if (!empty($c['slug'])) {
         $collegeMap[$c['slug']] = Lang::collegeName((string) $c['slug'], (string) $c['name']);
     }
@@ -245,7 +248,7 @@ if ($isCollegeContext) {
                                     <div class="ncd-header">
                                         <div class="ncd-title-box">
                                             <strong><?= htmlspecialchars(__t('كليات الجامعة', 'University Colleges')) ?></strong>
-                                            <span class="ncd-badge"><?= count($colleges) ?> <?= htmlspecialchars(__t('كلية', 'Colleges')) ?></span>
+                                            <span class="ncd-badge"><?= count($navColleges) ?> <?= htmlspecialchars(__t('كلية', 'Colleges')) ?></span>
                                         </div>
                                         <a href="<?= htmlspecialchars($resolvedUrl) ?>" class="ncd-view-all"><?= htmlspecialchars(__t('الدليل الكامل ←', 'Full Directory →')) ?></a>
                                     </div>
@@ -261,7 +264,7 @@ if ($isCollegeContext) {
 
                                     <!-- Scrollable List of Colleges -->
                                     <div class="ncd-scroll-list" id="ncd-colleges-list">
-                                        <?php foreach ($colleges as $col): ?>
+                                        <?php foreach ($navColleges as $col): ?>
                                             <?php
                                             $colDisplayName = Lang::collegeName((string) $col['slug'], (string) $col['name']);
                                             $colState = Lang::term((string) ($col['state'] ?? 'ولاية الخرطوم'));
@@ -311,7 +314,7 @@ if ($isCollegeContext) {
                                     <div class="ncd-header">
                                         <div class="ncd-title-box">
                                             <strong><?= htmlspecialchars(__t('عمادات الجامعة', 'University Deanships')) ?></strong>
-                                            <span class="ncd-badge"><?= count($deanships) ?> <?= htmlspecialchars(__t('عمادات', 'Deanships')) ?></span>
+                                            <span class="ncd-badge"><?= count($navDeanships) ?> <?= htmlspecialchars(__t('عمادات', 'Deanships')) ?></span>
                                         </div>
                                         <a href="<?= htmlspecialchars($resolvedUrl) ?>" class="ncd-view-all"><?= htmlspecialchars(__t('كافة العمادات ←', 'All Deanships →')) ?></a>
                                     </div>
@@ -327,7 +330,7 @@ if ($isCollegeContext) {
 
                                     <!-- Scrollable List of Deanships -->
                                     <div class="ncd-scroll-list" id="ncd-deanships-list">
-                                        <?php foreach ($deanships as $dns): ?>
+                                        <?php foreach ($navDeanships as $dns): ?>
                                             <?php $dnsDisplayName = Lang::deanshipName((string) $dns['slug'], (string) $dns['name']); ?>
                                             <a class="ncd-list-item" href="<?= htmlspecialchars($config['base_url']) ?>/deanship/<?= urlencode((string) $dns['slug']) ?>" data-search="<?= htmlspecialchars(mb_strtolower((string)$dns['name'] . ' ' . $dnsDisplayName . ' ' . (string)($dns['dean_name'] ?? '') . ' ' . (string)($dns['location'] ?? ''))) ?>">
                                                 <div class="ncd-item-crest">
@@ -368,8 +371,8 @@ if ($isCollegeContext) {
                                     <!-- Header -->
                                     <div class="ncd-header">
                                         <div class="ncd-title-box">
-                                            <strong><?= htmlspecialchars(__t('إدارات ووحدات الجامعة', 'University Administrations')) ?></strong>
-                                            <span class="ncd-badge"><?= count($administrations) ?> <?= htmlspecialchars(__t('إدارة', 'Units')) ?></span>
+                                            <strong><?= htmlspecialchars(__t('القيادة والإدارات المركزية', 'Leadership & Central Administrations')) ?></strong>
+                                            <span class="ncd-badge"><?= count($navAdministrations) ?> <?= htmlspecialchars(__t('إدارة مركزية', 'Central')) ?></span>
                                         </div>
                                         <a href="<?= htmlspecialchars($resolvedUrl) ?>" class="ncd-view-all"><?= htmlspecialchars(__t('دليل الإدارات ←', 'Directory →')) ?></a>
                                     </div>
@@ -380,12 +383,12 @@ if ($isCollegeContext) {
                                             <circle cx="11" cy="11" r="8"></circle>
                                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                         </svg>
-                                        <input type="text" id="ncd-quick-search-admins" class="ncd-search-input" placeholder="<?= htmlspecialchars(__t('ابحث باسم الإدارة أو المدير أو الكلية...', 'Search unit, director, or college...')) ?>" autocomplete="off">
+                                        <input type="text" id="ncd-quick-search-admins" class="ncd-search-input" placeholder="<?= htmlspecialchars(__t('ابحث باسم الإدارة أو المدير...', 'Search central directorate or director...')) ?>" autocomplete="off">
                                     </div>
 
                                     <!-- Scrollable List of Administrations -->
                                     <div class="ncd-scroll-list" id="ncd-admins-list">
-                                        <?php foreach ($administrations as $adm): ?>
+                                        <?php foreach ($navAdministrations as $adm): ?>
                                             <?php
                                             $admCollege = !empty($adm['college_slug']) && isset($collegeMap[$adm['college_slug']]) ? $collegeMap[$adm['college_slug']] : '';
                                             $admDisplayName = Lang::term((string) $adm['name']);
@@ -566,7 +569,7 @@ if ($isCollegeContext) {
                             <button class="nav-mobile-colleges-toggle" type="button" aria-expanded="false" aria-controls="nav-mobile-colleges-list">+</button>
                         </div>
                         <div class="nav-mobile-colleges-list" id="nav-mobile-colleges-list" hidden>
-                            <?php foreach ($colleges as $col): ?>
+                            <?php foreach ($navColleges as $col): ?>
                                 <a href="<?= htmlspecialchars($config['base_url']) ?>/college/<?= urlencode((string) $col['slug']) ?>" class="mobile-college-item">
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <?php if (!empty($col['logo_image'])): ?>
@@ -588,7 +591,7 @@ if ($isCollegeContext) {
                             <button class="nav-mobile-deanships-toggle" type="button" aria-expanded="false" aria-controls="nav-mobile-deanships-list">+</button>
                         </div>
                         <div class="nav-mobile-deanships-list" id="nav-mobile-deanships-list" hidden>
-                            <?php foreach ($deanships as $dns): ?>
+                            <?php foreach ($navDeanships as $dns): ?>
                                 <a href="<?= htmlspecialchars($config['base_url']) ?>/deanship/<?= urlencode((string) $dns['slug']) ?>" class="mobile-college-item">
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <span style="font-size: 15px;"><?= !empty($dns['icon']) ? htmlspecialchars((string) $dns['icon']) : '🎓' ?></span>
@@ -606,7 +609,7 @@ if ($isCollegeContext) {
                             <button class="nav-mobile-admins-toggle" type="button" aria-expanded="false" aria-controls="nav-mobile-admins-list">+</button>
                         </div>
                         <div class="nav-mobile-admins-list" id="nav-mobile-admins-list" hidden>
-                            <?php foreach ($administrations as $adm): ?>
+                            <?php foreach ($navAdministrations as $adm): ?>
                                 <?php $admCollege = !empty($adm['college_slug']) && isset($collegeMap[$adm['college_slug']]) ? $collegeMap[$adm['college_slug']] : ''; ?>
                                 <a href="<?= htmlspecialchars($config['base_url']) ?>/administration/<?= (int) $adm['id'] ?>" class="mobile-college-item">
                                     <div style="display: flex; align-items: center; gap: 8px;">

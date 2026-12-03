@@ -375,15 +375,24 @@ $typeBadges = [
 </section>
 
 <!-- ======================================================================= -->
-<!-- UNIVERSITY DIRECTORATES & ADMINISTRATIONS (إدارات رئاسة الجامعة العامة) -->
 <!-- ======================================================================= -->
+<!-- UNIVERSITY LEADERSHIP & CENTRAL ADMINISTRATIONS                         -->
+<!-- ======================================================================= -->
+<?php
+$homeLeadership = is_array($leadership ?? null) ? $leadership : [];
+$homeOfficeLabels = [
+    'president' => ['ar' => 'مدير الجامعة', 'en' => 'President', 'icon' => '👑'],
+    'deputy_president' => ['ar' => 'نائب مدير الجامعة', 'en' => 'Deputy President', 'icon' => '🧭'],
+    'provost' => ['ar' => 'وكيل الجامعة', 'en' => 'Provost', 'icon' => '⚖️'],
+];
+?>
 <section class="curated-administrations-section" id="administrations">
     <div class="curated-administrations-container">
         <div class="curated-section-header">
             <div>
-                <span class="sub-kicker"><?= htmlspecialchars(__t('الهيكل التنفيذي والتشغيلي', 'Executive & Operational Structure')) ?></span>
-                <h2><?= htmlspecialchars(__t('إدارات رئاسة الجامعة', 'University Central Administrations')) ?></h2>
-                <p><?= htmlspecialchars(__t('المنظومة الإدارية والتقنية والمالية المشرفة على سير العمل الأكاديمي والخدمي بكافة المجمعات الجامعية.', 'Administrative, IT, and financial directorates supporting academic and campus operations across all colleges.')) ?></p>
+                <span class="sub-kicker"><?= htmlspecialchars(__t('القيادة العليا والهيكل التنفيذي', 'Executive Leadership & Central Structure')) ?></span>
+                <h2><?= htmlspecialchars(__t('القيادة العليا وإدارات رئاسة الجامعة', 'University Leadership & Central Administrations')) ?></h2>
+                <p><?= htmlspecialchars(__t('تتبع الإدارات المركزية مباشرة لمكاتب مدير الجامعة ونائب المدير ووكيل الجامعة لدعم العمل الأكاديمي والخدمي.', 'Central directorates report across the President, Deputy President, and Provost offices to power academic and institutional operations.')) ?></p>
             </div>
             <div class="colleges-header-controls">
                 <!-- Carousel Nav Arrows -->
@@ -402,25 +411,59 @@ $typeBadges = [
                 </div>
 
                 <a href="<?= htmlspecialchars($config['base_url']) ?>/administrations" class="btn-portal-header-link">
-                    <?= htmlspecialchars(__t('دليل الإدارات الكامل ←', 'Full Administrations Directory →')) ?>
+                    <?= htmlspecialchars(__t('الهيكل والقيادات الكامل ←', 'Full Leadership & Directory →')) ?>
                 </a>
                 <div class="header-count-badge">
-                    <span><?= count($administrations ?? []) ?> <?= htmlspecialchars(__t('إدارات عامة', 'Directorates')) ?></span>
+                    <span><?= count($administrations ?? []) ?> <?= htmlspecialchars(__t('إدارات مركزية', 'Central Directorates')) ?></span>
                 </div>
             </div>
         </div>
+
+        <?php if (!empty($homeLeadership)): ?>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:1.5rem;">
+                <?php foreach ($homeLeadership as $leader): ?>
+                    <?php
+                    $oKey = (string) ($leader['office_key'] ?? 'president');
+                    $oMeta = $homeOfficeLabels[$oKey] ?? $homeOfficeLabels['president'];
+                    $oTitle = Lang::isEnglish() && !empty($leader['office_title_en'])
+                        ? (string) $leader['office_title_en']
+                        : Lang::term((string) ($leader['office_title'] ?? ''));
+                    $oPerson = Lang::isEnglish() && !empty($leader['person_name_en'])
+                        ? (string) $leader['person_name_en']
+                        : Lang::personName((string) ($leader['person_name'] ?? ''));
+                    ?>
+                    <a href="<?= htmlspecialchars($config['base_url']) ?>/administrations#office-<?= htmlspecialchars($oKey) ?>" style="display:flex;align-items:center;gap:12px;background:#ffffff;border:1px solid #dbe4f0;border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit;box-shadow:0 6px 18px rgba(8,43,76,0.05);">
+                        <div style="width:52px;height:52px;border-radius:14px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#082B4C,#0086BF);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.45rem;">
+                            <?php if (!empty($leader['photo_path'])): ?>
+                                <img src="<?= htmlspecialchars((string) $leader['photo_path']) ?>" alt="<?= htmlspecialchars($oPerson ?: $oTitle) ?>" style="width:100%;height:100%;object-fit:cover;display:block;">
+                            <?php else: ?>
+                                <span><?= htmlspecialchars($oMeta['icon']) ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div style="min-width:0;">
+                            <span style="display:inline-block;font-size:0.74rem;font-weight:700;color:#0086BF;"><?= htmlspecialchars($oTitle) ?></span>
+                            <strong style="display:block;font-size:0.96rem;color:#082B4C;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($oPerson !== '' ? $oPerson : $oTitle) ?></strong>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
 
         <!-- Carousel Track Viewport -->
         <div class="colleges-carousel-viewport" id="admins-carousel-viewport">
             <div class="colleges-carousel-track" id="admins-carousel-track">
                 <?php foreach (($administrations ?? []) as $idx => $admin): ?>
+                    <?php
+                    $supOffice = (string) ($admin['supervisor_office'] ?? 'president');
+                    $supMeta = $homeOfficeLabels[$supOffice] ?? $homeOfficeLabels['president'];
+                    ?>
                     <article class="admin-card colleges-carousel-card" data-card-index="<?= $idx ?>">
                         <div class="admin-card-top">
                             <div class="admin-icon-box">
                                 <span><?= htmlspecialchars((string) ($admin['icon'] ?? '🏛️')) ?></span>
                             </div>
                             <div class="admin-meta-info">
-                                <span class="admin-role-badge"><?= htmlspecialchars(Lang::term((string) ($admin['role_title'] ?? 'مدير الإدارة'))) ?></span>
+                                <span class="admin-role-badge"><?= htmlspecialchars(__t($supMeta['ar'], $supMeta['en'])) ?> &bull; <?= htmlspecialchars(Lang::term((string) ($admin['role_title'] ?? 'مدير الإدارة'))) ?></span>
                                 <strong class="admin-manager-name"><?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?></strong>
                             </div>
                         </div>

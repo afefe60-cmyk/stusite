@@ -17,6 +17,7 @@ final class HomeController extends Controller
             'aboutTabs' => $data['about_tabs'],
             'colleges' => $data['colleges'],
             'deanships' => $this->storage->getDeanships(),
+            'leadership' => $this->storage->getLeadership(),
             'administrations' => $this->storage->getUniversityAdministrations(),
             'content' => array_slice(array_reverse($data['content']), 0, 6),
         ]);
