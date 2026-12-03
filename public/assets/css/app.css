@@ -3821,6 +3821,8 @@ select {
     border: 1px solid rgba(255, 255, 255, 0.15);
     transition: all 0.2s ease;
     display: inline-block;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .topbar-language .lang-link:hover {
@@ -5010,12 +5012,35 @@ select {
         display: none !important;
     }
 
+    .topbar-inner.nav-topbar {
+        padding: 0 12px;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
     .nav-topbar-info {
-        gap: 12px;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .nav-topbar-meta {
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .topbar-language {
+        gap: 6px !important;
+        flex-shrink: 0;
+    }
+
+    .topbar-language .lang-link {
+        font-size: 0.74rem;
+        padding: 2px 8px;
     }
 
     .contact-item {
-        font-size: 0.78rem;
+        font-size: 0.74rem;
+        white-space: nowrap;
     }
 }
 
@@ -6529,6 +6554,7 @@ select {
     align-items: center;
     gap: 16px;
     padding: 8px 12px;
+    min-width: 0;
 }
 
 .sri-number {
@@ -6543,6 +6569,8 @@ select {
 .sri-info {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    overflow-wrap: break-word;
 }
 
 .sri-info strong {
@@ -7281,9 +7309,13 @@ select {
 }
 
 @media (max-width: 768px) {
+    .public-body main {
+        padding-left: 0;
+        padding-right: 0;
+    }
     .hero-slider-container {
         height: 520px;
-        border-radius: 0 0 24px 24px;
+        border-radius: 0 0 22px 22px;
     }
     .hero-main-title {
         font-size: 1.65rem;
@@ -7294,8 +7326,14 @@ select {
         line-height: 1.6;
     }
     .stats-ribbon-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
+    }
+    .stat-ribbon-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 6px 4px;
     }
     .sri-number {
         font-size: 1.6rem;
@@ -8763,13 +8801,18 @@ select {
 /* Mobile Responsive */
 @media (max-width: 600px) {
     .rafiq-widget {
-        bottom: 16px;
-        left: 16px;
+        bottom: 20px;
+        left: 14px;
+    }
+
+    html[dir="ltr"] .rafiq-widget {
+        left: auto;
+        right: 14px;
     }
 
     .rafiq-mascot-circle {
-        width: 56px;
-        height: 56px;
+        width: 52px;
+        height: 52px;
     }
 
     .rafiq-mascot-badge {

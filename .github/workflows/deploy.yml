@@ -33,6 +33,7 @@ jobs:
             **/.git*
             **/.git*/**
             **/scratch/**
+            config/database.local.php
             stusite_deploy.zip
             stusite_production_backup.sql
             README.md

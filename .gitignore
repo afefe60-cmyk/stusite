@@ -8,6 +8,7 @@ New Text Document.txt
 storage/.schema_*.lock
 storage/.app_key
 storage/rate_limits/
+config/database.local.php
 
 # OS files
 Thumbs.db
