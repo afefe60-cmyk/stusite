@@ -166,5 +166,3 @@
         }
         syncNewUserCollegeRequirement();
         </script>
-    </main>
-</div>

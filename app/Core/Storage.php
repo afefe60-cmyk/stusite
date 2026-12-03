@@ -32,6 +32,48 @@ final class Storage
         return $this->directoryRepo;
     }
 
+    public function getDashboardCounts(): array
+    {
+        $row = $this->database->pdo()->query(
+            'SELECT
+                (SELECT COUNT(*) FROM colleges) AS colleges,
+                (SELECT COUNT(*) FROM deanships) AS deanships,
+                (SELECT COUNT(*) FROM administrations) AS administrations,
+                (SELECT COUNT(*) FROM faculty_members) AS faculty,
+                (SELECT COUNT(*) FROM content) AS content,
+                (SELECT COUNT(*) FROM users) AS users,
+                (SELECT COUNT(*) FROM students) AS students'
+        )->fetch();
+
+        return is_array($row) ? array_map('intval', $row) : [
+            'colleges' => 0,
+            'deanships' => 0,
+            'administrations' => 0,
+            'faculty' => 0,
+            'content' => 0,
+            'users' => 0,
+            'students' => 0,
+        ];
+    }
+
+    public function getCollegesList(): array
+    {
+        return $this->fetchAll(
+            'SELECT slug, name, headline, about, dean, subdomain, cover_image, gallery_image, logo_image, state, city, address, email, phone
+             FROM colleges
+             ORDER BY id ASC'
+        );
+    }
+
+    public function getUsersList(): array
+    {
+        return $this->fetchAll(
+            'SELECT id, name, username, college_slug, role, created_at
+             FROM users
+             ORDER BY id ASC'
+        );
+    }
+
     public function stuPass(): StuPassRepository
     {
         if ($this->stuPassRepo === null) {

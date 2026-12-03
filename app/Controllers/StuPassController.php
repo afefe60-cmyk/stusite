@@ -477,7 +477,7 @@ final class StuPassController extends Controller
         return [
             'user' => $user,
             'collegeScope' => $isSiteAdmin ? null : (string) ($user['college_slug'] ?? ''),
-            'redirectBase' => $isSiteAdmin ? '/site-admin#stu-pass-manager' : '/admin#stu-pass-manager',
+            'redirectBase' => $isSiteAdmin ? '/site-admin?tab=stu-pass' : '/admin#stu-pass-manager',
         ];
     }
 

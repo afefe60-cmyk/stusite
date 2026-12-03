@@ -7,24 +7,72 @@ final class SiteAdminController extends Controller
     public function dashboard(): void
     {
         $user = Auth::requireRole('site_admin');
-        $data = $this->storage->all();
+        $allowedTabs = ['overview', 'settings', 'colleges', 'deanships', 'administrations', 'faculty', 'users', 'stu-pass'];
+        $activeTab = trim((string) ($_GET['tab'] ?? 'overview'));
+        if (!in_array($activeTab, $allowedTabs, true)) {
+            $activeTab = 'overview';
+        }
 
-        $stuPass = $this->storage->stuPass();
+        $counts = $this->storage->getDashboardCounts();
+        $defaults = SeedManager::defaultSections();
+
+        $hero = [];
+        $aboutTabs = [];
+        $siteSettings = [];
+        $colleges = [];
+        $deanships = [];
+        $administrations = [];
+        $facultyMembers = [];
+        $users = [];
+        $stuPassStudents = [];
+        $stuPassStats = [];
+        $stuPassLogs = [];
+
+        if ($activeTab === 'overview') {
+            $hero = $this->storage->getSection('hero', $defaults['hero']);
+            $aboutTabs = $this->storage->getSection('about_tabs', $defaults['about_tabs']);
+            $stuPassStats = $this->storage->stuPass()->getStats(null);
+        } elseif ($activeTab === 'settings') {
+            $hero = $this->storage->getSection('hero', $defaults['hero']);
+            $aboutTabs = $this->storage->getSection('about_tabs', $defaults['about_tabs']);
+            $siteSettings = $this->storage->getSection('site_settings', $defaults['site_settings']);
+        } elseif ($activeTab === 'colleges') {
+            $colleges = $this->storage->getCollegesList();
+        } elseif ($activeTab === 'deanships') {
+            $deanships = $this->storage->getDeanships();
+        } elseif ($activeTab === 'administrations') {
+            $colleges = $this->storage->getCollegesList();
+            $administrations = $this->storage->getAllAdministrations();
+        } elseif ($activeTab === 'faculty') {
+            $colleges = $this->storage->getCollegesList();
+            $facultyMembers = $this->storage->getAllFaculty();
+        } elseif ($activeTab === 'users') {
+            $colleges = $this->storage->getCollegesList();
+            $users = $this->storage->getUsersList();
+        } elseif ($activeTab === 'stu-pass') {
+            $colleges = $this->storage->getCollegesList();
+            $stuPass = $this->storage->stuPass();
+            $stuPassStudents = $stuPass->listStudents(null, '', 100);
+            $stuPassStats = $stuPass->getStats(null);
+            $stuPassLogs = $stuPass->getRecentLogs(null, 15);
+        }
 
         $this->render('admin/site-dashboard', [
             'user' => $user,
-            'hero' => $data['hero'],
-            'aboutTabs' => $data['about_tabs'],
-            'siteSettings' => $data['site_settings'],
-            'colleges' => $data['colleges'],
-            'deanships' => $this->storage->getDeanships(),
-            'administrations' => $this->storage->getAllAdministrations(),
-            'facultyMembers' => $this->storage->getAllFaculty(),
-            'content' => $data['content'],
-            'users' => $data['users'],
-            'stuPassStudents' => $stuPass->listStudents(null, '', 100),
-            'stuPassStats' => $stuPass->getStats(null),
-            'stuPassLogs' => $stuPass->getRecentLogs(null, 15),
+            'activeTab' => $activeTab,
+            'counts' => $counts,
+            'hero' => $hero,
+            'aboutTabs' => $aboutTabs,
+            'siteSettings' => $siteSettings,
+            'colleges' => $colleges,
+            'deanships' => $deanships,
+            'administrations' => $administrations,
+            'facultyMembers' => $facultyMembers,
+            'content' => [],
+            'users' => $users,
+            'stuPassStudents' => $stuPassStudents,
+            'stuPassStats' => $stuPassStats,
+            'stuPassLogs' => $stuPassLogs,
             'message' => Session::flash('message'),
             'error' => Session::flash('error'),
         ]);
@@ -90,7 +138,7 @@ final class SiteAdminController extends Controller
         ]);
 
         Session::flash('message', 'تم تحديث إعدادات الواجهة الرئيسية بنجاح.');
-        $this->redirect('/site-admin');
+        $this->redirect('/site-admin?tab=settings');
     }
 
     public function createCollege(): void
@@ -105,17 +153,17 @@ final class SiteAdminController extends Controller
 
         if ($name === '' || $slug === '' || $username === '' || $password === '') {
             Session::flash('error', 'يرجى تعبئة اسم الكلية والمعرف وبيانات المستخدم.');
-            $this->redirect('/site-admin');
+            $this->redirect('/site-admin?tab=colleges');
         }
 
         if ($this->storage->collegeSlugExists($slug)) {
             Session::flash('error', 'معرف الكلية مستخدم مسبقاً.');
-            $this->redirect('/site-admin');
+            $this->redirect('/site-admin?tab=colleges');
         }
 
         if ($this->storage->usernameExists($username)) {
             Session::flash('error', 'اسم المستخدم مستخدم مسبقاً.');
-            $this->redirect('/site-admin');
+            $this->redirect('/site-admin?tab=colleges');
         }
 
         $this->storage->addCollege(
@@ -145,7 +193,7 @@ final class SiteAdminController extends Controller
         );
 
         Session::flash('message', 'تم إنشاء الكلية والمستخدم المرتبط بها بنجاح.');
-        $this->redirect('/site-admin');
+        $this->redirect('/site-admin?tab=colleges');
     }
 
     public function createUser(): void
@@ -161,27 +209,27 @@ final class SiteAdminController extends Controller
 
         if ($name === '' || $username === '' || trim($password) === '') {
             Session::flash('error', 'يرجى تعبئة الاسم الكامل واسم الدخول وكلمة المرور.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $username)) {
             Session::flash('error', 'اسم الدخول يجب أن يتكون من 3 إلى 50 حرفاً (أحرف إنجليزية وأرقام أو . _ - فقط).');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         if (strlen($password) < 6) {
             Session::flash('error', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         if ($this->storage->usernameExists($username)) {
             Session::flash('error', 'اسم الدخول مستخدم مسبقاً لمستخدم آخر.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         $assignment = $this->normalizeUserAssignment($role, $collegeSlug);
         if ($assignment === null) {
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         $this->storage->addUser([
@@ -193,7 +241,7 @@ final class SiteAdminController extends Controller
         ]);
 
         Session::flash('message', 'تم إضافة المستخدم ومنح الصلاحية بنجاح.');
-        $this->redirect('/site-admin#users-manager');
+        $this->redirect('/site-admin?tab=users');
     }
 
     public function updateUserAccess(): void
@@ -208,27 +256,27 @@ final class SiteAdminController extends Controller
 
         if ($target === null) {
             Session::flash('error', 'المستخدم غير موجود.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         $assignment = $this->normalizeUserAssignment($role, $collegeSlug);
         if ($assignment === null) {
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         if ((int) ($currentUser['id'] ?? 0) === $userId && $assignment['role'] !== 'site_admin') {
             Session::flash('error', 'لا يمكنك سحب صلاحية مدير الموقع العام من حسابك الحالي.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         if (($target['role'] ?? '') === 'site_admin' && $assignment['role'] !== 'site_admin' && $this->storage->countUsersByRole('site_admin') <= 1) {
             Session::flash('error', 'لا يمكن تخفيض صلاحية آخر مدير موقع عام في النظام.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         $this->storage->updateUserAccess($userId, $assignment['role'], $assignment['college_slug']);
         Session::flash('message', 'تم تحديث صلاحيات المستخدم بنجاح.');
-        $this->redirect('/site-admin#users-manager');
+        $this->redirect('/site-admin?tab=users');
     }
 
     public function deleteUser(): void
@@ -241,22 +289,22 @@ final class SiteAdminController extends Controller
 
         if ($target === null) {
             Session::flash('error', 'المستخدم غير موجود.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         if ((int) ($currentUser['id'] ?? 0) === $userId) {
             Session::flash('error', 'لا يمكنك حذف الحساب الذي تستخدمه حالياً.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         if (($target['role'] ?? '') === 'site_admin' && $this->storage->countUsersByRole('site_admin') <= 1) {
             Session::flash('error', 'لا يمكن حذف آخر مدير موقع عام في النظام.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         $this->storage->deleteUser($userId);
         Session::flash('message', 'تم حذف حساب المستخدم بنجاح.');
-        $this->redirect('/site-admin#users-manager');
+        $this->redirect('/site-admin?tab=users');
     }
 
     /**
@@ -300,12 +348,12 @@ final class SiteAdminController extends Controller
 
         if ($userId <= 0 || trim($newPassword) === '') {
             Session::flash('error', 'يرجى تقديم كلمة المرور الجديدة.');
-            $this->redirect('/site-admin#users-manager');
+            $this->redirect('/site-admin?tab=users');
         }
 
         $this->storage->updateUserPassword($userId, password_hash($newPassword, PASSWORD_DEFAULT));
         Session::flash('message', 'تم تحديث كلمة المرور للمستخدم بنجاح.');
-        $this->redirect('/site-admin#users-manager');
+        $this->redirect('/site-admin?tab=users');
     }
 
     public function updateCollege(): void
@@ -316,7 +364,7 @@ final class SiteAdminController extends Controller
         $slug = $this->input('college_slug');
         if ($slug === '' || !$this->storage->collegeSlugExists($slug)) {
             Session::flash('error', 'الكلية المحددة غير موجودة.');
-            $this->redirect('/site-admin#colleges-manager');
+            $this->redirect('/site-admin?tab=colleges');
         }
 
         $this->storage->updateCollege($slug, [
@@ -336,7 +384,7 @@ final class SiteAdminController extends Controller
         ]);
 
         Session::flash('message', 'تم تحديث بيانات الكلية بنجاح.');
-        $this->redirect('/site-admin#colleges-manager');
+        $this->redirect('/site-admin?tab=colleges');
     }
 
     public function deleteCollege(): void
@@ -347,13 +395,13 @@ final class SiteAdminController extends Controller
         $slug = $this->input('college_slug');
         if ($slug === '' || !$this->storage->collegeSlugExists($slug)) {
             Session::flash('error', 'الكلية المحددة غير موجودة.');
-            $this->redirect('/site-admin#colleges-manager');
+            $this->redirect('/site-admin?tab=colleges');
         }
 
         $this->storage->deleteCollege($slug);
 
         Session::flash('message', 'تم حذف الكلية وجميع بياناتها وأقسامها بنجاح.');
-        $this->redirect('/site-admin#colleges-manager');
+        $this->redirect('/site-admin?tab=colleges');
     }
 
     // =========================================================================
@@ -372,7 +420,7 @@ final class SiteAdminController extends Controller
 
         if ($name === '') {
             Session::flash('error', 'يرجى إدخال اسم العمادة.');
-            $this->redirect('/site-admin#deanships-manager');
+            $this->redirect('/site-admin?tab=deanships');
         }
 
         $this->storage->addDeanship([
@@ -392,7 +440,7 @@ final class SiteAdminController extends Controller
         ]);
 
         Session::flash('message', 'تمت إضافة العمادة بنجاح.');
-        $this->redirect('/site-admin#deanships-manager');
+        $this->redirect('/site-admin?tab=deanships');
     }
 
     public function updateDeanship(): void
@@ -406,7 +454,7 @@ final class SiteAdminController extends Controller
 
         if ($id <= 0 || $name === '') {
             Session::flash('error', 'بيانات العمادة غير صحيحة.');
-            $this->redirect('/site-admin#deanships-manager');
+            $this->redirect('/site-admin?tab=deanships');
         }
 
         $this->storage->updateDeanship($id, [
@@ -426,7 +474,7 @@ final class SiteAdminController extends Controller
         ]);
 
         Session::flash('message', 'تم تحديث بيانات العمادة بنجاح.');
-        $this->redirect('/site-admin#deanships-manager');
+        $this->redirect('/site-admin?tab=deanships');
     }
 
     public function deleteDeanship(): void
@@ -437,12 +485,12 @@ final class SiteAdminController extends Controller
         $id = (int) $this->input('id');
         if ($id <= 0) {
             Session::flash('error', 'معرف العمادة غير صحيح.');
-            $this->redirect('/site-admin#deanships-manager');
+            $this->redirect('/site-admin?tab=deanships');
         }
 
         $this->storage->deleteDeanship($id);
         Session::flash('message', 'تم حذف العمادة بنجاح.');
-        $this->redirect('/site-admin#deanships-manager');
+        $this->redirect('/site-admin?tab=deanships');
     }
 
     // =========================================================================
@@ -458,7 +506,7 @@ final class SiteAdminController extends Controller
 
         if ($name === '') {
             Session::flash('error', 'يرجى إدخال اسم الإدارة أو الوحدة.');
-            $this->redirect('/site-admin#administrations-manager');
+            $this->redirect('/site-admin?tab=administrations');
         }
 
         $this->storage->addAdministration([
@@ -477,7 +525,7 @@ final class SiteAdminController extends Controller
         ]);
 
         Session::flash('message', 'تمت إضافة الإدارة بنجاح.');
-        $this->redirect('/site-admin#administrations-manager');
+        $this->redirect('/site-admin?tab=administrations');
     }
 
     public function updateAdministration(): void
@@ -491,7 +539,7 @@ final class SiteAdminController extends Controller
 
         if ($id <= 0 || $name === '') {
             Session::flash('error', 'بيانات الإدارة غير صحيحة.');
-            $this->redirect('/site-admin#administrations-manager');
+            $this->redirect('/site-admin?tab=administrations');
         }
 
         $this->storage->updateAdministration($id, [
@@ -510,7 +558,7 @@ final class SiteAdminController extends Controller
         ]);
 
         Session::flash('message', 'تم تحديث بيانات الإدارة بنجاح.');
-        $this->redirect('/site-admin#administrations-manager');
+        $this->redirect('/site-admin?tab=administrations');
     }
 
     public function deleteAdministration(): void
@@ -521,12 +569,12 @@ final class SiteAdminController extends Controller
         $id = (int) $this->input('id');
         if ($id <= 0) {
             Session::flash('error', 'معرف الإدارة غير صحيح.');
-            $this->redirect('/site-admin#administrations-manager');
+            $this->redirect('/site-admin?tab=administrations');
         }
 
         $this->storage->deleteAdministration($id);
         Session::flash('message', 'تم حذف الإدارة بنجاح.');
-        $this->redirect('/site-admin#administrations-manager');
+        $this->redirect('/site-admin?tab=administrations');
     }
 
     // =========================================================================
@@ -542,7 +590,7 @@ final class SiteAdminController extends Controller
 
         if ($name === '' || $collegeSlug === '') {
             Session::flash('error', 'يرجى إدخال اسم عضو هيئة التدريس واختيار الكلية.');
-            $this->redirect('/site-admin#faculty-manager');
+            $this->redirect('/site-admin?tab=faculty');
         }
 
         $this->storage->addFacultyMember([
@@ -565,7 +613,7 @@ final class SiteAdminController extends Controller
         ]);
 
         Session::flash('message', 'تمت إضافة عضو هيئة التدريس بنجاح.');
-        $this->redirect('/site-admin#faculty-manager');
+        $this->redirect('/site-admin?tab=faculty');
     }
 
     public function updateFacultyMember(): void
@@ -579,7 +627,7 @@ final class SiteAdminController extends Controller
 
         if ($id <= 0 || $name === '' || $collegeSlug === '') {
             Session::flash('error', 'بيانات عضو هيئة التدريس غير صحيحة.');
-            $this->redirect('/site-admin#faculty-manager');
+            $this->redirect('/site-admin?tab=faculty');
         }
 
         $this->storage->updateFacultyMember($id, [
@@ -602,7 +650,7 @@ final class SiteAdminController extends Controller
         ]);
 
         Session::flash('message', 'تم تحديث بيانات عضو هيئة التدريس بنجاح.');
-        $this->redirect('/site-admin#faculty-manager');
+        $this->redirect('/site-admin?tab=faculty');
     }
 
     public function deleteFacultyMember(): void
@@ -613,12 +661,12 @@ final class SiteAdminController extends Controller
         $id = (int) $this->input('id');
         if ($id <= 0) {
             Session::flash('error', 'معرف عضو هيئة التدريس غير صحيح.');
-            $this->redirect('/site-admin#faculty-manager');
+            $this->redirect('/site-admin?tab=faculty');
         }
 
         $this->storage->deleteFacultyMember($id);
         Session::flash('message', 'تم حذف عضو هيئة التدريس بنجاح.');
-        $this->redirect('/site-admin#faculty-manager');
+        $this->redirect('/site-admin?tab=faculty');
     }
 
     private function slugify(string $value): string
