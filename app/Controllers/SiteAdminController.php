@@ -148,6 +148,148 @@ final class SiteAdminController extends Controller
         $this->redirect('/site-admin');
     }
 
+    public function createUser(): void
+    {
+        $this->validateCsrf();
+        Auth::requireRole('site_admin');
+
+        $name = trim($this->input('name'));
+        $username = trim($this->input('username'));
+        $password = $this->input('password');
+        $role = trim($this->input('role', 'college_editor'));
+        $collegeSlug = trim($this->input('college_slug'));
+
+        if ($name === '' || $username === '' || trim($password) === '') {
+            Session::flash('error', 'يرجى تعبئة الاسم الكامل واسم الدخول وكلمة المرور.');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $username)) {
+            Session::flash('error', 'اسم الدخول يجب أن يتكون من 3 إلى 50 حرفاً (أحرف إنجليزية وأرقام أو . _ - فقط).');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        if (strlen($password) < 6) {
+            Session::flash('error', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        if ($this->storage->usernameExists($username)) {
+            Session::flash('error', 'اسم الدخول مستخدم مسبقاً لمستخدم آخر.');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        $assignment = $this->normalizeUserAssignment($role, $collegeSlug);
+        if ($assignment === null) {
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        $this->storage->addUser([
+            'name' => $name,
+            'username' => $username,
+            'password' => password_hash($password, PASSWORD_DEFAULT),
+            'role' => $assignment['role'],
+            'college_slug' => $assignment['college_slug'],
+        ]);
+
+        Session::flash('message', 'تم إضافة المستخدم ومنح الصلاحية بنجاح.');
+        $this->redirect('/site-admin#users-manager');
+    }
+
+    public function updateUserAccess(): void
+    {
+        $this->validateCsrf();
+        $currentUser = Auth::requireRole('site_admin');
+
+        $userId = (int) $this->input('user_id');
+        $role = trim($this->input('role', 'college_editor'));
+        $collegeSlug = trim($this->input('college_slug'));
+        $target = $userId > 0 ? $this->storage->findUserById($userId) : null;
+
+        if ($target === null) {
+            Session::flash('error', 'المستخدم غير موجود.');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        $assignment = $this->normalizeUserAssignment($role, $collegeSlug);
+        if ($assignment === null) {
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        if ((int) ($currentUser['id'] ?? 0) === $userId && $assignment['role'] !== 'site_admin') {
+            Session::flash('error', 'لا يمكنك سحب صلاحية مدير الموقع العام من حسابك الحالي.');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        if (($target['role'] ?? '') === 'site_admin' && $assignment['role'] !== 'site_admin' && $this->storage->countUsersByRole('site_admin') <= 1) {
+            Session::flash('error', 'لا يمكن تخفيض صلاحية آخر مدير موقع عام في النظام.');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        $this->storage->updateUserAccess($userId, $assignment['role'], $assignment['college_slug']);
+        Session::flash('message', 'تم تحديث صلاحيات المستخدم بنجاح.');
+        $this->redirect('/site-admin#users-manager');
+    }
+
+    public function deleteUser(): void
+    {
+        $this->validateCsrf();
+        $currentUser = Auth::requireRole('site_admin');
+
+        $userId = (int) $this->input('user_id');
+        $target = $userId > 0 ? $this->storage->findUserById($userId) : null;
+
+        if ($target === null) {
+            Session::flash('error', 'المستخدم غير موجود.');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        if ((int) ($currentUser['id'] ?? 0) === $userId) {
+            Session::flash('error', 'لا يمكنك حذف الحساب الذي تستخدمه حالياً.');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        if (($target['role'] ?? '') === 'site_admin' && $this->storage->countUsersByRole('site_admin') <= 1) {
+            Session::flash('error', 'لا يمكن حذف آخر مدير موقع عام في النظام.');
+            $this->redirect('/site-admin#users-manager');
+        }
+
+        $this->storage->deleteUser($userId);
+        Session::flash('message', 'تم حذف حساب المستخدم بنجاح.');
+        $this->redirect('/site-admin#users-manager');
+    }
+
+    /**
+     * @return array{role: string, college_slug: string}|null
+     */
+    private function normalizeUserAssignment(string $role, string $collegeSlug): ?array
+    {
+        $allowedRoles = ['site_admin', 'college_editor', 'stu_pass_scanner'];
+        if (!in_array($role, $allowedRoles, true)) {
+            Session::flash('error', 'نوع الصلاحية المحدد غير صحيح.');
+            return null;
+        }
+
+        if ($role === 'site_admin') {
+            return ['role' => 'site_admin', 'college_slug' => ''];
+        }
+
+        if ($role === 'college_editor') {
+            if ($collegeSlug === '' || !$this->storage->collegeSlugExists($collegeSlug)) {
+                Session::flash('error', 'يرجى تحديد كلية تابعة لحساب محرر الكلية.');
+                return null;
+            }
+            return ['role' => 'college_editor', 'college_slug' => $collegeSlug];
+        }
+
+        if ($collegeSlug !== '' && !$this->storage->collegeSlugExists($collegeSlug)) {
+            Session::flash('error', 'الكلية المحددة غير موجودة.');
+            return null;
+        }
+
+        return ['role' => 'stu_pass_scanner', 'college_slug' => $collegeSlug];
+    }
+
     public function resetUserPassword(): void
     {
         $this->validateCsrf();
@@ -158,12 +300,12 @@ final class SiteAdminController extends Controller
 
         if ($userId <= 0 || trim($newPassword) === '') {
             Session::flash('error', 'يرجى تقديم كلمة المرور الجديدة.');
-            $this->redirect('/site-admin');
+            $this->redirect('/site-admin#users-manager');
         }
 
         $this->storage->updateUserPassword($userId, password_hash($newPassword, PASSWORD_DEFAULT));
         Session::flash('message', 'تم تحديث كلمة المرور للمستخدم بنجاح.');
-        $this->redirect('/site-admin');
+        $this->redirect('/site-admin#users-manager');
     }
 
     public function updateCollege(): void

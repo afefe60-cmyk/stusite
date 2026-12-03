@@ -38,7 +38,14 @@ final class AuthController extends Controller
         RateLimiter::clear($rateKey);
         Session::flash('message', 'مرحباً بعودتك.');
         $user = Auth::user();
-        $this->redirect(($user['role'] ?? '') === 'site_admin' ? '/site-admin' : '/admin');
+        $role = (string) ($user['role'] ?? '');
+        if ($role === 'site_admin') {
+            $this->redirect('/site-admin');
+        }
+        if ($role === 'stu_pass_scanner') {
+            $this->redirect('/stu-pass/scanner');
+        }
+        $this->redirect('/admin');
     }
 
     public function logout(): void

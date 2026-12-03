@@ -393,6 +393,68 @@ final class Storage
         $this->cache = null;
     }
 
+    public function findUserById(int $userId): ?array
+    {
+        $stmt = $this->database->pdo()->prepare(
+            'SELECT id, name, username, college_slug, role, created_at
+             FROM users
+             WHERE id = :id
+             LIMIT 1'
+        );
+        $stmt->execute(['id' => $userId]);
+        $user = $stmt->fetch();
+
+        return is_array($user) ? $user : null;
+    }
+
+    public function countUsersByRole(string $role): int
+    {
+        $stmt = $this->database->pdo()->prepare('SELECT COUNT(*) FROM users WHERE role = :role');
+        $stmt->execute(['role' => $role]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function addUser(array $payload): int
+    {
+        $stmt = $this->database->pdo()->prepare(
+            'INSERT INTO users (name, username, password, college_slug, role)
+             VALUES (:name, :username, :password, :college_slug, :role)'
+        );
+        $stmt->execute([
+            'name' => trim((string) ($payload['name'] ?? '')),
+            'username' => trim((string) ($payload['username'] ?? '')),
+            'password' => (string) ($payload['password'] ?? ''),
+            'college_slug' => trim((string) ($payload['college_slug'] ?? '')),
+            'role' => trim((string) ($payload['role'] ?? 'college_editor')),
+        ]);
+        $this->cache = null;
+
+        return (int) $this->database->pdo()->lastInsertId();
+    }
+
+    public function updateUserAccess(int $userId, string $role, string $collegeSlug): void
+    {
+        $stmt = $this->database->pdo()->prepare(
+            'UPDATE users SET role = :role, college_slug = :college_slug WHERE id = :id'
+        );
+        $stmt->execute([
+            'id' => $userId,
+            'role' => $role,
+            'college_slug' => $collegeSlug,
+        ]);
+
+        $this->cache = null;
+    }
+
+    public function deleteUser(int $userId): void
+    {
+        $stmt = $this->database->pdo()->prepare('DELETE FROM users WHERE id = :id');
+        $stmt->execute(['id' => $userId]);
+
+        $this->cache = null;
+    }
+
     public function updateUserPassword(int $userId, string $newPasswordHash): void
     {
         $stmt = $this->database->pdo()->prepare(

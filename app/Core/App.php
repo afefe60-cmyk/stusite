@@ -129,6 +129,9 @@ final class App
         $router->post('/site-admin/colleges/create', [SiteAdminController::class, 'createCollege']);
         $router->post('/site-admin/colleges/update', [SiteAdminController::class, 'updateCollege']);
         $router->post('/site-admin/colleges/delete', [SiteAdminController::class, 'deleteCollege']);
+        $router->post('/site-admin/users/create', [SiteAdminController::class, 'createUser']);
+        $router->post('/site-admin/users/update-role', [SiteAdminController::class, 'updateUserAccess']);
+        $router->post('/site-admin/users/delete', [SiteAdminController::class, 'deleteUser']);
         $router->post('/site-admin/users/reset-password', [SiteAdminController::class, 'resetUserPassword']);
 
         // Academic Deanships Management Routes

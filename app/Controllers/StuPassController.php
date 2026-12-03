@@ -275,7 +275,9 @@ final class StuPassController extends Controller
     public function scanner(): void
     {
         $staffUser = Auth::requireLogin();
-        $collegeScope = ($staffUser['role'] ?? '') === 'college_editor' ? (string) ($staffUser['college_slug'] ?? '') : null;
+        $collegeScope = in_array($staffUser['role'] ?? '', ['college_editor', 'stu_pass_scanner'], true) && !empty($staffUser['college_slug'])
+            ? (string) $staffUser['college_slug']
+            : null;
         $recentLogs = $this->storage->stuPass()->getRecentLogs($collegeScope, 20);
         $stats = $this->storage->stuPass()->getStats($collegeScope);
 
@@ -465,7 +467,12 @@ final class StuPassController extends Controller
     private function requireStaffScope(): array
     {
         $user = Auth::requireLogin();
-        $isSiteAdmin = ($user['role'] ?? '') === 'site_admin';
+        $role = (string) ($user['role'] ?? '');
+        if ($role === 'stu_pass_scanner') {
+            $this->renderError(403, __t('غير مصرح بالوصول', 'Access Denied'), __t('حساب مراقب البوابة مخصص للمسح والتحقق فقط.', 'Gate scanner accounts may only access verification and scanning.'));
+            exit;
+        }
+        $isSiteAdmin = $role === 'site_admin';
 
         return [
             'user' => $user,

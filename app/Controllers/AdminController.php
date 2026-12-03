@@ -6,7 +6,7 @@ final class AdminController extends Controller
 {
     public function dashboard(): void
     {
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
         $data = $this->storage->all();
         $college = $this->storage->findCollege($user['college_slug']);
         $items = array_values(array_filter(
@@ -33,7 +33,7 @@ final class AdminController extends Controller
     public function updateCollege(): void
     {
         $this->validateCsrf();
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
         $current = $this->storage->findCollege($user['college_slug']);
 
         $logoImage = $this->resolveCollegeImage('logo_image_upload', 'logo_image', $current['logo_image'] ?? '');
@@ -60,7 +60,7 @@ final class AdminController extends Controller
     public function createContent(): void
     {
         $this->validateCsrf();
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
 
         $title = $this->input('title');
         $excerpt = $this->input('excerpt');
@@ -87,7 +87,7 @@ final class AdminController extends Controller
     public function updateContent(): void
     {
         $this->validateCsrf();
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
         $id = $this->input('id');
         $existing = $id !== '' ? $this->storage->findContent($id) : null;
 
@@ -113,7 +113,7 @@ final class AdminController extends Controller
     public function deleteContent(): void
     {
         $this->validateCsrf();
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
         $this->storage->deleteContent($this->input('id'), $user['college_slug']);
         Session::flash('message', 'تم حذف المحتوى.');
         $this->redirect('/admin#content-list');
@@ -122,7 +122,7 @@ final class AdminController extends Controller
     public function createDepartment(): void
     {
         $this->validateCsrf();
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
 
         $name = $this->input('name');
         if ($name === '') {
@@ -145,7 +145,7 @@ final class AdminController extends Controller
     public function updateDepartment(): void
     {
         $this->validateCsrf();
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
         $id = (int) $this->input('id');
         $name = $this->input('name');
 
@@ -168,7 +168,7 @@ final class AdminController extends Controller
     public function deleteDepartment(): void
     {
         $this->validateCsrf();
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
         $this->storage->deleteDepartment((int) $this->input('id'), $user['college_slug']);
         Session::flash('message', 'تم حذف القسم الأكاديمي.');
         $this->redirect('/admin#departments');
@@ -177,7 +177,7 @@ final class AdminController extends Controller
     public function updateInquiry(): void
     {
         $this->validateCsrf();
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
         $id = (int) $this->input('id');
 
         if ($id > 0) {
@@ -196,7 +196,7 @@ final class AdminController extends Controller
     public function deleteInquiry(): void
     {
         $this->validateCsrf();
-        $user = Auth::requireLogin();
+        $user = $this->requireCollegeStaff();
         $id = (int) $this->input('id');
 
         if ($id > 0) {
@@ -205,6 +205,18 @@ final class AdminController extends Controller
         }
 
         $this->redirect('/admin#inquiries');
+    }
+
+    private function requireCollegeStaff(): array
+    {
+        $user = Auth::requireLogin();
+        $role = (string) ($user['role'] ?? '');
+        if ($role === 'stu_pass_scanner' || ($role !== 'site_admin' && empty($user['college_slug']))) {
+            $this->renderError(403, __t('غير مصرح بالوصول', 'Access Denied'), __t('هذه اللوحة مخصصة لمحرري الكليات ومديري الموقع فقط.', 'This dashboard is restricted to college editors and site administrators.'));
+            exit;
+        }
+
+        return $user;
     }
 
     private function resolveCollegeImage(string $uploadField, string $urlField, string $currentValue): string
