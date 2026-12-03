@@ -252,12 +252,11 @@ $typeBadges = [
                         </div>
 
                         <div class="ccc-content">
-                            <div class="ccc-meta-top">
-                                <span class="ccc-slug-id"><?= htmlspecialchars(__t('كود:', 'Code:')) ?> <?= htmlspecialchars($college['slug']) ?></span>
-                                <?php if (!empty($college['dean'])): ?>
+                            <?php if (!empty($college['dean'])): ?>
+                                <div class="ccc-meta-top">
                                     <span class="ccc-dean-label"><?= htmlspecialchars(__t('عميد الكلية:', 'Dean:')) ?> <?= htmlspecialchars(Lang::personName((string) $college['dean'])) ?></span>
-                                <?php endif; ?>
-                            </div>
+                                </div>
+                            <?php endif; ?>
 
                             <h3><?= htmlspecialchars($colNameDisplay) ?></h3>
                             <p><?= htmlspecialchars(Lang::isEnglish() ? $colNameDisplay . ' — ' . Lang::term((string) ($college['state'] ?? 'ولاية الخرطوم')) : $college['headline']) ?></p>
