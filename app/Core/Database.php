@@ -223,6 +223,7 @@ final class Database
             'CREATE TABLE IF NOT EXISTS administrations (
                 id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
                 college_slug VARCHAR(191) NOT NULL DEFAULT "",
+                supervisor_office VARCHAR(40) NOT NULL DEFAULT "president",
                 name VARCHAR(255) NOT NULL,
                 manager_name VARCHAR(255) NOT NULL,
                 role_title VARCHAR(150) NOT NULL DEFAULT "مدير الإدارة",
@@ -246,6 +247,7 @@ final class Database
         try {
             $existingAdminCols = $this->pdo()->query('SHOW COLUMNS FROM administrations')->fetchAll(PDO::FETCH_COLUMN);
             $adminColsToAdd = [
+                'supervisor_office' => 'VARCHAR(40) NOT NULL DEFAULT "president" AFTER college_slug',
                 'vision' => 'TEXT NULL',
                 'responsibilities_json' => 'TEXT NULL',
                 'divisions_json' => 'TEXT NULL',
@@ -262,6 +264,23 @@ final class Database
             }
         } catch (Throwable) {
         }
+
+        // University Executive Leadership Table (المدير، نائب المدير، والوكيل)
+        $this->pdo()->exec(
+            'CREATE TABLE IF NOT EXISTS university_leadership (
+                office_key VARCHAR(40) NOT NULL PRIMARY KEY,
+                office_title VARCHAR(150) NOT NULL,
+                office_title_en VARCHAR(150) NOT NULL DEFAULT "",
+                person_name VARCHAR(255) NOT NULL DEFAULT "",
+                person_name_en VARCHAR(255) NOT NULL DEFAULT "",
+                photo_path TEXT NULL,
+                message TEXT NULL,
+                email VARCHAR(191) NOT NULL DEFAULT "",
+                phone VARCHAR(50) NOT NULL DEFAULT "",
+                display_order INT UNSIGNED NOT NULL DEFAULT 1,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
 
         $this->pdo()->exec(
             'CREATE TABLE IF NOT EXISTS faculty_members (

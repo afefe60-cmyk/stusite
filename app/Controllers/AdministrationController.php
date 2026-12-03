@@ -6,11 +6,13 @@ final class AdministrationController extends Controller
 {
     public function index(): void
     {
+        $leadership = $this->storage->getLeadership();
         $uniAdmins = $this->storage->getUniversityAdministrations();
         $collegeAdmins = $this->storage->getAllCollegeAdministrations();
         $colleges = $this->storage->all()['colleges'] ?? [];
 
         $this->render('administration/index', [
+            'leadership' => $leadership,
             'uniAdmins' => $uniAdmins,
             'collegeAdmins' => $collegeAdmins,
             'colleges' => $colleges,
@@ -32,11 +34,19 @@ final class AdministrationController extends Controller
             $college = $this->storage->findCollege($administration['college_slug']);
         }
 
+        $leadershipMap = [];
+        foreach ($this->storage->getLeadership() as $leader) {
+            $key = (string) ($leader['office_key'] ?? '');
+            if ($key !== '') {
+                $leadershipMap[$key] = $leader;
+            }
+        }
         $relatedAdmins = $this->storage->getUniversityAdministrations();
 
         $this->render('administration/show', [
             'admin' => $administration,
             'college' => $college,
+            'leadershipMap' => $leadershipMap,
             'relatedAdmins' => $relatedAdmins,
         ]);
     }

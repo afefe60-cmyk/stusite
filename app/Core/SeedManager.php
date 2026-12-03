@@ -21,6 +21,7 @@ final class SeedManager
         $this->enrichCollegesLocationIfNeeded();
         $this->seedDeanshipsIfNeeded();
         $this->seedAdministrationsIfNeeded();
+        $this->seedLeadershipIfNeeded();
         $this->seedFacultyMembersIfNeeded();
         $this->ensureRequiredUsers();
         $this->seedStuPassIfNeeded();
@@ -689,24 +690,17 @@ final class SeedManager
             // University Level Administrations
             [
                 'college_slug' => '',
-                'name' => 'إدارة الشؤون العلمية والتعليمية',
-                'manager_name' => 'د. ياسر محجوب أحمد',
-                'role_title' => 'مدير الشؤون العلمية',
-                'icon' => '🏛️',
-                'description' => 'تنسيق المناهج الأكاديمية، متابعة الجداول والامتحانات المركزية، وشؤون ترقيات وتعيين هيئة التدريس.',
-                'contact_info' => 'academic@stu.edu.sd | داخلي: 102',
-            ],
-            [
-                'college_slug' => '',
+                'supervisor_office' => 'provost',
                 'name' => 'إدارة الشؤون المالية والحسابات',
                 'manager_name' => 'أ. طارق عبد المنعم يوسف',
                 'role_title' => 'المدير المالي العام',
-                'icon' => '🪙',
+                'icon' => '💰',
                 'description' => 'إدارة الموازنة العامة للجامعة، الرسوم الدراسية، الحسابات، وصرف استحقاقات المعامل والمشاريع البحثية.',
                 'contact_info' => 'finance@stu.edu.sd | داخلي: 104',
             ],
             [
                 'college_slug' => '',
+                'supervisor_office' => 'provost',
                 'name' => 'إدارة الموارد البشرية والتدريب',
                 'manager_name' => 'أ. منى تاج السر الفكي',
                 'role_title' => 'مديرة الموارد البشرية',
@@ -716,6 +710,7 @@ final class SeedManager
             ],
             [
                 'college_slug' => '',
+                'supervisor_office' => 'deputy_president',
                 'name' => 'إدارة تقانة المعلومات والتحول الرقمي',
                 'manager_name' => 'م. أحمد الرشيد الأمين',
                 'role_title' => 'مدير تقانة المعلومات',
@@ -725,6 +720,7 @@ final class SeedManager
             ],
             [
                 'college_slug' => '',
+                'supervisor_office' => 'president',
                 'name' => 'إدارة العلاقات العامة والإعلام والتوثيق',
                 'manager_name' => 'أ. هشام السماني عمر',
                 'role_title' => 'مدير العلاقات العامة والإعلام',
@@ -734,6 +730,7 @@ final class SeedManager
             ],
             [
                 'college_slug' => '',
+                'supervisor_office' => 'provost',
                 'name' => 'إدارة المشروعات والتنمية الهندسية',
                 'manager_name' => 'م. عبد العظيم عثمان خضر',
                 'role_title' => 'مدير المشروعات والتنمية',
@@ -785,11 +782,74 @@ final class SeedManager
         }
 
         $stmt = $pdo->prepare(
-            'INSERT INTO administrations (college_slug, name, manager_name, role_title, icon, description, contact_info)
-             VALUES (:college_slug, :name, :manager_name, :role_title, :icon, :description, :contact_info)'
+            'INSERT INTO administrations (college_slug, supervisor_office, name, manager_name, role_title, icon, description, contact_info)
+             VALUES (:college_slug, :supervisor_office, :name, :manager_name, :role_title, :icon, :description, :contact_info)'
         );
         foreach ($admins as $a) {
+            $a['supervisor_office'] = $a['supervisor_office'] ?? 'president';
             $stmt->execute($a);
+        }
+    }
+
+    private function seedLeadershipIfNeeded(): void
+    {
+        $pdo = $this->database->pdo();
+        $count = (int) $pdo->query('SELECT COUNT(*) FROM university_leadership')->fetchColumn();
+        if ($count > 0) {
+            return;
+        }
+
+        // One-time cleanup: Academic Affairs is a Deanship only, not an Administration
+        $pdo->exec('DELETE FROM administrations WHERE name LIKE "%الشؤون العلمية%" AND (college_slug = "" OR college_slug IS NULL)');
+        $pdo->exec('UPDATE administrations SET icon = "💰" WHERE icon = "🪙"');
+        $pdo->exec('UPDATE administrations SET supervisor_office = "provost" WHERE (college_slug = "" OR college_slug IS NULL) AND (name LIKE "%المالية%" OR name LIKE "%الموارد البشرية%" OR name LIKE "%المشروعات%" OR name LIKE "%الهندسية%")');
+        $pdo->exec('UPDATE administrations SET supervisor_office = "deputy_president" WHERE (college_slug = "" OR college_slug IS NULL) AND (name LIKE "%تقان%" OR name LIKE "%المعلومات%")');
+
+        $leaders = [
+            [
+                'office_key' => 'president',
+                'office_title' => 'مدير الجامعة',
+                'office_title_en' => 'University Vice-Chancellor (President)',
+                'person_name' => 'بروفيسور مدير جامعة السودان التقانية',
+                'person_name_en' => 'Prof. Vice-Chancellor of STU',
+                'photo_path' => '',
+                'message' => 'القيادة التنفيذية والأكاديمية العليا للجامعة ورئاسة مجلسها وتوجيه استراتيجيتها الوطنية في التعليم التقاني.',
+                'email' => 'president@stu.edu.sd',
+                'phone' => '+249 183 712345',
+                'display_order' => 1,
+            ],
+            [
+                'office_key' => 'deputy_president',
+                'office_title' => 'نائب مدير الجامعة',
+                'office_title_en' => 'Deputy Vice-Chancellor',
+                'person_name' => 'نائب مدير الجامعة',
+                'person_name_en' => 'Deputy Vice-Chancellor of STU',
+                'photo_path' => '',
+                'message' => 'الإشراف على تطوير البرامج التقانية والتحول الرقمي والبحث التطبيقي وشراكات الكليات والقطاعات الإنتاجية.',
+                'email' => 'deputy@stu.edu.sd',
+                'phone' => '+249 183 712345',
+                'display_order' => 2,
+            ],
+            [
+                'office_key' => 'provost',
+                'office_title' => 'وكيل الجامعة',
+                'office_title_en' => 'University Principal (Provost)',
+                'person_name' => 'وكيل جامعة السودان التقانية',
+                'person_name_en' => 'University Principal of STU',
+                'photo_path' => '',
+                'message' => 'الإشراف الإداري والمالي والهندسي على موارد الجامعة، التخطيط المالي، الموارد البشرية، والمنشآت بالولايات.',
+                'email' => 'provost@stu.edu.sd',
+                'phone' => '+249 183 712345',
+                'display_order' => 3,
+            ],
+        ];
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO university_leadership (office_key, office_title, office_title_en, person_name, person_name_en, photo_path, message, email, phone, display_order)
+             VALUES (:office_key, :office_title, :office_title_en, :person_name, :person_name_en, :photo_path, :message, :email, :phone, :display_order)'
+        );
+        foreach ($leaders as $l) {
+            $stmt->execute($l);
         }
     }
 

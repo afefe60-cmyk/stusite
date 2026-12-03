@@ -12,7 +12,7 @@ final class Storage
     private ?DirectoryRepository $directoryRepo = null;
     private ?StuPassRepository $stuPassRepo = null;
 
-    private const SCHEMA_LOCK_FILE = __DIR__ . '/../../storage/.schema_v4.lock';
+    private const SCHEMA_LOCK_FILE = __DIR__ . '/../../storage/.schema_v5.lock';
 
     public function __construct(
         private Database $database,
@@ -38,7 +38,7 @@ final class Storage
             'SELECT
                 (SELECT COUNT(*) FROM colleges) AS colleges,
                 (SELECT COUNT(*) FROM deanships) AS deanships,
-                (SELECT COUNT(*) FROM administrations) AS administrations,
+                (SELECT COUNT(*) FROM administrations WHERE college_slug = "" OR college_slug IS NULL) AS administrations,
                 (SELECT COUNT(*) FROM faculty_members) AS faculty,
                 (SELECT COUNT(*) FROM content) AS content,
                 (SELECT COUNT(*) FROM users) AS users,
@@ -395,6 +395,10 @@ final class Storage
     public function addAdministration(array $data): int { $id = $this->directory()->addAdministration($data); $this->cache = null; return $id; }
     public function updateAdministration(int $id, array $data): void { $this->directory()->updateAdministration($id, $data); $this->cache = null; }
     public function deleteAdministration(int $id): void { $this->directory()->deleteAdministration($id); $this->cache = null; }
+    public function updateCollegeAdministration(int $id, string $collegeSlug, array $data): void { $this->directory()->updateCollegeAdministration($id, $collegeSlug, $data); $this->cache = null; }
+    public function deleteCollegeAdministration(int $id, string $collegeSlug): void { $this->directory()->deleteCollegeAdministration($id, $collegeSlug); $this->cache = null; }
+    public function getLeadership(): array { return $this->directory()->getLeadership(); }
+    public function saveLeadershipOffice(string $officeKey, array $data): void { $this->directory()->saveLeadershipOffice($officeKey, $data); $this->cache = null; }
 
     public function addFacultyMember(array $data): int { $id = $this->directory()->addFacultyMember($data); $this->cache = null; return $id; }
     public function updateFacultyMember(int $id, array $data): void { $this->directory()->updateFacultyMember($id, $data); $this->cache = null; }

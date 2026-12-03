@@ -7,26 +7,39 @@ final class AdminController extends Controller
     public function dashboard(): void
     {
         $user = $this->requireCollegeStaff();
+        $collegeSlug = (string) ($user['college_slug'] ?? '');
+        $allowedTabs = ['overview', 'publish', 'content', 'departments', 'administrations', 'inquiries', 'stu-pass', 'profile'];
+        $activeTab = trim((string) ($_GET['tab'] ?? 'overview'));
+        if (!in_array($activeTab, $allowedTabs, true)) {
+            $activeTab = 'overview';
+        }
+
         $data = $this->storage->all();
-        $college = $this->storage->findCollege($user['college_slug']);
+        $college = $this->storage->findCollege($collegeSlug);
         $items = array_values(array_filter(
             $data['content'],
-            fn (array $item): bool => $item['college_slug'] === $user['college_slug']
+            fn (array $item): bool => $item['college_slug'] === $collegeSlug
         ));
-        $departments = $this->storage->getDepartments($user['college_slug']);
-        $inquiries = $this->storage->getInquiries($user['college_slug']);
+        $departments = $this->storage->getDepartments($collegeSlug);
+        $administrations = $this->storage->getCollegeAdministrations($collegeSlug);
+        $inquiries = $this->storage->getInquiries($collegeSlug);
         $stuPass = $this->storage->stuPass();
+        $stuPassStats = $stuPass->getStats($collegeSlug);
 
         $this->render('admin/dashboard', [
             'user' => $user,
+            'activeTab' => $activeTab,
             'college' => $college,
             'departments' => $departments,
+            'administrations' => $administrations,
             'inquiries' => $inquiries,
             'items' => array_reverse($items),
-            'stuPassStudents' => $stuPass->listStudents($user['college_slug'], '', 100),
-            'stuPassStats' => $stuPass->getStats($user['college_slug']),
-            'stuPassLogs' => $stuPass->getRecentLogs($user['college_slug'], 15),
+            'stuPassStudents' => $activeTab === 'stu-pass' ? $stuPass->listStudents($collegeSlug, '', 100) : [],
+            'stuPassStats' => $stuPassStats,
+            'stuPassLogs' => $activeTab === 'stu-pass' ? $stuPass->getRecentLogs($collegeSlug, 15) : [],
+            'siteData' => $data,
             'message' => Session::flash('message'),
+            'error' => Session::flash('error'),
         ]);
     }
 
@@ -54,7 +67,7 @@ final class AdminController extends Controller
         ]);
 
         Session::flash('message', 'تم تحديث بيانات وهوية الكلية بنجاح.');
-        $this->redirect('/admin');
+        $this->redirect('/admin?tab=profile');
     }
 
     public function createContent(): void
@@ -65,8 +78,8 @@ final class AdminController extends Controller
         $title = $this->input('title');
         $excerpt = $this->input('excerpt');
         if ($title === '' || $excerpt === '') {
-            Session::flash('message', 'يرجى إدخال عنوان المحتوى والموجز.');
-            $this->redirect('/admin#publish');
+            Session::flash('error', 'يرجى إدخال عنوان المحتوى والموجز.');
+            $this->redirect('/admin?tab=publish');
         }
 
         $image = $this->resolveCollegeImage('image_upload', 'image', '');
@@ -81,7 +94,7 @@ final class AdminController extends Controller
         ]);
 
         Session::flash('message', 'تم نشر المحتوى الجديد.');
-        $this->redirect('/admin#content-list');
+        $this->redirect('/admin?tab=content');
     }
 
     public function updateContent(): void
@@ -92,8 +105,8 @@ final class AdminController extends Controller
         $existing = $id !== '' ? $this->storage->findContent($id) : null;
 
         if ($existing === null || ($existing['college_slug'] ?? '') !== $user['college_slug']) {
-            Session::flash('message', 'تعذر العثور على المنشور المطلوب.');
-            $this->redirect('/admin#content-list');
+            Session::flash('error', 'تعذر العثور على المنشور المطلوب.');
+            $this->redirect('/admin?tab=content');
         }
 
         $image = $this->resolveCollegeImage('image_upload', 'image', (string) ($existing['image'] ?? ''));
@@ -107,7 +120,7 @@ final class AdminController extends Controller
         ]);
 
         Session::flash('message', 'تم تحديث المنشور بنجاح.');
-        $this->redirect('/admin#content-list');
+        $this->redirect('/admin?tab=content');
     }
 
     public function deleteContent(): void
@@ -116,7 +129,7 @@ final class AdminController extends Controller
         $user = $this->requireCollegeStaff();
         $this->storage->deleteContent($this->input('id'), $user['college_slug']);
         Session::flash('message', 'تم حذف المحتوى.');
-        $this->redirect('/admin#content-list');
+        $this->redirect('/admin?tab=content');
     }
 
     public function createDepartment(): void
@@ -126,8 +139,8 @@ final class AdminController extends Controller
 
         $name = $this->input('name');
         if ($name === '') {
-            Session::flash('message', 'يرجى إدخال اسم القسم.');
-            $this->redirect('/admin#departments');
+            Session::flash('error', 'يرجى إدخال اسم القسم.');
+            $this->redirect('/admin?tab=departments');
         }
 
         $this->storage->addDepartment([
@@ -139,7 +152,7 @@ final class AdminController extends Controller
         ]);
 
         Session::flash('message', 'تمت إضافة القسم الأكاديمي بنجاح.');
-        $this->redirect('/admin#departments');
+        $this->redirect('/admin?tab=departments');
     }
 
     public function updateDepartment(): void
@@ -150,8 +163,8 @@ final class AdminController extends Controller
         $name = $this->input('name');
 
         if ($id <= 0 || $name === '') {
-            Session::flash('message', 'بيانات القسم غير مكتملة.');
-            $this->redirect('/admin#departments');
+            Session::flash('error', 'بيانات القسم غير مكتملة.');
+            $this->redirect('/admin?tab=departments');
         }
 
         $this->storage->updateDepartment($id, $user['college_slug'], [
@@ -162,7 +175,7 @@ final class AdminController extends Controller
         ]);
 
         Session::flash('message', 'تم تحديث بيانات القسم الأكاديمي بنجاح.');
-        $this->redirect('/admin#departments');
+        $this->redirect('/admin?tab=departments');
     }
 
     public function deleteDepartment(): void
@@ -171,7 +184,80 @@ final class AdminController extends Controller
         $user = $this->requireCollegeStaff();
         $this->storage->deleteDepartment((int) $this->input('id'), $user['college_slug']);
         Session::flash('message', 'تم حذف القسم الأكاديمي.');
-        $this->redirect('/admin#departments');
+        $this->redirect('/admin?tab=departments');
+    }
+
+    public function createAdministration(): void
+    {
+        $this->validateCsrf();
+        $user = $this->requireCollegeStaff();
+        $name = trim($this->input('name'));
+
+        if ($name === '') {
+            Session::flash('error', 'يرجى إدخال اسم الإدارة أو الوحدة.');
+            $this->redirect('/admin?tab=administrations');
+        }
+
+        $this->storage->addAdministration([
+            'college_slug' => (string) $user['college_slug'],
+            'supervisor_office' => 'president',
+            'name' => $name,
+            'manager_name' => $this->input('manager_name'),
+            'role_title' => $this->input('role_title', 'مسؤول الوحدة'),
+            'icon' => $this->input('icon', '🏢'),
+            'description' => $this->input('description'),
+            'vision' => $this->input('vision'),
+            'office_hours' => $this->input('office_hours', 'الأحد - الخميس: 8:00 ص - 3:00 م'),
+            'email' => $this->input('email', 'info@stu.edu.sd'),
+            'phone' => $this->input('phone', '+249 183 712345'),
+            'location' => $this->input('location', 'مقر الكلية'),
+        ]);
+
+        Session::flash('message', 'تمت إضافة الوحدة الإدارية للكلية بنجاح.');
+        $this->redirect('/admin?tab=administrations');
+    }
+
+    public function updateAdministration(): void
+    {
+        $this->validateCsrf();
+        $user = $this->requireCollegeStaff();
+        $id = (int) $this->input('id');
+        $name = trim($this->input('name'));
+
+        if ($id <= 0 || $name === '') {
+            Session::flash('error', 'بيانات الوحدة الإدارية غير صحيحة.');
+            $this->redirect('/admin?tab=administrations');
+        }
+
+        $this->storage->updateCollegeAdministration($id, (string) $user['college_slug'], [
+            'name' => $name,
+            'manager_name' => $this->input('manager_name'),
+            'role_title' => $this->input('role_title', 'مسؤول الوحدة'),
+            'icon' => $this->input('icon', '🏢'),
+            'description' => $this->input('description'),
+            'vision' => $this->input('vision'),
+            'office_hours' => $this->input('office_hours'),
+            'email' => $this->input('email'),
+            'phone' => $this->input('phone'),
+            'location' => $this->input('location'),
+        ]);
+
+        Session::flash('message', 'تم تحديث بيانات الوحدة الإدارية بنجاح.');
+        $this->redirect('/admin?tab=administrations');
+    }
+
+    public function deleteAdministration(): void
+    {
+        $this->validateCsrf();
+        $user = $this->requireCollegeStaff();
+        $id = (int) $this->input('id');
+
+        if ($id > 0) {
+            $this->storage->deleteCollegeAdministration($id, (string) $user['college_slug']);
+            Session::flash('message', 'تم حذف الوحدة الإدارية.');
+        }
+
+        $this->redirect('/admin?tab=administrations');
     }
 
     public function updateInquiry(): void
@@ -190,7 +276,7 @@ final class AdminController extends Controller
             Session::flash('message', 'تم تحديث حالة الاستفسار بنجاح.');
         }
 
-        $this->redirect('/admin#inquiries');
+        $this->redirect('/admin?tab=inquiries');
     }
 
     public function deleteInquiry(): void
@@ -204,7 +290,7 @@ final class AdminController extends Controller
             Session::flash('message', 'تم حذف الاستفسار.');
         }
 
-        $this->redirect('/admin#inquiries');
+        $this->redirect('/admin?tab=inquiries');
     }
 
     private function requireCollegeStaff(): array

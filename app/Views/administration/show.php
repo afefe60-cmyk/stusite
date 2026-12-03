@@ -7,6 +7,23 @@ $isCollegeAdmin = !empty($admin['college_slug']);
 $adminDisplayName = Lang::term((string) ($admin['name'] ?? ''));
 $adminRoleDisplay = Lang::term((string) ($admin['role_title'] ?? 'مدير الإدارة'));
 $collegeDisplayName = !empty($college) ? Lang::collegeName((string) $college['slug'], (string) $college['name']) : '';
+$supervisorKey = (string) ($admin['supervisor_office'] ?? 'president');
+$leadershipMap = is_array($leadershipMap ?? null) ? $leadershipMap : [];
+$supervisorOffice = $leadershipMap[$supervisorKey] ?? null;
+$supervisorFallbackLabels = [
+    'president' => ['ar' => 'تتبع لمدير الجامعة', 'en' => 'Reports to University President'],
+    'deputy_president' => ['ar' => 'تتبع لنائب مدير الجامعة', 'en' => 'Reports to Deputy President'],
+    'provost' => ['ar' => 'تتبع لوكيل الجامعة', 'en' => 'Reports to University Provost'],
+];
+$supervisorTitle = is_array($supervisorOffice)
+    ? __t(
+        'تتبع لـ: ' . (string) ($supervisorOffice['office_title'] ?? 'مدير الجامعة'),
+        'Reports to: ' . (string) ($supervisorOffice['office_title_en'] ?: Lang::term((string) ($supervisorOffice['office_title'] ?? 'University President')))
+    )
+    : __t(
+        $supervisorFallbackLabels[$supervisorKey]['ar'] ?? 'تتبع لمدير الجامعة',
+        $supervisorFallbackLabels[$supervisorKey]['en'] ?? 'Reports to University President'
+    );
 ?>
 
 <!-- Administration Single Luxury Hero -->
@@ -33,7 +50,7 @@ $collegeDisplayName = !empty($college) ? Lang::collegeName((string) $college['sl
                     <?php if ($isCollegeAdmin && !empty($college)): ?>
                         <span><?= htmlspecialchars(__t('وحدة تابعة لـ:', 'Unit of:')) ?> <?= htmlspecialchars($collegeDisplayName) ?></span>
                     <?php else: ?>
-                        <span><?= htmlspecialchars(__t('إدارة مركزية • رئاسة جامعة السودان التقانية', 'Central Directorate • Sudan Technological University')) ?></span>
+                        <span><?= htmlspecialchars(__t('إدارة مركزية • ', 'Central Directorate • ') . $supervisorTitle) ?></span>
                     <?php endif; ?>
                 </div>
 

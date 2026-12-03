@@ -24,6 +24,7 @@ final class SiteAdminController extends Controller
         $administrations = [];
         $facultyMembers = [];
         $users = [];
+        $leadership = [];
         $stuPassStudents = [];
         $stuPassStats = [];
         $stuPassLogs = [];
@@ -41,8 +42,8 @@ final class SiteAdminController extends Controller
         } elseif ($activeTab === 'deanships') {
             $deanships = $this->storage->getDeanships();
         } elseif ($activeTab === 'administrations') {
-            $colleges = $this->storage->getCollegesList();
-            $administrations = $this->storage->getAllAdministrations();
+            $administrations = $this->storage->getUniversityAdministrations();
+            $leadership = $this->storage->getLeadership();
         } elseif ($activeTab === 'faculty') {
             $colleges = $this->storage->getCollegesList();
             $facultyMembers = $this->storage->getAllFaculty();
@@ -67,6 +68,7 @@ final class SiteAdminController extends Controller
             'colleges' => $colleges,
             'deanships' => $deanships,
             'administrations' => $administrations,
+            'leadership' => $leadership,
             'facultyMembers' => $facultyMembers,
             'content' => [],
             'users' => $users,
@@ -494,8 +496,84 @@ final class SiteAdminController extends Controller
         $this->redirect('/site-admin?tab=deanships');
     }
 
+    public function updateLeadership(): void
+    {
+        $this->validateCsrf();
+        Auth::requireRole('site_admin');
+
+        $officeKey = trim($this->input('office_key'));
+        $allowed = ['president', 'deputy_president', 'provost'];
+        if (!in_array($officeKey, $allowed, true)) {
+            Session::flash('error', 'المنصب القيادي المحدد غير صحيح.');
+            $this->redirect('/site-admin?tab=administrations');
+        }
+
+        $officeTitle = trim($this->input('office_title'));
+        $personName = trim($this->input('person_name'));
+        if ($officeTitle === '' || $personName === '') {
+            Session::flash('error', 'يرجى إدخال المسمى القيادي والاسم الكامل.');
+            $this->redirect('/site-admin?tab=administrations');
+        }
+
+        $currentPhoto = trim($this->input('current_photo'));
+        $photoUrl = trim($this->input('photo_path'));
+        $uploaded = $this->handleLeadershipPhotoUpload('photo_upload');
+        if ($uploaded !== null) {
+            $finalPhoto = $uploaded;
+        } elseif ($photoUrl !== '') {
+            $finalPhoto = (str_starts_with($photoUrl, '/') && !str_starts_with($photoUrl, '//'))
+                || in_array(strtolower((string) parse_url($photoUrl, PHP_URL_SCHEME)), ['http', 'https'], true)
+                ? $photoUrl
+                : $currentPhoto;
+        } else {
+            $finalPhoto = '';
+        }
+
+        $this->storage->saveLeadershipOffice($officeKey, [
+            'office_title' => $officeTitle,
+            'office_title_en' => $this->input('office_title_en'),
+            'person_name' => $personName,
+            'person_name_en' => $this->input('person_name_en'),
+            'photo_path' => $finalPhoto,
+            'message' => $this->input('message'),
+            'email' => $this->input('email'),
+            'phone' => $this->input('phone'),
+        ]);
+
+        Session::flash('message', 'تم تحديث بطاقة القيادة العليا بنجاح.');
+        $this->redirect('/site-admin?tab=administrations');
+    }
+
+    private function handleLeadershipPhotoUpload(string $field): ?string
+    {
+        if (!isset($_FILES[$field]) || (int) $_FILES[$field]['error'] !== UPLOAD_ERR_OK) {
+            return null;
+        }
+        if ((int) $_FILES[$field]['size'] > 4 * 1024 * 1024) {
+            return null;
+        }
+
+        $tmpName = (string) $_FILES[$field]['tmp_name'];
+        $ext = strtolower(pathinfo((string) $_FILES[$field]['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) || @getimagesize($tmpName) === false) {
+            return null;
+        }
+
+        $dir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'leadership';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+
+        $fileName = 'leader_' . bin2hex(random_bytes(8)) . '.' . $ext;
+        if (!move_uploaded_file($tmpName, $dir . DIRECTORY_SEPARATOR . $fileName)) {
+            return null;
+        }
+
+        return rtrim((string) ($this->config['base_url'] ?? ''), '/') . '/public/uploads/leadership/' . $fileName;
+    }
+
     // =========================================================================
-    // ADMINISTRATIONS CRUD (إدارة الإدارات والوحدات)
+    // ADMINISTRATIONS CRUD (إدارة الإدارات المركزية للجامعة)
     // =========================================================================
     public function createAdministration(): void
     {
@@ -503,15 +581,16 @@ final class SiteAdminController extends Controller
         Auth::requireRole('site_admin');
 
         $name = trim($this->input('name'));
-        $collegeSlug = trim($this->input('college_slug'));
+        $supervisorOffice = trim($this->input('supervisor_office', 'president'));
 
         if ($name === '') {
-            Session::flash('error', 'يرجى إدخال اسم الإدارة أو الوحدة.');
+            Session::flash('error', 'يرجى إدخال اسم الإدارة.');
             $this->redirect('/site-admin?tab=administrations');
         }
 
         $this->storage->addAdministration([
-            'college_slug' => $collegeSlug,
+            'college_slug' => '',
+            'supervisor_office' => $supervisorOffice,
             'name' => $name,
             'manager_name' => $this->input('manager_name'),
             'role_title' => $this->input('role_title', 'مدير الإدارة'),
@@ -522,10 +601,10 @@ final class SiteAdminController extends Controller
             'office_hours' => $this->input('office_hours', 'الأحد - الخميس: 8:00 ص - 3:00 م'),
             'email' => $this->input('email', 'admin@stu.edu.sd'),
             'phone' => $this->input('phone', '+249 183 712345'),
-            'location' => $this->input('location', 'المقر المركزي / الكلية'),
+            'location' => $this->input('location', 'مبنى رئاسة الجامعة المركزي - أم درمان'),
         ]);
 
-        Session::flash('message', 'تمت إضافة الإدارة بنجاح.');
+        Session::flash('message', 'تمت إضافة الإدارة المركزية بنجاح.');
         $this->redirect('/site-admin?tab=administrations');
     }
 
@@ -536,7 +615,7 @@ final class SiteAdminController extends Controller
 
         $id = (int) $this->input('id');
         $name = trim($this->input('name'));
-        $collegeSlug = trim($this->input('college_slug'));
+        $supervisorOffice = trim($this->input('supervisor_office', 'president'));
 
         if ($id <= 0 || $name === '') {
             Session::flash('error', 'بيانات الإدارة غير صحيحة.');
@@ -544,7 +623,8 @@ final class SiteAdminController extends Controller
         }
 
         $this->storage->updateAdministration($id, [
-            'college_slug' => $collegeSlug,
+            'college_slug' => '',
+            'supervisor_office' => $supervisorOffice,
             'name' => $name,
             'manager_name' => $this->input('manager_name'),
             'role_title' => $this->input('role_title', 'مدير الإدارة'),
@@ -558,7 +638,7 @@ final class SiteAdminController extends Controller
             'location' => $this->input('location'),
         ]);
 
-        Session::flash('message', 'تم تحديث بيانات الإدارة بنجاح.');
+        Session::flash('message', 'تم تحديث بيانات الإدارة المركزية بنجاح.');
         $this->redirect('/site-admin?tab=administrations');
     }
 

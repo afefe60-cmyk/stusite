@@ -19,7 +19,7 @@ $tabTitles = [
     'settings' => 'الهوية وإعدادات الواجهة الرئيسية',
     'colleges' => 'إدارة كليات الجامعة (' . $counts['colleges'] . ')',
     'deanships' => 'إدارة العمادات (' . $counts['deanships'] . ')',
-    'administrations' => 'إدارة الإدارات والوحدات (' . $counts['administrations'] . ')',
+    'administrations' => 'القيادة العليا والإدارات المركزية (' . $counts['administrations'] . ')',
     'faculty' => 'إدارة هيئة التدريس (' . $counts['faculty'] . ')',
     'users' => 'إدارة المستخدمين والصلاحيات (' . $counts['users'] . ')',
     'stu-pass' => 'إدارة بطاقات STU Pass والطلاب (' . $counts['students'] . ')',
@@ -124,7 +124,7 @@ $tabTitles = [
                     <line x1="8" y1="21" x2="16" y2="21"></line>
                     <line x1="12" y1="17" x2="12" y2="21"></line>
                 </svg>
-                <span>إدارة الإدارات والوحدات (<?= $counts['administrations'] ?>)</span>
+                <span>القيادة والإدارات المركزية (<?= $counts['administrations'] ?>)</span>
             </a>
             <a href="<?= $baseSiteAdmin ?>?tab=faculty" class="<?= $activeTab === 'faculty' ? 'is-active' : '' ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -319,9 +319,9 @@ $tabTitles = [
                     <a href="<?= $baseSiteAdmin ?>?tab=administrations" class="builder-overview-card" style="text-decoration:none;color:inherit;border:1px solid #e2e8f0;">
                         <div class="boc-icon">🏢</div>
                         <div class="boc-data">
-                            <span>الإدارات والوحدات</span>
-                            <strong style="font-size:1.05rem;"><?= $counts['administrations'] ?> إدارة ووحدة</strong>
-                            <small>الإدارات المركزية وإدارات الكليات</small>
+                            <span>القيادة العليا والإدارات</span>
+                            <strong style="font-size:1.05rem;"><?= $counts['administrations'] ?> إدارة مركزية</strong>
+                            <small>المدير، نائب المدير، الوكيل والإدارات المركزية</small>
                         </div>
                     </a>
                     <a href="<?= $baseSiteAdmin ?>?tab=faculty" class="builder-overview-card" style="text-decoration:none;color:inherit;border:1px solid #e2e8f0;">

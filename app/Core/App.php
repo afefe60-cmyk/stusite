@@ -121,6 +121,9 @@ final class App
         $router->post('/admin/department/create', [AdminController::class, 'createDepartment']);
         $router->post('/admin/department/update', [AdminController::class, 'updateDepartment']);
         $router->post('/admin/department/delete', [AdminController::class, 'deleteDepartment']);
+        $router->post('/admin/administration/create', [AdminController::class, 'createAdministration']);
+        $router->post('/admin/administration/update', [AdminController::class, 'updateAdministration']);
+        $router->post('/admin/administration/delete', [AdminController::class, 'deleteAdministration']);
         $router->post('/admin/inquiry/update', [AdminController::class, 'updateInquiry']);
         $router->post('/admin/inquiry/delete', [AdminController::class, 'deleteInquiry']);
 
@@ -139,7 +142,8 @@ final class App
         $router->post('/site-admin/deanships/update', [SiteAdminController::class, 'updateDeanship']);
         $router->post('/site-admin/deanships/delete', [SiteAdminController::class, 'deleteDeanship']);
 
-        // Administrations Management Routes
+        // Administrations & Leadership Management Routes
+        $router->post('/site-admin/leadership/update', [SiteAdminController::class, 'updateLeadership']);
         $router->post('/site-admin/administrations/create', [SiteAdminController::class, 'createAdministration']);
         $router->post('/site-admin/administrations/update', [SiteAdminController::class, 'updateAdministration']);
         $router->post('/site-admin/administrations/delete', [SiteAdminController::class, 'deleteAdministration']);

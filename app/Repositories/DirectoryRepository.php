@@ -18,7 +18,44 @@ final class DirectoryRepository
 
     public function getUniversityAdministrations(): array
     {
-        return $this->fetchAll('SELECT * FROM administrations WHERE college_slug = "" OR college_slug IS NULL ORDER BY id ASC');
+        return $this->fetchAll('SELECT * FROM administrations WHERE college_slug = "" OR college_slug IS NULL ORDER BY FIELD(supervisor_office, "president", "deputy_president", "provost"), id ASC');
+    }
+
+    public function getLeadership(): array
+    {
+        return $this->fetchAll('SELECT * FROM university_leadership ORDER BY display_order ASC');
+    }
+
+    public function saveLeadershipOffice(string $officeKey, array $data): void
+    {
+        $allowed = ['president', 'deputy_president', 'provost'];
+        if (!in_array($officeKey, $allowed, true)) {
+            return;
+        }
+
+        $stmt = $this->database->pdo()->prepare(
+            'UPDATE university_leadership
+             SET office_title = :office_title,
+                 office_title_en = :office_title_en,
+                 person_name = :person_name,
+                 person_name_en = :person_name_en,
+                 photo_path = :photo_path,
+                 message = :message,
+                 email = :email,
+                 phone = :phone
+             WHERE office_key = :office_key'
+        );
+        $stmt->execute([
+            'office_key' => $officeKey,
+            'office_title' => trim((string) ($data['office_title'] ?? '')),
+            'office_title_en' => trim((string) ($data['office_title_en'] ?? '')),
+            'person_name' => trim((string) ($data['person_name'] ?? '')),
+            'person_name_en' => trim((string) ($data['person_name_en'] ?? '')),
+            'photo_path' => trim((string) ($data['photo_path'] ?? '')),
+            'message' => trim((string) ($data['message'] ?? '')),
+            'email' => trim((string) ($data['email'] ?? '')),
+            'phone' => trim((string) ($data['phone'] ?? '')),
+        ]);
     }
 
     public function getCollegeAdministrations(string $collegeSlug): array
@@ -152,11 +189,12 @@ final class DirectoryRepository
     public function addAdministration(array $data): int
     {
         $stmt = $this->database->pdo()->prepare(
-            'INSERT INTO administrations (college_slug, name, manager_name, role_title, icon, description, contact_info, vision, office_hours, email, phone, location)
-             VALUES (:college_slug, :name, :manager_name, :role_title, :icon, :description, :contact_info, :vision, :office_hours, :email, :phone, :location)'
+            'INSERT INTO administrations (college_slug, supervisor_office, name, manager_name, role_title, icon, description, contact_info, vision, office_hours, email, phone, location)
+             VALUES (:college_slug, :supervisor_office, :name, :manager_name, :role_title, :icon, :description, :contact_info, :vision, :office_hours, :email, :phone, :location)'
         );
         $stmt->execute([
             'college_slug' => $data['college_slug'] ?? '',
+            'supervisor_office' => $this->normalizeSupervisorOffice((string) ($data['supervisor_office'] ?? 'president')),
             'name' => $data['name'],
             'manager_name' => $data['manager_name'],
             'role_title' => !empty($data['role_title']) ? $data['role_title'] : 'مدير الإدارة',
@@ -178,6 +216,7 @@ final class DirectoryRepository
         $stmt = $this->database->pdo()->prepare(
             'UPDATE administrations
              SET college_slug = :college_slug,
+                 supervisor_office = :supervisor_office,
                  name = :name,
                  manager_name = :manager_name,
                  role_title = :role_title,
@@ -194,6 +233,7 @@ final class DirectoryRepository
         $stmt->execute([
             'id' => $id,
             'college_slug' => $data['college_slug'] ?? '',
+            'supervisor_office' => $this->normalizeSupervisorOffice((string) ($data['supervisor_office'] ?? 'president')),
             'name' => $data['name'],
             'manager_name' => $data['manager_name'],
             'role_title' => !empty($data['role_title']) ? $data['role_title'] : 'مدير الإدارة',
@@ -206,6 +246,52 @@ final class DirectoryRepository
             'phone' => $data['phone'] ?? null,
             'location' => $data['location'] ?? null,
         ]);
+    }
+
+    public function updateCollegeAdministration(int $id, string $collegeSlug, array $data): void
+    {
+        $stmt = $this->database->pdo()->prepare(
+            'UPDATE administrations
+             SET name = :name,
+                 manager_name = :manager_name,
+                 role_title = :role_title,
+                 icon = :icon,
+                 description = :description,
+                 vision = :vision,
+                 office_hours = :office_hours,
+                 email = :email,
+                 phone = :phone,
+                 location = :location
+             WHERE id = :id AND college_slug = :college_slug'
+        );
+        $stmt->execute([
+            'id' => $id,
+            'college_slug' => $collegeSlug,
+            'name' => $data['name'],
+            'manager_name' => $data['manager_name'],
+            'role_title' => !empty($data['role_title']) ? $data['role_title'] : 'مسؤول الوحدة',
+            'icon' => !empty($data['icon']) ? $data['icon'] : '🏢',
+            'description' => $data['description'],
+            'vision' => $data['vision'] ?? null,
+            'office_hours' => $data['office_hours'] ?? null,
+            'email' => $data['email'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'location' => $data['location'] ?? null,
+        ]);
+    }
+
+    public function deleteCollegeAdministration(int $id, string $collegeSlug): void
+    {
+        $stmt = $this->database->pdo()->prepare('DELETE FROM administrations WHERE id = :id AND college_slug = :college_slug');
+        $stmt->execute([
+            'id' => $id,
+            'college_slug' => $collegeSlug,
+        ]);
+    }
+
+    private function normalizeSupervisorOffice(string $office): string
+    {
+        return in_array($office, ['president', 'deputy_president', 'provost'], true) ? $office : 'president';
     }
 
     public function deleteAdministration(int $id): void
