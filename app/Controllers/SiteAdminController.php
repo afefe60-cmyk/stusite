@@ -73,6 +73,7 @@ final class SiteAdminController extends Controller
             'stuPassStudents' => $stuPassStudents,
             'stuPassStats' => $stuPassStats,
             'stuPassLogs' => $stuPassLogs,
+            'siteData' => [],
             'message' => Session::flash('message'),
             'error' => Session::flash('error'),
         ]);

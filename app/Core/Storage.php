@@ -748,7 +748,7 @@ final class Storage
         return (int) $statement->fetchColumn() > 0;
     }
 
-    private function getSection(string $key, array $fallback): array
+    public function getSection(string $key, array $fallback): array
     {
         $statement = $this->database->pdo()->prepare(
             'SELECT payload FROM site_sections WHERE section_key = :section_key LIMIT 1'
