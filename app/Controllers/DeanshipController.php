@@ -19,8 +19,7 @@ final class DeanshipController extends Controller
         $deanship = $this->storage->getDeanshipBySlug($slug);
 
         if ($deanship === null) {
-            http_response_code(404);
-            echo 'Deanship not found';
+            $this->renderError(404, __t('العمادة غير موجودة', 'Deanship Not Found'), __t('تعذر العثور على العمادة المطلوبة.', 'Could not find the requested deanship.'));
             return;
         }
 

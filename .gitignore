@@ -5,6 +5,9 @@ scratch/
 *.zip
 New Text Document.txt
 *.txt
+storage/.schema_*.lock
+storage/.app_key
+storage/rate_limits/
 
 # OS files
 Thumbs.db

@@ -17,6 +17,9 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: 🧪 PHP Syntax Check
+        run: find app config scripts index.php -name '*.php' -print0 | xargs -0 -n1 php -l
+
       - name: 📂 Sync Files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

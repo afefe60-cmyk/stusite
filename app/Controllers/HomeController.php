@@ -24,17 +24,17 @@ final class HomeController extends Controller
 
     public function news(): void
     {
-        $this->listing('news', 'أحدث الأخبار');
+        $this->listing('news', __t('أحدث الأخبار', 'Latest News'));
     }
 
     public function events(): void
     {
-        $this->listing('event', 'فعاليات الجامعة');
+        $this->listing('event', __t('فعاليات الجامعة', 'University Events'));
     }
 
     public function articles(): void
     {
-        $this->listing('article', 'المقالات والمواد التحريرية');
+        $this->listing('article', __t('المقالات والمواد التحريرية', 'Articles & Research'));
     }
 
     public function search(): void
@@ -45,6 +45,58 @@ final class HomeController extends Controller
         $this->render('home/search', [
             'query' => $query,
             'results' => $results,
+        ]);
+    }
+
+    public function switchLanguage(array $params = []): void
+    {
+        $locale = strtolower((string) ($params['locale'] ?? 'ar'));
+        Lang::set($locale);
+
+        $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        $targetPath = '/';
+        if ($referer !== '') {
+            $parsed = parse_url($referer);
+            $refHost = strtolower((string) ($parsed['host'] ?? ''));
+            $curHost = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]);
+            if ($refHost === '' || $refHost === $curHost) {
+                $path = (string) ($parsed['path'] ?? '/');
+                $baseUrl = rtrim((string) ($this->config['base_url'] ?? ''), '/');
+                if ($baseUrl !== '' && str_starts_with($path, $baseUrl)) {
+                    $path = substr($path, strlen($baseUrl)) ?: '/';
+                }
+                $query = isset($parsed['query']) && $parsed['query'] !== '' ? '?' . $parsed['query'] : '';
+                if (!str_starts_with($path, '/lang/')) {
+                    $targetPath = $path . $query;
+                }
+            }
+        }
+
+        $this->redirect($targetPath);
+    }
+
+    public function showContent(array $params = []): void
+    {
+        $id = (string) ($params['id'] ?? $this->input('id'));
+        $item = $id !== '' ? $this->storage->findContent($id) : null;
+
+        if ($item === null) {
+            $this->renderError(
+                404,
+                __t('المنشور غير موجود', 'Publication Not Found'),
+                __t('تعذر العثور على الخبر أو الفعالية أو المقال المطلوب.', 'Could not find the requested news, event, or article.')
+            );
+            return;
+        }
+
+        $collegeSlug = (string) ($item['college_slug'] ?? '');
+        $college = $collegeSlug !== '' ? $this->storage->findCollege($collegeSlug) : null;
+        $relatedItems = $this->storage->getRelatedContent($id, (string) ($item['type'] ?? 'news'), 3);
+
+        $this->render('home/content-show', [
+            'item' => $item,
+            'college' => $college,
+            'relatedItems' => $relatedItems,
         ]);
     }
 

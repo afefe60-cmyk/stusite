@@ -9,9 +9,9 @@ $contentTypes = count(array_unique(array_filter(array_map(
 ))));
 
 $typeBadges = [
-    'news' => ['label' => 'خبر أكاديمي', 'class' => 'badge-news'],
-    'event' => ['label' => 'فعالية وتدريب', 'class' => 'badge-event'],
-    'article' => ['label' => 'مقال تقني', 'class' => 'badge-article'],
+    'news' => ['label' => __t('خبر أكاديمي', 'Academic News'), 'class' => 'badge-news'],
+    'event' => ['label' => __t('فعالية وتدريب', 'Event & Training'), 'class' => 'badge-event'],
+    'article' => ['label' => __t('مقال تقني', 'Tech Article'), 'class' => 'badge-article'],
 ];
 ?>
 
@@ -25,21 +25,21 @@ $typeBadges = [
             <div class="hero-content-wrapper">
                 <div class="hero-kicker-badge">
                     <span class="hkb-dot"></span>
-                    <span>جامعة السودان التقانية &bull; صرح رائد في التعليم التكنولوجي والتطبيقي</span>
+                    <span><?= htmlspecialchars(__t('جامعة السودان التقانية • صرح رائد في التعليم التكنولوجي والتطبيقي', 'Sudan Technological University • Leader in Applied & Tech Education')) ?></span>
                 </div>
                 <h1 class="hero-main-title">
-                    نبني كفاءات المستقبل.. ونقود مسيرة الابتكار التقني
+                    <?= htmlspecialchars(__t('نبني كفاءات المستقبل.. ونقود مسيرة الابتكار التقني', 'Building Future Talent.. Leading Technological Innovation')) ?>
                 </h1>
                 <p class="hero-subtitle">
-                    منظومة تعليمية متقدمة تجمع بين التحصيل الأكاديمي الرصين والتدريب العملي الميداني، لإعداد خريجين مؤهلين يقودون سوق العمل والتنمية في السودان.
+                    <?= htmlspecialchars(__t('منظومة تعليمية متقدمة تجمع بين التحصيل الأكاديمي الرصين والتدريب العملي الميداني، لإعداد خريجين مؤهلين يقودون سوق العمل والتنمية في السودان.', 'An advanced academic ecosystem combining rigorous theory with hands-on workshop training to prepare career-ready graduates across Sudan.')) ?>
                 </p>
                 <div class="hero-cta-buttons">
                     <a href="#colleges" class="hero-btn hero-btn-primary">
-                        <span>استكشف كليات الجامعة</span>
+                        <span><?= htmlspecialchars(__t('استكشف كليات الجامعة', 'Explore Colleges')) ?></span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
                     <a href="#about-stu" class="hero-btn hero-btn-secondary">
-                        <span>عن الجامعة والرسالة</span>
+                        <span><?= htmlspecialchars(__t('عن الجامعة والرسالة', 'About & Mission')) ?></span>
                     </a>
                 </div>
             </div>
@@ -50,21 +50,21 @@ $typeBadges = [
             <div class="hero-content-wrapper">
                 <div class="hero-kicker-badge">
                     <span class="hkb-dot"></span>
-                    <span>البرامج الأكاديمية والمهنية &bull; جودة التعليم والاعتماد</span>
+                    <span><?= htmlspecialchars(__t('البرامج الأكاديمية والمهنية • جودة التعليم والاعتماد', 'Academic & Vocational Programs • Quality & Accreditation')) ?></span>
                 </div>
                 <h1 class="hero-main-title">
-                    تخصصات تقنية وهندسية تستجيب لاحتياجات التنمية
+                    <?= htmlspecialchars(__t('تخصصات تقنية وهندسية تستجيب لاحتياجات التنمية', 'Engineering & Tech Programs Driven by Development Needs')) ?>
                 </h1>
                 <p class="hero-subtitle">
-                    برامج دراسية معتمدة ترتكز على معايير الجودة العالمية، تمنح الطلاب المهارات التطبيقية التي تضمن جاهزيتهم للمنافسة محلياً ودولياً.
+                    <?= htmlspecialchars(__t('برامج دراسية معتمدة ترتكز على معايير الجودة العالمية، تمنح الطلاب المهارات التطبيقية التي تضمن جاهزيتهم للمنافسة محلياً ودولياً.', 'Accredited curricula built on international quality standards, equipping students with practical competencies for local and global markets.')) ?>
                 </p>
                 <div class="hero-cta-buttons">
                     <a href="#colleges" class="hero-btn hero-btn-primary">
-                        <span>تخصصات الكليات</span>
+                        <span><?= htmlspecialchars(__t('تخصصات الكليات', 'College Programs')) ?></span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
                     <a href="#about-stu" class="hero-btn hero-btn-secondary">
-                        <span>الرؤية التعليمية</span>
+                        <span><?= htmlspecialchars(__t('الرؤية التعليمية', 'Educational Vision')) ?></span>
                     </a>
                 </div>
             </div>
@@ -75,21 +75,21 @@ $typeBadges = [
             <div class="hero-content-wrapper">
                 <div class="hero-kicker-badge">
                     <span class="hkb-dot"></span>
-                    <span>البحث العلمي والشراكات &bull; خدمة المجتمع والصناعة</span>
+                    <span><?= htmlspecialchars(__t('البحث العلمي والشراكات • خدمة المجتمع والصناعة', 'Applied Research & Partnerships • Community & Industry')) ?></span>
                 </div>
                 <h1 class="hero-main-title">
-                    شراكات استراتيجية تدعم البحث والتطبيق
+                    <?= htmlspecialchars(__t('شراكات استراتيجية تدعم البحث والتطبيق', 'Strategic Partnerships Supporting Research & Practice')) ?>
                 </h1>
                 <p class="hero-subtitle">
-                    تعاون متواصل مع القطاعات الصناعية والمؤسسات المهنية لربط أبحاث الجامعة بالواقع الإنتاجي ودعم الابتكار المجتمعي.
+                    <?= htmlspecialchars(__t('تعاون متواصل مع القطاعات الصناعية والمؤسسات المهنية لربط أبحاث الجامعة بالواقع الإنتاجي ودعم الابتكار المجتمعي.', 'Ongoing collaboration with industrial and professional sectors connecting university research to real production and innovation.')) ?>
                 </p>
                 <div class="hero-cta-buttons">
                     <a href="#news-room" class="hero-btn hero-btn-primary">
-                        <span>المركز الإعلامي</span>
+                        <span><?= htmlspecialchars(__t('المركز الإعلامي', 'Media Center')) ?></span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
                     <a href="#colleges" class="hero-btn hero-btn-secondary">
-                        <span>استعراض الكليات</span>
+                        <span><?= htmlspecialchars(__t('استعراض الكليات', 'Browse Colleges')) ?></span>
                     </a>
                 </div>
             </div>
@@ -97,9 +97,9 @@ $typeBadges = [
 
         <!-- Clean Bottom Indicators Only (Zero Floating Overlap) -->
         <div class="hero-indicators">
-            <button class="hero-indicator active" data-slide="0" aria-label="الشريحة 1"></button>
-            <button class="hero-indicator" data-slide="1" aria-label="الشريحة 2"></button>
-            <button class="hero-indicator" data-slide="2" aria-label="الشريحة 3"></button>
+            <button class="hero-indicator active" data-slide="0" aria-label="Slide 1"></button>
+            <button class="hero-indicator" data-slide="1" aria-label="Slide 2"></button>
+            <button class="hero-indicator" data-slide="2" aria-label="Slide 3"></button>
         </div>
     </div>
 </section>
@@ -113,32 +113,32 @@ $typeBadges = [
             <article class="stat-ribbon-item">
                 <div class="sri-number stat-number" data-target="<?= $collegeCount ?>">4</div>
                 <div class="sri-info">
-                    <strong>كليات جامعية متخصصة</strong>
-                    <small>منتشرة عبر مختلف ولايات السودان</small>
+                    <strong><?= htmlspecialchars(__t('كليات جامعية متخصصة', 'Specialized Colleges')) ?></strong>
+                    <small><?= htmlspecialchars(__t('منتشرة عبر مختلف ولايات السودان', 'Located across Sudanese states')) ?></small>
                 </div>
             </article>
 
             <article class="stat-ribbon-item">
                 <div class="sri-number stat-number" data-target="32">32+</div>
                 <div class="sri-info">
-                    <strong>برنامجاً أكاديمياً وتطبيقياً</strong>
-                    <small>دبلومات وبكالوريوس ودراسات عليا</small>
+                    <strong><?= htmlspecialchars(__t('برنامجاً أكاديمياً وتطبيقياً', 'Academic & Applied Programs')) ?></strong>
+                    <small><?= htmlspecialchars(__t('دبلومات وبكالوريوس ودراسات عليا', 'Diplomas, Bachelor & Postgraduate')) ?></small>
                 </div>
             </article>
 
             <article class="stat-ribbon-item">
                 <div class="sri-number stat-number" data-target="<?= $contentCount ?>">24</div>
                 <div class="sri-info">
-                    <strong>نشاطاً وبحثاً منشوراً</strong>
-                    <small>أخبار وفعاليات ومقالات أكاديمية</small>
+                    <strong><?= htmlspecialchars(__t('نشاطاً وبحثاً منشوراً', 'Published Activities & News')) ?></strong>
+                    <small><?= htmlspecialchars(__t('أخبار وفعاليات ومقالات أكاديمية', 'News, events & technical articles')) ?></small>
                 </div>
             </article>
 
             <article class="stat-ribbon-item">
                 <div class="sri-number stat-number" data-target="100">100%</div>
                 <div class="sri-info">
-                    <strong>اعتماد حكومي رسمي</strong>
-                    <small>وزارة التعليم العالي والبحث العلمي</small>
+                    <strong><?= htmlspecialchars(__t('اعتماد حكومي رسمي', 'Official Accreditation')) ?></strong>
+                    <small><?= htmlspecialchars(__t('وزارة التعليم العالي والبحث العلمي', 'Ministry of Higher Education')) ?></small>
                 </div>
             </article>
         </div>
@@ -153,16 +153,16 @@ $typeBadges = [
         <div class="editorial-about-grid">
             <!-- Right Column: Institutional Identity -->
             <div class="about-lead-column">
-                <span class="sub-kicker">عن جامعة السودان التقانية</span>
-                <h2>تعليم تقني بمعايير رصينة وريادة وطنية واثقة</h2>
+                <span class="sub-kicker"><?= htmlspecialchars(__t('عن جامعة السودان التقانية', 'About Sudan Technological University')) ?></span>
+                <h2><?= htmlspecialchars(__t('تعليم تقني بمعايير رصينة وريادة وطنية واثقة', 'Rigorous Technological Education & National Leadership')) ?></h2>
                 <p class="about-lead-text">
-                    تعد جامعة السودان التقانية إحدى المؤسسات الجامعية الرائدة في السودان، تأسست لتقديم تعليم تكنولوجي نوعي يواكب مستجدات العصر، ويربط المعرفة النظرية بالمهارة التطبيقية في كافة المجالات الهندسية والتقنية والإدارية.
+                    <?= htmlspecialchars(__t('تعد جامعة السودان التقانية إحدى المؤسسات الجامعية الرائدة في السودان، تأسست لتقديم تعليم تكنولوجي نوعي يواكب مستجدات العصر، ويربط المعرفة النظرية بالمهارة التطبيقية في كافة المجالات الهندسية والتقنية والإدارية.', 'Sudan Technological University is a premier national institution established to deliver specialized technological education linking theory with applied engineering, IT, and management practice.')) ?>
                 </p>
                 <div class="about-accreditation-pill">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
-                    <span>مؤسسة تعليم عالي معتمدة رسمياً بجمهورية السودان</span>
+                    <span><?= htmlspecialchars(__t('مؤسسة تعليم عالي معتمدة رسمياً بجمهورية السودان', 'Officially Accredited Higher Education Institution in Sudan')) ?></span>
                 </div>
             </div>
 
@@ -176,13 +176,14 @@ $typeBadges = [
                 ];
                 ?>
                 <?php foreach ($aboutTabs as $index => $tab): ?>
+                    <?php $tTab = Lang::aboutTab($tab); ?>
                     <article class="pillar-strip-item">
                         <div class="psi-icon-box">
                             <span><?= $pillarIcons[$index] ?? '✨' ?></span>
                         </div>
                         <div class="psi-body">
-                            <h3><?= htmlspecialchars($tab['title']) ?></h3>
-                            <p><?= htmlspecialchars($tab['content']) ?></p>
+                            <h3><?= htmlspecialchars((string) $tTab['title']) ?></h3>
+                            <p><?= htmlspecialchars((string) $tTab['content']) ?></p>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -198,15 +199,15 @@ $typeBadges = [
     <div class="curated-colleges-container">
         <div class="curated-section-header">
             <div>
-                <span class="sub-kicker">صروح المعرفة والتعليم</span>
-                <h2>كليات الجامعة في ولايات السودان</h2>
-                <p>تضم الجامعة منظومة متقدمة من الكليات المتخصصة تغطي التخصصات التقنية والهندسية والعلوم التطبيقية.</p>
+                <span class="sub-kicker"><?= htmlspecialchars(__t('صروح المعرفة والتعليم', 'Centers of Knowledge & Practice')) ?></span>
+                <h2><?= htmlspecialchars(__t('كليات الجامعة في ولايات السودان', 'University Colleges Across Sudan')) ?></h2>
+                <p><?= htmlspecialchars(__t('تضم الجامعة منظومة متقدمة من الكليات المتخصصة تغطي التخصصات التقنية والهندسية والعلوم التطبيقية.', 'An integrated network of specialized colleges covering engineering, technology, and applied sciences.')) ?></p>
             </div>
             
             <div class="colleges-header-controls">
                 <!-- Carousel Nav Arrows -->
                 <div class="colleges-nav-arrows">
-                    <button type="button" class="colleges-nav-btn colleges-nav-prev" id="colleges-nav-prev" aria-label="السابق" title="السابق">
+                    <button type="button" class="colleges-nav-btn colleges-nav-prev" id="colleges-nav-prev" aria-label="<?= htmlspecialchars(__t('السابق', 'Previous')) ?>" title="<?= htmlspecialchars(__t('السابق', 'Previous')) ?>">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                     </button>
                     <span class="colleges-nav-counter">
@@ -214,13 +215,13 @@ $typeBadges = [
                         <span class="cnc-sep">/</span>
                         <span><?= count($colleges) ?></span>
                     </span>
-                    <button type="button" class="colleges-nav-btn colleges-nav-next" id="colleges-nav-next" aria-label="التالي" title="التالي">
+                    <button type="button" class="colleges-nav-btn colleges-nav-next" id="colleges-nav-next" aria-label="<?= htmlspecialchars(__t('التالي', 'Next')) ?>" title="<?= htmlspecialchars(__t('التالي', 'Next')) ?>">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
                     </button>
                 </div>
 
                 <a href="<?= htmlspecialchars($config['base_url']) ?>/#about-stu" class="curated-header-link">
-                    <span>المنظومة الأكاديمية</span>
+                    <span><?= htmlspecialchars(__t('المنظومة الأكاديمية', 'Academic System')) ?></span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </a>
             </div>
@@ -230,17 +231,18 @@ $typeBadges = [
         <div class="colleges-carousel-viewport" id="colleges-carousel-viewport">
             <div class="colleges-carousel-track" id="colleges-carousel-track">
                 <?php foreach ($colleges as $idx => $college): ?>
+                    <?php $colNameDisplay = Lang::collegeName((string) $college['slug'], (string) $college['name']); ?>
                     <article class="curated-college-card colleges-carousel-card" data-card-index="<?= $idx ?>">
                         <div class="ccc-image-holder">
                             <img
                                 src="<?= htmlspecialchars($college['cover_image']) ?>"
-                                alt="<?= htmlspecialchars($college['name']) ?>"
+                                alt="<?= htmlspecialchars($colNameDisplay) ?>"
                                 loading="lazy"
                                 decoding="async"
                             >
                             <div class="ccc-image-overlay"></div>
                             <span class="ccc-state-tag">
-                                📍 <?= htmlspecialchars($college['state'] ?? 'ولاية الخرطوم') ?> &bull; <?= htmlspecialchars($college['city'] ?? 'الخرطوم') ?>
+                                📍 <?= htmlspecialchars(Lang::term((string) ($college['state'] ?? 'ولاية الخرطوم'))) ?> &bull; <?= htmlspecialchars(Lang::term((string) ($college['city'] ?? 'الخرطوم'))) ?>
                             </span>
                             <?php if (!empty($college['logo_image'])): ?>
                                 <div class="ccc-logo-crest">
@@ -251,18 +253,18 @@ $typeBadges = [
 
                         <div class="ccc-content">
                             <div class="ccc-meta-top">
-                                <span class="ccc-slug-id">كود: <?= htmlspecialchars($college['slug']) ?></span>
+                                <span class="ccc-slug-id"><?= htmlspecialchars(__t('كود:', 'Code:')) ?> <?= htmlspecialchars($college['slug']) ?></span>
                                 <?php if (!empty($college['dean'])): ?>
-                                    <span class="ccc-dean-label">عميد الكلية: <?= htmlspecialchars($college['dean']) ?></span>
+                                    <span class="ccc-dean-label"><?= htmlspecialchars(__t('عميد الكلية:', 'Dean:')) ?> <?= htmlspecialchars(Lang::personName((string) $college['dean'])) ?></span>
                                 <?php endif; ?>
                             </div>
 
-                            <h3><?= htmlspecialchars($college['name']) ?></h3>
-                            <p><?= htmlspecialchars($college['headline']) ?></p>
+                            <h3><?= htmlspecialchars($colNameDisplay) ?></h3>
+                            <p><?= htmlspecialchars(Lang::isEnglish() ? $colNameDisplay . ' — ' . Lang::term((string) ($college['state'] ?? 'ولاية الخرطوم')) : $college['headline']) ?></p>
 
                             <div class="ccc-footer-action">
                                 <a href="<?= htmlspecialchars($config['base_url']) ?>/college/<?= urlencode($college['slug']) ?>" class="ccc-explore-link">
-                                    <span>دخول بوابة الكلية</span>
+                                    <span><?= htmlspecialchars(__t('دخول بوابة الكلية', 'Visit College Portal')) ?></span>
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                                 </a>
                             </div>
@@ -288,14 +290,14 @@ $typeBadges = [
     <div class="curated-deanships-container">
         <div class="curated-section-header">
             <div>
-                <span class="sub-kicker">صروح التميز الأكاديمي والطلابي</span>
-                <h2>عمادات جامعة السودان التقانية</h2>
-                <p>الأجهزة الأكاديمية والتنفيذية المشرفة على القبول، رعاية شؤون الطلاب، البحث العلمي والابتكار، وضمان الجودة.</p>
+                <span class="sub-kicker"><?= htmlspecialchars(__t('صروح التميز الأكاديمي والطلابي', 'Academic & Student Excellence')) ?></span>
+                <h2><?= htmlspecialchars(__t('عمادات جامعة السودان التقانية', 'University Deanships')) ?></h2>
+                <p><?= htmlspecialchars(__t('الأجهزة الأكاديمية والتنفيذية المشرفة على القبول، رعاية شؤون الطلاب، البحث العلمي والابتكار، وضمان الجودة.', 'Academic and executive bodies overseeing admissions, student affairs, applied research, and quality assurance.')) ?></p>
             </div>
             <div class="colleges-header-controls">
                 <!-- Carousel Nav Arrows -->
                 <div class="colleges-nav-arrows">
-                    <button type="button" class="colleges-nav-btn colleges-nav-prev" id="deanships-nav-prev" aria-label="السابق" title="السابق">
+                    <button type="button" class="colleges-nav-btn colleges-nav-prev" id="deanships-nav-prev" aria-label="<?= htmlspecialchars(__t('السابق', 'Previous')) ?>" title="<?= htmlspecialchars(__t('السابق', 'Previous')) ?>">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                     </button>
                     <span class="colleges-nav-counter">
@@ -303,16 +305,16 @@ $typeBadges = [
                         <span class="cnc-sep">/</span>
                         <span><?= count($deanships ?? []) ?></span>
                     </span>
-                    <button type="button" class="colleges-nav-btn colleges-nav-next" id="deanships-nav-next" aria-label="التالي" title="التالي">
+                    <button type="button" class="colleges-nav-btn colleges-nav-next" id="deanships-nav-next" aria-label="<?= htmlspecialchars(__t('التالي', 'Next')) ?>" title="<?= htmlspecialchars(__t('التالي', 'Next')) ?>">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
                     </button>
                 </div>
 
                 <a href="<?= htmlspecialchars($config['base_url']) ?>/deanships" class="btn-portal-header-link">
-                    دليل العمادات الكامل &larr;
+                    <?= htmlspecialchars(__t('دليل العمادات الكامل ←', 'Full Deanships Directory →')) ?>
                 </a>
                 <div class="header-count-badge">
-                    <span><?= count($deanships ?? []) ?> عمادات معتمدة</span>
+                    <span><?= count($deanships ?? []) ?> <?= htmlspecialchars(__t('عمادات معتمدة', 'Deanships')) ?></span>
                 </div>
             </div>
         </div>
@@ -327,21 +329,22 @@ $typeBadges = [
                                 <span class="deanship-icon"><?= htmlspecialchars((string) ($dean['icon'] ?? '🎓')) ?></span>
                             </div>
                             <div class="deanship-title-wrap">
-                                <h3 class="deanship-name"><?= htmlspecialchars((string) $dean['name']) ?></h3>
+                                <h3 class="deanship-name"><?= htmlspecialchars(Lang::deanshipName((string) $dean['slug'], (string) $dean['name'])) ?></h3>
                                 <span class="deanship-dean-lead">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                                    <?= htmlspecialchars((string) $dean['dean_name']) ?>
+                                    <?= htmlspecialchars(Lang::personName((string) $dean['dean_name'])) ?>
                                 </span>
                             </div>
                         </div>
                         
-                        <p class="deanship-desc"><?= htmlspecialchars((string) $dean['description']) ?></p>
+                        <p class="deanship-desc"><?= htmlspecialchars(Lang::deanshipDesc((string) $dean['slug'], (string) $dean['description'])) ?></p>
 
                         <div class="deanship-duties-box">
-                            <strong class="duties-label">أبرز المهام والخدمات:</strong>
+                            <strong class="duties-label"><?= htmlspecialchars(__t('أبرز المهام والخدمات:', 'Key Duties & Services:')) ?></strong>
                             <ul class="duties-list">
                                 <?php 
-                                $duties = array_filter(array_map('trim', explode('•', (string) ($dean['duties'] ?? ''))));
+                                $dutiesText = Lang::deanshipDuties((string) $dean['slug'], (string) ($dean['duties'] ?? ''));
+                                $duties = array_filter(array_map('trim', explode('•', $dutiesText)));
                                 foreach ($duties as $duty): 
                                 ?>
                                     <li><?= htmlspecialchars($duty) ?></li>
@@ -351,10 +354,10 @@ $typeBadges = [
 
                         <div class="deanship-card-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
                             <a href="<?= htmlspecialchars($config['base_url']) ?>/deanship/<?= urlencode((string) $dean['slug']) ?>" class="btn-deanship-explore-sm">
-                                <span>بوابة العمادة والخدمات</span>
+                                <span><?= htmlspecialchars(__t('بوابة العمادة والخدمات', 'Deanship Portal & Services')) ?></span>
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                             </a>
-                            <a href="mailto:<?= htmlspecialchars((string) ($dean['contact_email'] ?? 'info@stu.edu.sd')) ?>" class="deanship-contact-btn" title="مراسلة العمادة">
+                            <a href="mailto:<?= htmlspecialchars((string) ($dean['contact_email'] ?? 'info@stu.edu.sd')) ?>" class="deanship-contact-btn" title="<?= htmlspecialchars(__t('مراسلة العمادة', 'Email Deanship')) ?>">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                             </a>
                         </div>
@@ -379,14 +382,14 @@ $typeBadges = [
     <div class="curated-administrations-container">
         <div class="curated-section-header">
             <div>
-                <span class="sub-kicker">الهيكل التنفيذي والتشغيلي</span>
-                <h2>إدارات رئاسة الجامعة</h2>
-                <p>المنظومة الإدارية والتقنية والمالية المشرفة على سير العمل الأكاديمي والخدمي بكافة المجمعات الجامعية.</p>
+                <span class="sub-kicker"><?= htmlspecialchars(__t('الهيكل التنفيذي والتشغيلي', 'Executive & Operational Structure')) ?></span>
+                <h2><?= htmlspecialchars(__t('إدارات رئاسة الجامعة', 'University Central Administrations')) ?></h2>
+                <p><?= htmlspecialchars(__t('المنظومة الإدارية والتقنية والمالية المشرفة على سير العمل الأكاديمي والخدمي بكافة المجمعات الجامعية.', 'Administrative, IT, and financial directorates supporting academic and campus operations across all colleges.')) ?></p>
             </div>
             <div class="colleges-header-controls">
                 <!-- Carousel Nav Arrows -->
                 <div class="colleges-nav-arrows">
-                    <button type="button" class="colleges-nav-btn colleges-nav-prev" id="admins-nav-prev" aria-label="السابق" title="السابق">
+                    <button type="button" class="colleges-nav-btn colleges-nav-prev" id="admins-nav-prev" aria-label="<?= htmlspecialchars(__t('السابق', 'Previous')) ?>" title="<?= htmlspecialchars(__t('السابق', 'Previous')) ?>">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                     </button>
                     <span class="colleges-nav-counter">
@@ -394,16 +397,16 @@ $typeBadges = [
                         <span class="cnc-sep">/</span>
                         <span><?= count($administrations ?? []) ?></span>
                     </span>
-                    <button type="button" class="colleges-nav-btn colleges-nav-next" id="admins-nav-next" aria-label="التالي" title="التالي">
+                    <button type="button" class="colleges-nav-btn colleges-nav-next" id="admins-nav-next" aria-label="<?= htmlspecialchars(__t('التالي', 'Next')) ?>" title="<?= htmlspecialchars(__t('التالي', 'Next')) ?>">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
                     </button>
                 </div>
 
                 <a href="<?= htmlspecialchars($config['base_url']) ?>/administrations" class="btn-portal-header-link">
-                    دليل الإدارات الكامل &larr;
+                    <?= htmlspecialchars(__t('دليل الإدارات الكامل ←', 'Full Administrations Directory →')) ?>
                 </a>
                 <div class="header-count-badge">
-                    <span><?= count($administrations ?? []) ?> إدارات عامة</span>
+                    <span><?= count($administrations ?? []) ?> <?= htmlspecialchars(__t('إدارات عامة', 'Directorates')) ?></span>
                 </div>
             </div>
         </div>
@@ -418,17 +421,17 @@ $typeBadges = [
                                 <span><?= htmlspecialchars((string) ($admin['icon'] ?? '🏛️')) ?></span>
                             </div>
                             <div class="admin-meta-info">
-                                <span class="admin-role-badge"><?= htmlspecialchars((string) ($admin['role_title'] ?? 'مدير الإدارة')) ?></span>
-                                <strong class="admin-manager-name"><?= htmlspecialchars((string) $admin['manager_name']) ?></strong>
+                                <span class="admin-role-badge"><?= htmlspecialchars(Lang::term((string) ($admin['role_title'] ?? 'مدير الإدارة'))) ?></span>
+                                <strong class="admin-manager-name"><?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?></strong>
                             </div>
                         </div>
 
-                        <h3 class="admin-name"><?= htmlspecialchars((string) $admin['name']) ?></h3>
-                        <p class="admin-desc"><?= htmlspecialchars((string) $admin['description']) ?></p>
+                        <h3 class="admin-name"><?= htmlspecialchars(Lang::term((string) $admin['name'])) ?></h3>
+                        <p class="admin-desc"><?= htmlspecialchars(Lang::adminDesc((string) $admin['description'])) ?></p>
 
                         <div class="admin-card-bottom" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                             <a href="<?= htmlspecialchars($config['base_url']) ?>/administration/<?= (int) $admin['id'] ?>" class="btn-admin-details-sm">
-                                <span>التفاصيل والخدمات</span>
+                                <span><?= htmlspecialchars(__t('التفاصيل والخدمات', 'Details & Services')) ?></span>
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                             </a>
                             <span class="admin-contact-tag">
@@ -456,19 +459,22 @@ $typeBadges = [
     <div class="editorial-news-container">
         <div class="curated-section-header">
             <div>
-                <span class="sub-kicker">المركز الإعلامي</span>
-                <h2>أحدث الأخبار والفعاليات والأنشطة الأكاديمية</h2>
-                <p>متابعة دورية للمؤتمرات، ورش العمل، والإعلانات الرسمية الصادرة عن الجامعة وكلياتها.</p>
+                <span class="sub-kicker"><?= htmlspecialchars(__t('المركز الإعلامي', 'Media Center')) ?></span>
+                <h2><?= htmlspecialchars(__t('أحدث الأخبار والفعاليات والأنشطة الأكاديمية', 'Latest University News, Events & Activities')) ?></h2>
+                <p><?= htmlspecialchars(__t('متابعة دورية للمؤتمرات، ورش العمل، والإعلانات الرسمية الصادرة عن الجامعة وكلياتها.', 'Ongoing coverage of conferences, workshops, and official announcements across STU colleges.')) ?></p>
             </div>
             <a href="<?= htmlspecialchars($config['base_url']) ?>/news" class="curated-header-link">
-                <span>كافة المنشورات</span>
+                <span><?= htmlspecialchars(__t('كافة المنشورات', 'All Publications')) ?></span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
         </div>
 
         <div class="editorial-news-grid">
             <?php foreach (array_slice($content, 0, 3) as $item): ?>
-                <?php $badgeInfo = $typeBadges[$item['type']] ?? ['label' => 'منشور', 'class' => 'badge-general']; ?>
+                <?php
+                $item = Lang::contentItem($item);
+                $badgeInfo = $typeBadges[$item['type']] ?? ['label' => __t('منشور', 'Post'), 'class' => 'badge-general'];
+                ?>
                 <article class="editorial-news-card">
                     <div class="enc-topbar">
                         <span class="enc-pill <?= $badgeInfo['class'] ?>"><?= $badgeInfo['label'] ?></span>
@@ -476,13 +482,13 @@ $typeBadges = [
                     </div>
 
                     <h3 class="enc-title">
-                        <a href="<?= htmlspecialchars($config['base_url']) ?>/news"><?= htmlspecialchars($item['title']) ?></a>
+                        <a href="<?= htmlspecialchars($config['base_url']) ?>/content/<?= urlencode((string) ($item['id'] ?? '')) ?>"><?= htmlspecialchars($item['title']) ?></a>
                     </h3>
 
                     <p class="enc-excerpt"><?= htmlspecialchars($item['excerpt']) ?></p>
 
-                    <a href="<?= htmlspecialchars($config['base_url']) ?>/news" class="enc-readmore">
-                        <span>قراءة الخبر كاملاً</span>
+                    <a href="<?= htmlspecialchars($config['base_url']) ?>/content/<?= urlencode((string) ($item['id'] ?? '')) ?>" class="enc-readmore">
+                        <span><?= htmlspecialchars(__t('قراءة الخبر كاملاً', 'Read Full Story')) ?></span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </a>
                 </article>
@@ -497,30 +503,30 @@ $typeBadges = [
 <section class="strategic-excellence-banner">
     <div class="strategic-banner-container">
         <div class="sbc-content">
-            <span class="sbc-eyebrow">الريادة والتميز التقني</span>
-            <h2>تعليم تقني يرتقي بمهارات الطلاب ويواكب متطلبات العصر</h2>
-            <p>تسعى جامعة السودان التقانية إلى توفير بيئة تعليمية محفزة للبحث والابتكار، معززة بشراكات استراتيجية تخدم تنمية المجتمع وتأهيل الكفاءات الوطنية.</p>
+            <span class="sbc-eyebrow"><?= htmlspecialchars(__t('الريادة والتميز التقني', 'Technological Leadership & Excellence')) ?></span>
+            <h2><?= htmlspecialchars(__t('تعليم تقني يرتقي بمهارات الطلاب ويواكب متطلبات العصر', 'Technical Education Elevating Skills for Modern Demands')) ?></h2>
+            <p><?= htmlspecialchars(__t('تسعى جامعة السودان التقانية إلى توفير بيئة تعليمية محفزة للبحث والابتكار، معززة بشراكات استراتيجية تخدم تنمية المجتمع وتأهيل الكفاءات الوطنية.', 'STU strives to provide an inspiring environment for applied research and innovation through strategic industry and community partnerships.')) ?></p>
             
             <div class="sbc-features-row">
                 <div class="sbc-feat">
                     <span class="sbc-feat-icon">🎓</span>
                     <div>
-                        <strong>مناهج تطبيقية حديثة</strong>
-                        <small>ترتكز على التطبيق العملي والمحاكاة</small>
+                        <strong><?= htmlspecialchars(__t('مناهج تطبيقية حديثة', 'Modern Applied Curricula')) ?></strong>
+                        <small><?= htmlspecialchars(__t('ترتكز على التطبيق العملي والمحاكاة', 'Hands-on labs and simulation training')) ?></small>
                     </div>
                 </div>
                 <div class="sbc-feat">
                     <span class="sbc-feat-icon">🌐</span>
                     <div>
-                        <strong>انتشار في ولايات السودان</strong>
-                        <small>كليات متخصصة تخدم المجتمعات المحلية</small>
+                        <strong><?= htmlspecialchars(__t('انتشار في ولايات السودان', 'Nationwide State Presence')) ?></strong>
+                        <small><?= htmlspecialchars(__t('كليات متخصصة تخدم المجتمعات المحلية', 'Specialized colleges serving local communities')) ?></small>
                     </div>
                 </div>
                 <div class="sbc-feat">
                     <span class="sbc-feat-icon">🤝</span>
                     <div>
-                        <strong>شراكات صناعية ومهنية</strong>
-                        <small>تدريب تطبيقي وفرص تأهيل مستمرة</small>
+                        <strong><?= htmlspecialchars(__t('شراكات صناعية ومهنية', 'Industry & Career Partnerships')) ?></strong>
+                        <small><?= htmlspecialchars(__t('تدريب تطبيقي وفرص تأهيل مستمرة', 'Field training and continuous career readiness')) ?></small>
                     </div>
                 </div>
             </div>

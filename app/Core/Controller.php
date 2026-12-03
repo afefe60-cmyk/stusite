@@ -32,12 +32,20 @@ abstract class Controller
         return trim((string) ($_POST[$key] ?? $_GET[$key] ?? $default));
     }
 
+    protected function renderError(int $statusCode, string $title, string $message): void
+    {
+        View::renderError($statusCode, $this->config, $this->storage, $title, $message);
+    }
+
     protected function validateCsrf(): void
     {
         $token = $_POST['csrf_token'] ?? null;
         if (!Session::validateCsrf(is_string($token) ? $token : null)) {
-            http_response_code(403);
-            echo '403 Forbidden: رمز التحقق الأمني غير صالح أو منتهي الصلاحية (Invalid CSRF Token)';
+            $this->renderError(
+                403,
+                'انتهت صلاحية الجلسة أو رمز التحقق',
+                'رمز التحقق الأمني (CSRF) غير صالح أو منتهي الصلاحية. يرجى العودة وتحديث الصفحة ثم إعادة المحاولة.'
+            );
             exit;
         }
     }

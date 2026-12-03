@@ -7,11 +7,14 @@ $eventsCount = count(array_filter($items ?? [], fn (array $i): bool => ($i['type
 $articlesCount = count(array_filter($items ?? [], fn (array $i): bool => ($i['type'] ?? '') === 'article'));
 
 $typeLabels = [
-    'news' => 'خبر',
-    'event' => 'فعالية',
-    'article' => 'مقال',
+    'news' => __t('خبر', 'News'),
+    'event' => __t('فعالية', 'Event'),
+    'article' => __t('مقال', 'Article'),
 ];
 
+$collegeDisplayName = Lang::collegeName((string) ($college['slug'] ?? ''), (string) ($college['name'] ?? ''));
+$collegeStateDisplay = Lang::term((string) ($college['state'] ?? 'ولاية الخرطوم'));
+$collegeCityDisplay = Lang::term((string) ($college['city'] ?? 'الخرطوم'));
 $coverImg = !empty($college['cover_image']) ? $college['cover_image'] : $config['base_url'] . '/public/assets/images/hero/slide1.jpg';
 $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $config['base_url'] . '/public/assets/images/hero/slide2.jpg';
 ?>
@@ -20,24 +23,24 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
 <section class="college-luxury-hero" style="background-image: url('<?= htmlspecialchars($coverImg) ?>');">
     <div class="hero-content-wrapper">
         <div class="college-hero-breadcrumb">
-            <a href="<?= htmlspecialchars($config['base_url']) ?>/">الرئيسية</a>
+            <a href="<?= htmlspecialchars($config['base_url']) ?>/"><?= htmlspecialchars(__t('الرئيسية', 'Home')) ?></a>
             <span class="sep">/</span>
-            <a href="<?= htmlspecialchars($config['base_url']) ?>/#colleges">الكليات</a>
+            <a href="<?= htmlspecialchars($config['base_url']) ?>/#colleges"><?= htmlspecialchars(__t('الكليات', 'Colleges')) ?></a>
             <span class="sep">/</span>
-            <span class="current"><?= htmlspecialchars($college['name']) ?></span>
+            <span class="current"><?= htmlspecialchars($collegeDisplayName) ?></span>
         </div>
 
         <div class="hero-badge">
-            <span>جامعة السودان التقانية</span>
-            <span style="background: rgba(255, 209, 102, 0.2); color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.4); padding: 2px 10px; border-radius: 20px;">📍 <?= htmlspecialchars($college['state'] ?? 'ولاية الخرطوم') ?> - <?= htmlspecialchars($college['city'] ?? 'الخرطوم') ?></span>
+            <span><?= htmlspecialchars(__t('جامعة السودان التقانية', 'Sudan Technological University')) ?></span>
+            <span style="background: rgba(255, 209, 102, 0.2); color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.4); padding: 2px 10px; border-radius: 20px;">📍 <?= htmlspecialchars($collegeStateDisplay) ?> - <?= htmlspecialchars($collegeCityDisplay) ?></span>
         </div>
 
         <h1 class="hero-main-title">
-            <?= htmlspecialchars($college['name']) ?>
+            <?= htmlspecialchars($collegeDisplayName) ?>
         </h1>
 
         <p class="hero-subtitle">
-            <?= htmlspecialchars($college['headline']) ?>
+            <?= htmlspecialchars(Lang::isEnglish() ? $collegeDisplayName . ' — ' . $collegeStateDisplay : $college['headline']) ?>
         </p>
 
         <?php if (!empty($college['dean'])): ?>
@@ -46,25 +49,25 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                     <circle cx="12" cy="7" r="4"></circle>
                 </svg>
-                <span>عميد الكلية: <?= htmlspecialchars($college['dean']) ?></span>
+                <span><?= htmlspecialchars(__t('عميد الكلية:', 'Dean:')) ?> <?= htmlspecialchars(Lang::personName((string) $college['dean'])) ?></span>
             </div>
         <?php endif; ?>
 
         <div class="hero-cta-buttons" style="margin-top: 15px;">
             <a href="#programs" class="hero-btn hero-btn-primary">
-                البرامج والتخصصات (<?= $deptCount ?>)
+                <?= htmlspecialchars(__t('البرامج والتخصصات', 'Programs & Departments')) ?> (<?= $deptCount ?>)
             </a>
             <a href="#faculty" class="hero-btn hero-btn-secondary" style="border-color: rgba(255,255,255,0.4);">
-                هيئة التدريس (<?= count($faculty ?? []) ?>)
+                <?= htmlspecialchars(__t('هيئة التدريس', 'Faculty')) ?> (<?= count($faculty ?? []) ?>)
             </a>
             <a href="#college-administrations" class="hero-btn hero-btn-secondary" style="border-color: rgba(255,255,255,0.4);">
-                إدارات الكلية (<?= count($administrations ?? []) ?>)
+                <?= htmlspecialchars(__t('إدارات الكلية', 'Units')) ?> (<?= count($administrations ?? []) ?>)
             </a>
             <a href="#editorial" class="hero-btn hero-btn-secondary">
-                المنشورات والأنشطة (<?= $itemsCount ?>)
+                <?= htmlspecialchars(__t('المنشورات والأنشطة', 'Publications')) ?> (<?= $itemsCount ?>)
             </a>
             <a href="<?= htmlspecialchars($config['base_url']) ?>/college/<?= urlencode($college['slug']) ?>/contact" class="hero-btn hero-btn-secondary" style="background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #fff;">
-                اتصل بالكلية &larr;
+                <?= htmlspecialchars(__t('اتصل بالكلية ←', 'Contact College →')) ?>
             </a>
         </div>
     </div>
@@ -83,7 +86,7 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
             </div>
             <div class="stat-content">
                 <h3 class="stat-number" data-target="<?= $deptCount ?>">0</h3>
-                <p class="stat-label">أقسام وبرامج أكاديمية</p>
+                <p class="stat-label"><?= htmlspecialchars(__t('أقسام وبرامج أكاديمية', 'Academic Departments')) ?></p>
             </div>
         </div>
 
@@ -95,7 +98,7 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
             </div>
             <div class="stat-content">
                 <h3 class="stat-number" data-target="<?= $itemsCount ?>">0</h3>
-                <p class="stat-label">إجمالي المنشورات</p>
+                <p class="stat-label"><?= htmlspecialchars(__t('إجمالي المنشورات', 'Total Publications')) ?></p>
             </div>
         </div>
 
@@ -108,7 +111,7 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
             </div>
             <div class="stat-content">
                 <h3 class="stat-number" data-target="<?= $newsCount + $eventsCount ?>">0</h3>
-                <p class="stat-label">أخبار وفعاليات</p>
+                <p class="stat-label"><?= htmlspecialchars(__t('أخبار وفعاليات', 'News & Events')) ?></p>
             </div>
         </div>
 
@@ -121,7 +124,7 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
             </div>
             <div class="stat-content">
                 <h3 class="stat-number" data-target="<?= max(1, $articlesCount) ?>">0</h3>
-                <p class="stat-label">مقالات وبحوث تطبيقية</p>
+                <p class="stat-label"><?= htmlspecialchars(__t('مقالات وبحوث تطبيقية', 'Applied Articles')) ?></p>
             </div>
         </div>
     </div>
@@ -130,15 +133,15 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
 <!-- 3. About College & Manifesto -->
 <section class="section manifesto-panel" id="about-college">
     <div class="section-heading">
-        <span class="eyebrow">عن الكلية</span>
-        <h2>بيئة تعليمية تقانية متكاملة ورؤية أكاديمية واعدة</h2>
-        <p class="section-lead">تعمل الكلية ضمن منظومة جامعة السودان التقانية لتقديم تعليم جامعي متطور يربط المعارف النظرية بالتطبيق العملي في المعامل والورش المتخصصة.</p>
+        <span class="eyebrow"><?= htmlspecialchars(__t('عن الكلية', 'About College')) ?></span>
+        <h2><?= htmlspecialchars(__t('بيئة تعليمية تقانية متكاملة ورؤية أكاديمية واعدة', 'Integrated Technological Learning & Academic Vision')) ?></h2>
+        <p class="section-lead"><?= htmlspecialchars(__t('تعمل الكلية ضمن منظومة جامعة السودان التقانية لتقديم تعليم جامعي متطور يربط المعارف النظرية بالتطبيق العملي في المعامل والورش المتخصصة.', 'Operating within Sudan Technological University to deliver practical education linking theory with specialized lab and workshop training.')) ?></p>
     </div>
 
     <div class="split-section split-modern" style="margin-bottom: 3.5rem;">
         <div class="info-panel">
-            <span class="eyebrow">رسالة الكلية</span>
-            <h2>تأهيل كوادر المستقبل المهنية</h2>
+            <span class="eyebrow"><?= htmlspecialchars(__t('رسالة الكلية', 'College Mission')) ?></span>
+            <h2><?= htmlspecialchars(__t('تأهيل كوادر المستقبل المهنية', 'Preparing Future Technical Leaders')) ?></h2>
             <p style="font-size: 1.05rem; line-height: 1.8; color: #334155;">
                 <?= nl2br(htmlspecialchars($college['about'])) ?>
             </p>
@@ -146,39 +149,43 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
             <?php if (!empty($college['dean'])): ?>
                 <div class="dean-quote-card">
                     <strong style="display: block; font-size: 1.1rem; color: #1e3a8a; margin-bottom: 6px;">
-                        كلمة عمادة الكلية
+                        <?= htmlspecialchars(__t('كلمة عمادة الكلية', 'Dean’s Message')) ?>
                     </strong>
                     <p style="margin: 0; color: #475569; font-size: 0.95rem; line-height: 1.6;">
-                        &ldquo;نرحب بطلابنا وباحثينا في رحاب <?= htmlspecialchars($college['name']) ?>، حيث نلتزم بتوفير أحدث الوسائل التعليمية والمعامل الميدانية التي تصنع خريجاً قادراً على المنافسة محلياً ودولياً.&rdquo;
+                        <?php if (Lang::isEnglish()): ?>
+                            &ldquo;Welcome to <?= htmlspecialchars($collegeDisplayName) ?>, where we are committed to modern labs and hands-on training to prepare competitive graduates.&rdquo;
+                        <?php else: ?>
+                            &ldquo;نرحب بطلابنا وباحثينا في رحاب <?= htmlspecialchars($college['name']) ?>، حيث نلتزم بتوفير أحدث الوسائل التعليمية والمعامل الميدانية التي تصنع خريجاً قادراً على المنافسة محلياً ودولياً.&rdquo;
+                        <?php endif; ?>
                     </p>
                     <small style="display: block; margin-top: 8px; font-weight: 700; color: #1e40af;">
-                        — <?= htmlspecialchars($college['dean']) ?>
+                        — <?= htmlspecialchars(Lang::personName((string) $college['dean'])) ?>
                     </small>
                 </div>
             <?php endif; ?>
         </div>
         <div class="image-panel">
-            <img src="<?= htmlspecialchars($galleryImg) ?>" alt="<?= htmlspecialchars($college['name']) ?>" loading="lazy">
+            <img src="<?= htmlspecialchars($galleryImg) ?>" alt="<?= htmlspecialchars($collegeDisplayName) ?>" loading="lazy">
         </div>
     </div>
 
     <div class="manifesto-grid">
         <article class="manifesto-card">
             <span class="manifesto-index">01</span>
-            <h3>التميز والاعتماد الأكاديمي</h3>
-            <p>مناهج دراسية متطورة تم إعدادها وفق معايير الجودة والاعتماد الأكاديمي، بما يضمن تزويد الطلاب بأحدث العلوم والمعارف.</p>
+            <h3><?= htmlspecialchars(__t('التميز والاعتماد الأكاديمي', 'Academic Excellence & Accreditation')) ?></h3>
+            <p><?= htmlspecialchars(__t('مناهج دراسية متطورة تم إعدادها وفق معايير الجودة والاعتماد الأكاديمي، بما يضمن تزويد الطلاب بأحدث العلوم والمعارف.', 'Modern curricula designed to meet academic quality and accreditation standards.')) ?></p>
         </article>
 
         <article class="manifesto-card">
             <span class="manifesto-index">02</span>
-            <h3>التدريب العملي والمعامل</h3>
-            <p>معامل وورش مجهزة بأحدث التقنيات تتيح للطالب خوض التجربة العملية مباشرة واكتساب المهارات التطبيقية التي يطلبها سوق العمل.</p>
+            <h3><?= htmlspecialchars(__t('التدريب العملي والمعامل', 'Hands-On Labs & Workshops')) ?></h3>
+            <p><?= htmlspecialchars(__t('معامل وورش مجهزة بأحدث التقنيات تتيح للطالب خوض التجربة العملية مباشرة واكتساب المهارات التطبيقية التي يطلبها سوق العمل.', 'Equipped laboratories and workshops providing real practical skills demanded by industry.')) ?></p>
         </article>
 
         <article class="manifesto-card">
             <span class="manifesto-index">03</span>
-            <h3>الشراكات والبحث التطبيقي</h3>
-            <p>شراكات متنامية مع المؤسسات الصناعية والتقنية والخدمية لتوفير فرص التدريب الميداني ورعاية مشاريع التخرج الابتكارية.</p>
+            <h3><?= htmlspecialchars(__t('الشراكات والبحث التطبيقي', 'Partnerships & Applied Research')) ?></h3>
+            <p><?= htmlspecialchars(__t('شراكات متنامية مع المؤسسات الصناعية والتقنية والخدمية لتوفير فرص التدريب الميداني ورعاية مشاريع التخرج الابتكارية.', 'Growing partnerships with industry and technical institutions supporting internships and graduation projects.')) ?></p>
         </article>
     </div>
 </section>
@@ -186,14 +193,14 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
 <!-- 4. Academic Programs Showcase -->
 <section class="section colleges-showcase" id="programs" style="background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
     <div class="section-heading">
-        <span class="eyebrow">البرامج الأكاديمية</span>
-        <h2>أقسام وتخصصات الكلية المعتمدة</h2>
-        <p class="section-lead">تقدم الكلية باقة متميزة من البرامج الأكاديمية في تخصصات نوعية تستجيب لاحتياجات التنمية وسوق العمل.</p>
+        <span class="eyebrow"><?= htmlspecialchars(__t('البرامج الأكاديمية', 'Academic Programs')) ?></span>
+        <h2><?= htmlspecialchars(__t('أقسام وتخصصات الكلية المعتمدة', 'Accredited Departments & Specializations')) ?></h2>
+        <p class="section-lead"><?= htmlspecialchars(__t('تقدم الكلية باقة متميزة من البرامج الأكاديمية في تخصصات نوعية تستجيب لاحتياجات التنمية وسوق العمل.', 'A curated suite of specialized academic programs addressing development and labor market needs.')) ?></p>
     </div>
 
     <?php if (empty($departments)): ?>
         <div style="text-align: center; padding: 3rem 1rem; color: #64748b;">
-            <p style="font-size: 1.15rem;">سيتم نشر البرامج الأكاديمية المعتمدة قريباً.</p>
+            <p style="font-size: 1.15rem;"><?= htmlspecialchars(__t('سيتم نشر البرامج الأكاديمية المعتمدة قريباً.', 'Accredited academic programs will be published soon.')) ?></p>
         </div>
     <?php else: ?>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; max-width: 1200px; margin: 0 auto; padding: 0 16px;">
@@ -202,14 +209,14 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                             <span class="pill" style="margin: 0; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;">
-                                <?= htmlspecialchars((string) $dept['degree']) ?>
+                                <?= htmlspecialchars(Lang::term((string) $dept['degree'])) ?>
                             </span>
                             <span style="display: flex; align-items: center; gap: 4px; font-size: 0.85rem; font-weight: 700; color: #64748b;">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <circle cx="12" cy="12" r="10"></circle>
                                     <polyline points="12 6 12 12 16 14"></polyline>
                                 </svg>
-                                <?= htmlspecialchars((string) $dept['duration']) ?>
+                                <?= htmlspecialchars(Lang::term((string) $dept['duration'])) ?>
                             </span>
                         </div>
 
@@ -230,7 +237,7 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                         <path d="M10 2v7.31M14 9.3V1.99M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0"/>
                                     </svg>
-                                    <span>المعامل والمقررات التخصصية المعتمدة:</span>
+                                    <span><?= htmlspecialchars(__t('المعامل والمقررات التخصصية المعتمدة:', 'Specialized Labs & Courses:')) ?></span>
                                 </div>
                                 <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                                     <?php foreach ($deptCourses as $c): ?>
@@ -245,8 +252,8 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                     </div>
 
                     <div style="border-top: 1px solid #f1f5f9; padding-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #64748b;">
-                        <span>✓ تدريب ميداني مستمر</span>
-                        <span>✓ اعتماد أكاديمي</span>
+                        <span>✓ <?= htmlspecialchars(__t('تدريب ميداني مستمر', 'Continuous Field Training')) ?></span>
+                        <span>✓ <?= htmlspecialchars(__t('اعتماد أكاديمي', 'Academically Accredited')) ?></span>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -257,23 +264,23 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
 <!-- 5. College Faculty Members (هيئة التدريس بالكلية) -->
 <section class="section college-faculty-section" id="faculty">
     <div class="section-heading">
-        <span class="eyebrow">الهيئة التدريسية والأكاديمية</span>
-        <h2>أعضاء هيئة التدريس بالكلية</h2>
-        <p class="section-lead">نخبة من الأساتذة والخبراء والعلماء المتخصصين في قيادة العملية التعليمية والبحث العلمي والتطبيقي.</p>
+        <span class="eyebrow"><?= htmlspecialchars(__t('الهيئة التدريسية والأكاديمية', 'Academic Faculty')) ?></span>
+        <h2><?= htmlspecialchars(__t('أعضاء هيئة التدريس بالكلية', 'College Faculty Members')) ?></h2>
+        <p class="section-lead"><?= htmlspecialchars(__t('نخبة من الأساتذة والخبراء والعلماء المتخصصين في قيادة العملية التعليمية والبحث العلمي والتطبيقي.', 'Distinguished professors and researchers leading teaching and applied research.')) ?></p>
     </div>
 
     <?php if (empty($faculty)): ?>
         <div style="text-align: center; padding: 3rem 1rem; color: #64748b;">
-            <p style="font-size: 1.15rem;">سيتم نشر بيانات أعضاء هيئة التدريس قريباً.</p>
+            <p style="font-size: 1.15rem;"><?= htmlspecialchars(__t('سيتم نشر بيانات أعضاء هيئة التدريس قريباً.', 'Faculty directory will be published soon.')) ?></p>
         </div>
     <?php else: ?>
         <div class="college-faculty-grid">
             <?php foreach ($faculty as $member): ?>
                 <?php
-                $memberName = (string) ($member['name'] ?? '');
-                $memberRank = (string) ($member['title'] ?? $member['academic_rank'] ?? 'عضو هيئة تدريس');
+                $memberName = Lang::personName((string) ($member['name'] ?? ''));
+                $memberRank = Lang::term((string) ($member['title'] ?? $member['academic_rank'] ?? 'عضو هيئة تدريس'));
                 $deptName = (string) ($member['department_name'] ?? $member['department'] ?? '');
-                $memberDegree = (string) ($member['degree'] ?? '');
+                $memberDegree = Lang::term((string) ($member['degree'] ?? ''));
                 $memberSpec = (string) ($member['specialization'] ?? '');
                 $memberEmail = (string) ($member['email'] ?? '');
                 $rawAvatar = (string) ($member['avatar_image'] ?? $member['avatar'] ?? '');
@@ -306,17 +313,17 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                             <?php if ($memberSpec !== ''): ?>
                                 <div class="faculty-info-row">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 14 14"></polyline></svg>
-                                    <span>التخصص: <?= htmlspecialchars($memberSpec) ?></span>
+                                    <span><?= htmlspecialchars(__t('التخصص:', 'Specialization:')) ?> <?= htmlspecialchars($memberSpec) ?></span>
                                 </div>
                             <?php endif; ?>
                         </div>
 
                         <div class="faculty-card-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                             <a href="<?= htmlspecialchars($config['base_url']) ?>/faculty/<?= (int) $member['id'] ?>" class="btn-faculty-profile-sm">
-                                <span>عرض الملف الأكاديمي ↗</span>
+                                <span><?= htmlspecialchars(__t('عرض الملف الأكاديمي ↗', 'View Academic Profile ↗')) ?></span>
                             </a>
                             <?php if ($memberEmail !== ''): ?>
-                                <a href="mailto:<?= htmlspecialchars($memberEmail) ?>" class="faculty-email-link" title="مراسلة البريد الجامعي">
+                                <a href="mailto:<?= htmlspecialchars($memberEmail) ?>" class="faculty-email-link" title="<?= htmlspecialchars(__t('مراسلة البريد الجامعي', 'Send Email')) ?>">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                                 </a>
                             <?php endif; ?>
@@ -331,14 +338,14 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
 <!-- 6. College Directorates & Units (إدارات ووحدات الكلية) -->
 <section class="section college-administrations-section" id="college-administrations">
     <div class="section-heading">
-        <span class="eyebrow">الجهاز الإداري والخدمي</span>
-        <h2>إدارات ووحدات الكلية</h2>
-        <p class="section-lead">الوحدات الإدارية والفنية المكرسة لخدمة طلاب الكلية وتسيير المعامل والتسجيل والتدريب الميداني.</p>
+        <span class="eyebrow"><?= htmlspecialchars(__t('الجهاز الإداري والخدمي', 'Administrative & Service Units')) ?></span>
+        <h2><?= htmlspecialchars(__t('إدارات ووحدات الكلية', 'College Administrations & Units')) ?></h2>
+        <p class="section-lead"><?= htmlspecialchars(__t('الوحدات الإدارية والفنية المكرسة لخدمة طلاب الكلية وتسيير المعامل والتسجيل والتدريب الميداني.', 'Administrative and technical units serving students, labs, registration, and field training.')) ?></p>
     </div>
 
     <?php if (empty($administrations)): ?>
         <div style="text-align: center; padding: 3rem 1rem; color: #64748b;">
-            <p style="font-size: 1.15rem;">سيتم تحديث بيانات الإدارات ووحدات الكلية قريباً.</p>
+            <p style="font-size: 1.15rem;"><?= htmlspecialchars(__t('سيتم تحديث بيانات الإدارات ووحدات الكلية قريباً.', 'College unit information will be updated soon.')) ?></p>
         </div>
     <?php else: ?>
         <div class="college-admin-grid">
@@ -349,17 +356,17 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                             <span><?= htmlspecialchars((string) ($admin['icon'] ?? '🏛️')) ?></span>
                         </div>
                         <div class="college-admin-meta">
-                            <span class="college-admin-role"><?= htmlspecialchars((string) ($admin['role_title'] ?? 'مسؤول الوحدة')) ?></span>
-                            <h4 class="college-admin-manager"><?= htmlspecialchars((string) $admin['manager_name']) ?></h4>
+                            <span class="college-admin-role"><?= htmlspecialchars(Lang::term((string) ($admin['role_title'] ?? 'مسؤول الوحدة'))) ?></span>
+                            <h4 class="college-admin-manager"><?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?></h4>
                         </div>
                     </div>
 
-                    <h3 class="college-admin-title"><?= htmlspecialchars((string) $admin['name']) ?></h3>
-                    <p class="college-admin-desc"><?= htmlspecialchars((string) $admin['description']) ?></p>
+                    <h3 class="college-admin-title"><?= htmlspecialchars(Lang::term((string) $admin['name'])) ?></h3>
+                    <p class="college-admin-desc"><?= htmlspecialchars(Lang::adminDesc((string) $admin['description'])) ?></p>
 
                     <div class="college-admin-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                         <a href="<?= htmlspecialchars($config['base_url']) ?>/administration/<?= (int) $admin['id'] ?>" class="btn-admin-details-sm">
-                            <span>صفحة الوحدة والخدمات &larr;</span>
+                            <span><?= htmlspecialchars(__t('صفحة الوحدة والخدمات ←', 'Unit Page & Services →')) ?></span>
                         </a>
                         <span class="college-admin-contact">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
@@ -374,36 +381,44 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
 <!-- 5. College Editorial Ribbon with Tabs -->
 <section class="section editorial-ribbon" id="editorial">
     <div class="section-heading">
-        <span class="eyebrow">النشر الجامعي للكلية</span>
-        <h2>أخبار وفعاليات ومقالات الكلية</h2>
-        <p class="section-lead">متابعة مستمرة لكافة المستجدات، الأنشطة الأكاديمية، والفعاليات المنشورة الخاصة بالكلية.</p>
+        <span class="eyebrow"><?= htmlspecialchars(__t('النشر الجامعي للكلية', 'College Publications')) ?></span>
+        <h2><?= htmlspecialchars(__t('أخبار وفعاليات ومقالات الكلية', 'College News, Events & Articles')) ?></h2>
+        <p class="section-lead"><?= htmlspecialchars(__t('متابعة مستمرة لكافة المستجدات، الأنشطة الأكاديمية، والفعاليات المنشورة الخاصة بالكلية.', 'Continuous updates on college announcements, academic activities, and events.')) ?></p>
     </div>
 
     <!-- Filter Buttons -->
     <div class="college-filter-tabs">
-        <button class="college-tab-btn is-active" type="button" data-filter="all">الكل (<?= $itemsCount ?>)</button>
-        <button class="college-tab-btn" type="button" data-filter="news">الأخبار (<?= $newsCount ?>)</button>
-        <button class="college-tab-btn" type="button" data-filter="event">الفعاليات (<?= $eventsCount ?>)</button>
-        <button class="college-tab-btn" type="button" data-filter="article">المقالات (<?= $articlesCount ?>)</button>
+        <button class="college-tab-btn is-active" type="button" data-filter="all"><?= htmlspecialchars(__t('الكل', 'All')) ?> (<?= $itemsCount ?>)</button>
+        <button class="college-tab-btn" type="button" data-filter="news"><?= htmlspecialchars(__t('الأخبار', 'News')) ?> (<?= $newsCount ?>)</button>
+        <button class="college-tab-btn" type="button" data-filter="event"><?= htmlspecialchars(__t('الفعاليات', 'Events')) ?> (<?= $eventsCount ?>)</button>
+        <button class="college-tab-btn" type="button" data-filter="article"><?= htmlspecialchars(__t('المقالات', 'Articles')) ?> (<?= $articlesCount ?>)</button>
     </div>
 
     <?php if (empty($items)): ?>
         <div style="text-align: center; padding: 3rem 1rem; color: #64748b;">
-            <p style="font-size: 1.15rem;">لا توجد منشورات خاصة بهذه الكلية حالياً.</p>
+            <p style="font-size: 1.15rem;"><?= htmlspecialchars(__t('لا توجد منشورات خاصة بهذه الكلية حالياً.', 'No publications available for this college yet.')) ?></p>
         </div>
     <?php else: ?>
         <div class="feed-grid editorial-grid" id="college-feed-grid">
             <?php foreach ($items as $item): ?>
+                <?php $item = Lang::contentItem($item); ?>
                 <article class="feed-card editorial-card college-item" data-type="<?= htmlspecialchars($item['type']) ?>">
                     <span class="pill"><?= htmlspecialchars($typeLabels[$item['type']] ?? (string) $item['type']) ?></span>
-                    <h3><?= htmlspecialchars((string) $item['title']) ?></h3>
+                    <h3>
+                        <a href="<?= htmlspecialchars($config['base_url']) ?>/content/<?= urlencode((string) ($item['id'] ?? '')) ?>" style="color: inherit; text-decoration: none;">
+                            <?= htmlspecialchars((string) $item['title']) ?>
+                        </a>
+                    </h3>
                     <p><?= htmlspecialchars((string) $item['excerpt']) ?></p>
-                    <small><?= htmlspecialchars((string) $item['created_at']) ?></small>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px;">
+                        <small><?= htmlspecialchars((string) $item['created_at']) ?></small>
+                        <a href="<?= htmlspecialchars($config['base_url']) ?>/content/<?= urlencode((string) ($item['id'] ?? '')) ?>" style="font-size: 0.85rem; font-weight: 700; text-decoration: none;"><?= htmlspecialchars(__t('اقرأ المزيد ←', 'Read More →')) ?></a>
+                    </div>
                 </article>
             <?php endforeach; ?>
         </div>
         <div id="college-no-filter-match" style="display: none; text-align: center; padding: 3rem 1rem; color: #64748b;">
-            <p>لا توجد منشورات متوفرة في هذا التصنيف حالياً.</p>
+            <p><?= htmlspecialchars(__t('لا توجد منشورات متوفرة في هذا التصنيف حالياً.', 'No publications in this category.')) ?></p>
         </div>
     <?php endif; ?>
 </section>
@@ -411,22 +426,22 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
 <!-- 7. Future Strip & Career Opportunities -->
 <section class="future-strip">
     <div class="future-panel">
-        <span class="eyebrow">الآفاق المهنية</span>
-        <h2>إعداد الكفاءات وتمكين الخريجين من ريادة المستقبل</h2>
-        <p>تحرص الكلية على مواكبة متطلبات التحول الرقمي والصناعي، من خلال بناء جسور متينة تربط الطالب بسوق العمل والشركات الرائدة قبل التخرج.</p>
+        <span class="eyebrow"><?= htmlspecialchars(__t('الآفاق المهنية', 'Career Horizons')) ?></span>
+        <h2><?= htmlspecialchars(__t('إعداد الكفاءات وتمكين الخريجين من ريادة المستقبل', 'Empowering Graduates to Lead the Future')) ?></h2>
+        <p><?= htmlspecialchars(__t('تحرص الكلية على مواكبة متطلبات التحول الرقمي والصناعي، من خلال بناء جسور متينة تربط الطالب بسوق العمل والشركات الرائدة قبل التخرج.', 'The college keeps pace with digital and industrial transformation by connecting students with leading employers before graduation.')) ?></p>
     </div>
     <div class="future-points">
         <article>
-            <strong>تعليم تطبيقي معاصر</strong>
-            <p>ربط العلوم النظرية بالتجارب المعملية والمحاكاة الميدانية لتنمية التفكير التحليلي والابتكاري.</p>
+            <strong><?= htmlspecialchars(__t('تعليم تطبيقي معاصر', 'Modern Applied Learning')) ?></strong>
+            <p><?= htmlspecialchars(__t('ربط العلوم النظرية بالتجارب المعملية والمحاكاة الميدانية لتنمية التفكير التحليلي والابتكاري.', 'Linking theory with lab experiments and field simulations.')) ?></p>
         </article>
         <article>
-            <strong>جاهزية لسوق العمل</strong>
-            <p>اكتساب المهارات الفنية والشخصية التي تجعل خريجي الكلية خياراً أول للمؤسسات وقطاعات الأعمال.</p>
+            <strong><?= htmlspecialchars(__t('جاهزية لسوق العمل', 'Career Readiness')) ?></strong>
+            <p><?= htmlspecialchars(__t('اكتساب المهارات الفنية والشخصية التي تجعل خريجي الكلية خياراً أول للمؤسسات وقطاعات الأعمال.', 'Technical and soft skills making graduates top candidates for employers.')) ?></p>
         </article>
         <article>
-            <strong>ريادة وأبحاث تطبيقية</strong>
-            <p>دعم مشاريع التخرج الهادفة وبراءات الاختراع والمبادرات الطلابية التي تخدم خطط التنمية الوطنية.</p>
+            <strong><?= htmlspecialchars(__t('ريادة وأبحاث تطبيقية', 'Innovation & Applied Research')) ?></strong>
+            <p><?= htmlspecialchars(__t('دعم مشاريع التخرج الهادفة وبراءات الاختراع والمبادرات الطلابية التي تخدم خطط التنمية الوطنية.', 'Supporting impactful graduation projects and student innovation initiatives.')) ?></p>
         </article>
     </div>
 </section>
@@ -437,18 +452,18 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
         <div>
             <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700; margin-bottom: 12px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                <span>مقر الكلية &bull; <?= htmlspecialchars($college['state'] ?? 'ولاية الخرطوم') ?></span>
+                <span><?= htmlspecialchars(__t('مقر الكلية', 'Campus')) ?> &bull; <?= htmlspecialchars($collegeStateDisplay) ?></span>
             </div>
-            <h2 style="font-size: 1.8rem; margin: 0 0 10px 0; color: #fff;">تواصل مباشر مع إدارة <?= htmlspecialchars($college['name']) ?></h2>
+            <h2 style="font-size: 1.8rem; margin: 0 0 10px 0; color: #fff;"><?= htmlspecialchars(__t('تواصل مباشر مع إدارة ', 'Direct Contact with ')) . htmlspecialchars($collegeDisplayName) ?></h2>
             <p style="color: #94a3b8; font-size: 0.95rem; line-height: 1.6; margin: 0 0 20px 0;">
-                يسعدنا الإجابة عن كافة استفساراتكم المتعلقة بالبرامج الأكاديمية، القبول والتسجيل، والشهادات عبر مكاتب الكلية في مدينة <?= htmlspecialchars($college['city'] ?? 'الخرطوم') ?>.
+                <?= htmlspecialchars(__t('يسعدنا الإجابة عن كافة استفساراتكم المتعلقة بالبرامج الأكاديمية، القبول والتسجيل، والشهادات عبر مكاتب الكلية في مدينة ', 'We welcome your inquiries about academic programs, admissions, and certificates at our campus in ')) . htmlspecialchars($collegeCityDisplay) ?>.
             </p>
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                 <a href="<?= htmlspecialchars($config['base_url']) ?>/college/<?= urlencode($college['slug']) ?>/contact" class="button button-primary" style="padding: 12px 24px; font-weight: 700;">
-                    صفحة التواصل ونموذج الاستفسار &larr;
+                    <?= htmlspecialchars(__t('صفحة التواصل ونموذج الاستفسار ←', 'Contact Page & Inquiry Form →')) ?>
                 </a>
                 <a href="<?= htmlspecialchars($config['base_url']) ?>/" class="button button-secondary" style="padding: 12px 24px; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: #e2e8f0;">
-                    🏛️ بوابة الجامعة
+                    🏛️ <?= htmlspecialchars(__t('بوابة الجامعة', 'STU Portal')) ?>
                 </a>
             </div>
         </div>
@@ -459,8 +474,8 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                     </div>
                     <div>
-                        <strong style="display: block; font-size: 0.95rem; color: #f1f5f9;"><?= htmlspecialchars($college['state'] ?? 'ولاية الخرطوم') ?> &bull; <?= htmlspecialchars($college['city'] ?? '') ?></strong>
-                        <span style="font-size: 0.85rem; color: #94a3b8;"><?= htmlspecialchars($college['address'] ?? 'مقر الكلية') ?></span>
+                        <strong style="display: block; font-size: 0.95rem; color: #f1f5f9;"><?= htmlspecialchars($collegeStateDisplay) ?> &bull; <?= htmlspecialchars($collegeCityDisplay) ?></strong>
+                        <span style="font-size: 0.85rem; color: #94a3b8;"><?= htmlspecialchars(Lang::term((string) ($college['address'] ?? 'مقر الكلية'))) ?></span>
                     </div>
                 </li>
                 <li style="display: flex; align-items: flex-start; gap: 12px;">
@@ -468,7 +483,7 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                     </div>
                     <div>
-                        <strong style="display: block; font-size: 0.95rem; color: #f1f5f9;">البريد الإلكتروني للكلية:</strong>
+                        <strong style="display: block; font-size: 0.95rem; color: #f1f5f9;"><?= htmlspecialchars(__t('البريد الإلكتروني للكلية:', 'College Email:')) ?></strong>
                         <span style="font-size: 0.88rem; color: #38bdf8;" dir="ltr"><a href="mailto:<?= htmlspecialchars($college['email'] ?? 'info@stu.edu.sd') ?>" style="color: inherit; text-decoration: none;"><?= htmlspecialchars($college['email'] ?? 'info@stu.edu.sd') ?></a></span>
                     </div>
                 </li>
@@ -477,7 +492,7 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                     </div>
                     <div>
-                        <strong style="display: block; font-size: 0.95rem; color: #f1f5f9;">الهاتف المباشر:</strong>
+                        <strong style="display: block; font-size: 0.95rem; color: #f1f5f9;"><?= htmlspecialchars(__t('الهاتف المباشر:', 'Direct Phone:')) ?></strong>
                         <span style="font-size: 0.88rem; color: #cbd5e1;" dir="ltr"><?= htmlspecialchars($college['phone'] ?? '+249 183 000000') ?></span>
                     </div>
                 </li>

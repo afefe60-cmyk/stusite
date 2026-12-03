@@ -55,6 +55,7 @@ $inquiries = $inquiries ?? [];
             <a href="#publish">إضافة محتوى</a>
             <a href="#departments">الأقسام الأكاديمية</a>
             <a href="#inquiries">استفسارات المراجعين (<?= count($inquiries) ?>)</a>
+            <a href="#stu-pass-manager">بطاقات STU Pass (<?= count($stuPassStudents ?? []) ?>)</a>
             <a href="#college-profile">الهوية والإعدادات</a>
             <a href="#content-list">كل المنشورات</a>
             <a href="<?= htmlspecialchars($config['base_url']) ?>/college/<?= urlencode($college['slug']) ?>">صفحة الكلية</a>
@@ -114,7 +115,7 @@ $inquiries = $inquiries ?? [];
                         <h2>نشر محتوى جديد</h2>
                         <span>خبر، فعالية، أو مقال</span>
                     </div>
-                    <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/content/create">
+                    <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/content/create" enctype="multipart/form-data">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                         <div class="form-grid">
                             <label>نوع المحتوى
@@ -129,8 +130,19 @@ $inquiries = $inquiries ?? [];
                             </label>
                         </div>
                         <label>الموجز
-                            <textarea name="excerpt" rows="4" placeholder="اكتب نبذة مختصرة عن الموضوع" required></textarea>
+                            <textarea name="excerpt" rows="3" placeholder="اكتب نبذة مختصرة عن الموضوع" required></textarea>
                         </label>
+                        <label>التفاصيل الكاملة (اختياري)
+                            <textarea name="body" rows="5" placeholder="النص الكامل للخبر أو المقال أو تفاصيل الفعالية..."></textarea>
+                        </label>
+                        <div class="form-grid">
+                            <label>رابط صورة المنشور (اختياري)
+                                <input type="url" name="image" placeholder="https://...">
+                            </label>
+                            <label>أو رفع صورة مرفقة (PNG, JPG, WebP)
+                                <input type="file" name="image_upload" accept=".jpg,.jpeg,.png,.webp">
+                            </label>
+                        </div>
                         <div class="form-actions">
                             <button class="button button-primary" type="submit">نشر فوري</button>
                         </div>
@@ -195,11 +207,29 @@ $inquiries = $inquiries ?? [];
                                             <td><span class="status-badge"><?= htmlspecialchars($dept['degree']) ?></span></td>
                                             <td><?= htmlspecialchars($dept['duration']) ?></td>
                                             <td>
-                                                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/department/delete">
-                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-                                                    <input type="hidden" name="id" value="<?= htmlspecialchars((string) $dept['id']) ?>">
-                                                    <button class="button button-secondary button-danger" type="submit">حذف</button>
-                                                </form>
+                                                <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start;">
+                                                    <details style="width: 100%; max-width: 340px;">
+                                                        <summary class="button button-secondary" style="cursor: pointer; list-style: none; display: inline-block; padding: 6px 12px; font-size: 0.82rem;">تعديل</summary>
+                                                        <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/department/update" style="margin-top: 8px; padding: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; display: grid; gap: 8px;">
+                                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                                            <input type="hidden" name="id" value="<?= htmlspecialchars((string) $dept['id']) ?>">
+                                                            <input type="text" name="name" value="<?= htmlspecialchars($dept['name']) ?>" required placeholder="اسم القسم">
+                                                            <select name="degree">
+                                                                <?php foreach (['بكالوريوس الشرف', 'بكالوريوس', 'دبلوم تقني', 'ماجستير'] as $deg): ?>
+                                                                    <option value="<?= htmlspecialchars($deg) ?>" <?= ($dept['degree'] ?? '') === $deg ? 'selected' : '' ?>><?= htmlspecialchars($deg) ?></option>
+                                                                <?php endforeach; ?>
+                                                            </select>
+                                                            <input type="text" name="duration" value="<?= htmlspecialchars($dept['duration']) ?>" required placeholder="مدة الدراسة">
+                                                            <textarea name="description" rows="2" required><?= htmlspecialchars($dept['description']) ?></textarea>
+                                                            <button class="button button-primary" type="submit" style="padding: 6px 12px; font-size: 0.82rem;">حفظ التعديل</button>
+                                                        </form>
+                                                    </details>
+                                                    <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/department/delete" onsubmit="return confirm('تأكيد حذف هذا القسم؟');">
+                                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                                        <input type="hidden" name="id" value="<?= htmlspecialchars((string) $dept['id']) ?>">
+                                                        <button class="button button-secondary button-danger" type="submit">حذف</button>
+                                                    </form>
+                                                </div>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -221,24 +251,51 @@ $inquiries = $inquiries ?? [];
                                 <tr>
                                     <th>المرسل</th>
                                     <th>الموضوع والرسالة</th>
+                                    <th>الحالة والمتابعة</th>
                                     <th>التاريخ</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php if (empty($inquiries)): ?>
                                     <tr>
-                                        <td colspan="3" style="text-align: center; color: #64748b; padding: 2rem;">لا توجد استفسارات واردة بعد. الرسائل المرسلة من صفحة "اتصل بنا" ستظهر هنا.</td>
+                                        <td colspan="4" style="text-align: center; color: #64748b; padding: 2rem;">لا توجد استفسارات واردة بعد. الرسائل المرسلة من صفحة "اتصل بنا" ستظهر هنا.</td>
                                     </tr>
                                 <?php else: ?>
+                                    <?php
+                                    $inqStatuses = [
+                                        'new' => 'جديد',
+                                        'in_progress' => 'قيد المراجعة',
+                                        'resolved' => 'تمت المعالجة',
+                                    ];
+                                    ?>
                                     <?php foreach ($inquiries as $inq): ?>
+                                        <?php $currStatus = (string) ($inq['status'] ?? 'new'); ?>
                                         <tr>
-                                            <td style="min-width: 160px;">
+                                            <td style="min-width: 150px;">
                                                 <strong><?= htmlspecialchars($inq['name']) ?></strong>
                                                 <small style="display: block; color: #0284c7;" dir="ltr"><a href="mailto:<?= htmlspecialchars($inq['email']) ?>"><?= htmlspecialchars($inq['email']) ?></a></small>
                                             </td>
                                             <td>
                                                 <strong style="color: #0f172a;"><?= htmlspecialchars($inq['subject']) ?></strong>
                                                 <p style="margin-top: 4px; color: #475569; font-size: 0.9rem;"><?= nl2br(htmlspecialchars($inq['message'])) ?></p>
+                                            </td>
+                                            <td style="min-width: 220px;">
+                                                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/inquiry/update" style="display: grid; gap: 6px; margin-bottom: 6px;">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                                    <input type="hidden" name="id" value="<?= (int) $inq['id'] ?>">
+                                                    <select name="status" style="font-size: 0.82rem; padding: 4px 8px;">
+                                                        <?php foreach ($inqStatuses as $stKey => $stLabel): ?>
+                                                            <option value="<?= $stKey ?>" <?= $currStatus === $stKey ? 'selected' : '' ?>><?= $stLabel ?></option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                    <input type="text" name="admin_note" value="<?= htmlspecialchars((string) ($inq['admin_note'] ?? '')) ?>" placeholder="ملاحظة المتابعة..." style="font-size: 0.82rem; padding: 4px 8px;">
+                                                    <button class="button button-primary" type="submit" style="padding: 4px 10px; font-size: 0.8rem;">تحديث</button>
+                                                </form>
+                                                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/inquiry/delete" onsubmit="return confirm('حذف هذا الاستفسار؟');">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                                    <input type="hidden" name="id" value="<?= (int) $inq['id'] ?>">
+                                                    <button class="button button-secondary button-danger" type="submit" style="padding: 4px 10px; font-size: 0.8rem; width: 100%;">حذف</button>
+                                                </form>
                                             </td>
                                             <td style="white-space: nowrap; font-size: 0.85rem; color: #64748b;">
                                                 <?= htmlspecialchars($inq['created_at']) ?>
@@ -270,17 +327,41 @@ $inquiries = $inquiries ?? [];
                                 <?php foreach ($items as $item): ?>
                                     <tr>
                                         <td>
-                                            <strong><?= htmlspecialchars($item['title']) ?></strong>
+                                            <strong>
+                                                <a href="<?= htmlspecialchars($config['base_url']) ?>/content/<?= urlencode((string) $item['id']) ?>" target="_blank" style="color: inherit; text-decoration: none;">
+                                                    <?= htmlspecialchars($item['title']) ?>
+                                                </a>
+                                            </strong>
                                             <p><?= htmlspecialchars($item['excerpt']) ?></p>
                                         </td>
                                         <td><span class="status-badge"><?= htmlspecialchars($typeLabels[$item['type']] ?? $item['type']) ?></span></td>
                                         <td><?= htmlspecialchars($item['created_at']) ?></td>
                                         <td>
-                                            <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/content/delete">
-                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-                                                <input type="hidden" name="id" value="<?= htmlspecialchars($item['id']) ?>">
-                                                <button class="button button-secondary button-danger" type="submit">حذف</button>
-                                            </form>
+                                            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start;">
+                                                <details style="width: 100%; max-width: 360px;">
+                                                    <summary class="button button-secondary" style="cursor: pointer; list-style: none; display: inline-block; padding: 6px 12px; font-size: 0.82rem;">تعديل</summary>
+                                                    <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/content/update" enctype="multipart/form-data" style="margin-top: 8px; padding: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; display: grid; gap: 8px;">
+                                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                                        <input type="hidden" name="id" value="<?= htmlspecialchars($item['id']) ?>">
+                                                        <select name="type">
+                                                            <?php foreach ($typeLabels as $tKey => $tLabel): ?>
+                                                                <option value="<?= $tKey ?>" <?= ($item['type'] ?? '') === $tKey ? 'selected' : '' ?>><?= $tLabel ?></option>
+                                                            <?php endforeach; ?>
+                                                        </select>
+                                                        <input type="text" name="title" value="<?= htmlspecialchars($item['title']) ?>" required placeholder="العنوان">
+                                                        <textarea name="excerpt" rows="2" required placeholder="الموجز"><?= htmlspecialchars($item['excerpt']) ?></textarea>
+                                                        <textarea name="body" rows="3" placeholder="التفاصيل الكاملة..."><?= htmlspecialchars((string) ($item['body'] ?? '')) ?></textarea>
+                                                        <input type="url" name="image" value="<?= htmlspecialchars((string) ($item['image'] ?? '')) ?>" placeholder="رابط الصورة (اختياري)">
+                                                        <input type="file" name="image_upload" accept=".jpg,.jpeg,.png,.webp">
+                                                        <button class="button button-primary" type="submit" style="padding: 6px 12px; font-size: 0.82rem;">حفظ التعديل</button>
+                                                    </form>
+                                                </details>
+                                                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/admin/content/delete" onsubmit="return confirm('تأكيد حذف هذا المنشور؟');">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                                    <input type="hidden" name="id" value="<?= htmlspecialchars($item['id']) ?>">
+                                                    <button class="button button-secondary button-danger" type="submit">حذف</button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -288,6 +369,8 @@ $inquiries = $inquiries ?? [];
                         </table>
                     </div>
                 </section>
+
+                <?php require __DIR__ . '/partials/stu-pass-manager.php'; ?>
             </div>
 
             <div class="admin-column-side">
@@ -307,11 +390,11 @@ $inquiries = $inquiries ?? [];
                                     <small style="color: #64748b;">الشعار المعتمد حالياً للكلية</small>
                                 </div>
                             <?php endif; ?>
-                            <label>رفع ملف شعار جديد (PNG, JPG, SVG, WebP)
-                                <input type="file" name="logo_image_upload" accept=".jpg,.jpeg,.png,.webp,.svg">
+                            <label>رفع ملف شعار جديد (PNG, JPG, WebP)
+                                <input type="file" name="logo_image_upload" accept=".jpg,.jpeg,.png,.webp">
                             </label>
-                            <label style="margin-top: 8px;">أو رابط الشعار / Data URI
-                                <input type="text" name="logo_image" value="<?= htmlspecialchars($college['logo_image'] ?? '') ?>" placeholder="https://... أو data:image/svg+xml...">
+                            <label style="margin-top: 8px;">أو رابط الشعار المباشر
+                                <input type="text" name="logo_image" value="<?= htmlspecialchars($college['logo_image'] ?? '') ?>" placeholder="https://... أو /public/uploads/...">
                             </label>
                         </div>
 

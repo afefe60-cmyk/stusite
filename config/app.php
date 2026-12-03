@@ -24,6 +24,7 @@ if (isset($_GET['coming_soon'])) {
 return [
     'name' => 'Sudan Technological University',
     'short_name' => 'STU',
+    'app_key' => getenv('APP_KEY') !== false ? (string) getenv('APP_KEY') : '',
     'coming_soon' => $isComingSoon,
     'base_url' => $configuredBaseUrl,
     'database' => require __DIR__ . '/database.php',

@@ -1,0 +1,219 @@
+        <!-- ============================================================== -->
+        <!-- 1. DEANSHIPS MANAGEMENT SECTION (إدارة العمادات المركزية)       -->
+        <!-- ============================================================== -->
+        <section class="colleges-management-master-panel admin-panel" id="deanships-manager" style="margin-top: 2.5rem;">
+            <div class="colleges-management-header">
+                <div class="cm-head-copy">
+                    <span class="builder-block-type">Academic Deanships Engine</span>
+                    <h2>إدارة عمادات الجامعة</h2>
+                    <p>التحكم الكامل في عمادات جامعة السودان التقانية المعتمدة، تعديل بياناتها ورؤيتها، أو إضافة عمادات جديدة.</p>
+                </div>
+                
+                <div class="colleges-tabs-switcher">
+                    <button type="button" class="colleges-tab-btn is-active" id="btn-tab-deanships-list" onclick="switchDeanshipsTab('list')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <span>العمادات المعتمدة</span>
+                        <span class="cm-tab-counter"><?= count($deanships ?? []) ?></span>
+                    </button>
+                    <button type="button" class="colleges-tab-btn" id="btn-tab-deanships-create" onclick="switchDeanshipsTab('create')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>+ إضافة عمادة جديدة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 1: DEANSHIPS LIST -->
+            <div id="deanships-view-list" class="colleges-tab-view is-active">
+                <div class="colleges-spacious-grid">
+                    <?php foreach (($deanships ?? []) as $d): ?>
+                        <div class="college-master-card" id="deanship-card-<?= (int)$d['id'] ?>">
+                            <div class="cmc-head">
+                                <div class="cmc-brand-area">
+                                    <div class="cmc-logo-box" style="font-size: 1.8rem; background: #e6f4ea; border-color: #00b86b;">
+                                        <?= htmlspecialchars($d['icon'] ?: '🎓') ?>
+                                    </div>
+                                    <div class="cmc-meta">
+                                        <h3><?= htmlspecialchars($d['name']) ?></h3>
+                                        <div class="cmc-pills">
+                                            <span class="cmc-slug-pill">المعرف: <?= htmlspecialchars($d['slug']) ?></span>
+                                            <span class="cmc-dean-pill">العميد: <?= htmlspecialchars($d['dean_name'] ?: 'غير محدد') ?></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="cmc-actions">
+                                    <a href="<?= htmlspecialchars($config['base_url']) ?>/deanship/<?= htmlspecialchars($d['slug']) ?>" target="_blank" class="button button-secondary cmc-btn-visit">
+                                        معاينة ↗
+                                    </a>
+                                    <button type="button" class="button button-primary cmc-btn-edit" onclick="toggleDeanshipEditor(<?= (int)$d['id'] ?>)">
+                                        ✏️ تعديل البيانات
+                                    </button>
+                                    <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/deanships/delete" onsubmit="return confirm('هل أنت متأكد من حذف هذه العمادة نهائياً؟');" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="id" value="<?= (int)$d['id'] ?>">
+                                        <button type="submit" class="button button-danger cmc-btn-delete" title="حذف العمادة">
+                                            🗑️ حذف
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="cmc-quick-details">
+                                <div class="cmc-detail-item">
+                                    <span class="cmc-label">البريد الإلكتروني:</span>
+                                    <strong><?= htmlspecialchars($d['contact_email'] ?: 'info@stu.edu.sd') ?></strong>
+                                </div>
+                                <div class="cmc-detail-item">
+                                    <span class="cmc-label">الهاتف المباشر:</span>
+                                    <strong dir="ltr"><?= htmlspecialchars($d['phone'] ?: '+249 183 712345') ?></strong>
+                                </div>
+                                <div class="cmc-detail-item">
+                                    <span class="cmc-label">الموقع والمقر:</span>
+                                    <strong><?= htmlspecialchars($d['location'] ?: 'المقر المركزي - الخرطوم') ?></strong>
+                                </div>
+                            </div>
+
+                            <!-- EDIT DRAWER -->
+                            <div class="cmc-edit-drawer" id="edit-deanship-drawer-<?= (int)$d['id'] ?>" style="display: none;">
+                                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/deanships/update" class="cmc-edit-form">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="id" value="<?= (int)$d['id'] ?>">
+
+                                    <div class="drawer-header-bar">
+                                        <h4>تعديل بيانات: <?= htmlspecialchars($d['name']) ?></h4>
+                                        <button type="button" class="drawer-close-btn" onclick="toggleDeanshipEditor(<?= (int)$d['id'] ?>)">✕ إغلاق</button>
+                                    </div>
+
+                                    <div class="drawer-fields-grid">
+                                        <label>
+                                            <span>اسم العمادة <strong style="color:#ef4444;">*</strong></span>
+                                            <input type="text" name="name" value="<?= htmlspecialchars($d['name']) ?>" required>
+                                        </label>
+                                        <label>
+                                            <span>المعرف الرابط (Slug) <strong style="color:#ef4444;">*</strong></span>
+                                            <input type="text" name="slug" value="<?= htmlspecialchars($d['slug']) ?>" required dir="ltr">
+                                        </label>
+                                        <label>
+                                            <span>اسم العميد المكلف</span>
+                                            <input type="text" name="dean_name" value="<?= htmlspecialchars($d['dean_name'] ?? '') ?>" placeholder="د. الاسم الكامل">
+                                        </label>
+                                        <label>
+                                            <span>الأيقونة الرمزية (Emoji)</span>
+                                            <input type="text" name="icon" value="<?= htmlspecialchars($d['icon'] ?: '🎓') ?>">
+                                        </label>
+                                        <label>
+                                            <span>البريد الإلكتروني للعمادة</span>
+                                            <input type="email" name="contact_email" value="<?= htmlspecialchars($d['contact_email'] ?? '') ?>" dir="ltr">
+                                        </label>
+                                        <label>
+                                            <span>هاتف الاتصال</span>
+                                            <input type="text" name="phone" value="<?= htmlspecialchars($d['phone'] ?? '') ?>" dir="ltr">
+                                        </label>
+                                        <label>
+                                            <span>موقع المقر</span>
+                                            <input type="text" name="location" value="<?= htmlspecialchars($d['location'] ?? '') ?>">
+                                        </label>
+                                        <label>
+                                            <span>ساعات العمل الرسمية</span>
+                                            <input type="text" name="office_hours" value="<?= htmlspecialchars($d['office_hours'] ?? '') ?>">
+                                        </label>
+                                        <label class="drawer-span-full">
+                                            <span>نبذة تعريفية عن العمادة</span>
+                                            <textarea name="description" rows="3"><?= htmlspecialchars($d['description'] ?? '') ?></textarea>
+                                        </label>
+                                        <label class="drawer-span-full">
+                                            <span>المهام والاختصاصات الرئيسية</span>
+                                            <textarea name="duties" rows="3"><?= htmlspecialchars($d['duties'] ?? '') ?></textarea>
+                                        </label>
+                                        <label class="drawer-span-full">
+                                            <span>رؤية العمادة</span>
+                                            <textarea name="vision" rows="2"><?= htmlspecialchars($d['vision'] ?? '') ?></textarea>
+                                        </label>
+                                        <label class="drawer-span-full">
+                                            <span>رسالة العمادة</span>
+                                            <textarea name="mission" rows="2"><?= htmlspecialchars($d['mission'] ?? '') ?></textarea>
+                                        </label>
+                                        <label class="drawer-span-full">
+                                            <span>كلمة العميد</span>
+                                            <textarea name="dean_message" rows="3"><?= htmlspecialchars($d['dean_message'] ?? '') ?></textarea>
+                                        </label>
+                                    </div>
+
+                                    <div class="drawer-form-actions">
+                                        <button class="button button-primary" type="submit">💾 حفظ تحديثات العمادة</button>
+                                        <button type="button" class="button button-secondary" onclick="toggleDeanshipEditor(<?= (int)$d['id'] ?>)">إلغاء</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <!-- TAB 2: CREATE NEW DEANSHIP -->
+            <div id="deanships-view-create" class="colleges-tab-view" style="display: none;">
+                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/deanships/create" class="create-college-form-wrapper">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                    
+                    <div class="cgc-header">
+                        <h3>إضافة عمادة جديدة للمنظومة المركزية</h3>
+                        <p>أدخل المعلومات والبيانات التأسيسية لاعتماد العمادة وإتاحة صفحتها المستقلة للزوار والطلاب.</p>
+                    </div>
+
+                    <div class="builder-field-grid" style="margin-top: 1.5rem;">
+                        <label>
+                            <span>اسم العمادة <strong style="color: #ef4444;">*</strong></span>
+                            <input type="text" name="name" placeholder="مثال: عمادة البحث العلمي والابتكار" required>
+                        </label>
+                        <label>
+                            <span>المعرف الرابط (Slug بالإنجليزية)</span>
+                            <input type="text" name="slug" placeholder="scientific-research" dir="ltr">
+                        </label>
+                        <label>
+                            <span>اسم العميد المكلف</span>
+                            <input type="text" name="dean_name" placeholder="بروفيسور / د. الاسم">
+                        </label>
+                        <label>
+                            <span>الأيقونة الرمزية (Emoji)</span>
+                            <input type="text" name="icon" value="🎓" placeholder="🎓">
+                        </label>
+                        <label>
+                            <span>البريد الإلكتروني</span>
+                            <input type="email" name="contact_email" placeholder="dean@stu.edu.sd" dir="ltr">
+                        </label>
+                        <label>
+                            <span>الهاتف المباشر</span>
+                            <input type="text" name="phone" placeholder="+249 183 000000" dir="ltr">
+                        </label>
+                        <label>
+                            <span>موقع ومقر العمادة</span>
+                            <input type="text" name="location" placeholder="المقر المركزي - الخرطوم">
+                        </label>
+                        <label>
+                            <span>ساعات العمل الرسمية</span>
+                            <input type="text" name="office_hours" placeholder="الأحد - الخميس: 8:00 ص - 3:00 م">
+                        </label>
+                    </div>
+
+                    <label style="display:block; margin-top: 1rem;">
+                        <span>النبذة التعريفية</span>
+                        <textarea name="description" rows="3" placeholder="مقدمة موجزة عن دور العمادة ومجال عملها..."></textarea>
+                    </label>
+
+                    <label style="display:block; margin-top: 1rem;">
+                        <span>المهام والمسؤوليات الرئيسية</span>
+                        <textarea name="duties" rows="3" placeholder="أهم المهام والاختصاصات المناطة بها..."></textarea>
+                    </label>
+
+                    <div class="form-actions" style="margin-top: 1.5rem;">
+                        <button class="button button-primary" type="submit">🚀 حفظ واعتماد العمادة الجديدة الآن</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+

@@ -10,8 +10,7 @@ final class FacultyController extends Controller
         $member = $this->storage->getFacultyById($id);
 
         if ($member === null) {
-            http_response_code(404);
-            echo 'Faculty member not found';
+            $this->renderError(404, __t('ملف عضو هيئة التدريس غير موجود', 'Faculty Profile Not Found'), __t('تعذر العثور على ملف عضو هيئة التدريس المطلوب.', 'Could not find the requested faculty profile.'));
             return;
         }
 

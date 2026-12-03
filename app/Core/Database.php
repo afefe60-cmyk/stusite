@@ -113,9 +113,21 @@ final class Database
                 college_slug VARCHAR(191) NOT NULL,
                 title VARCHAR(255) NOT NULL,
                 excerpt TEXT NOT NULL,
+                body LONGTEXT NULL,
+                image TEXT NULL,
                 created_at DATE NOT NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
+
+        try {
+            $contentCols = $this->pdo()->query('SHOW COLUMNS FROM content')->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('body', $contentCols, true)) {
+                $this->pdo()->exec('ALTER TABLE content ADD COLUMN body LONGTEXT NULL AFTER excerpt');
+            }
+            if (!in_array('image', $contentCols, true)) {
+                $this->pdo()->exec('ALTER TABLE content ADD COLUMN image TEXT NULL AFTER body');
+            }
+        } catch (\Throwable) {}
 
         $this->pdo()->exec(
             'CREATE TABLE IF NOT EXISTS departments (
@@ -147,10 +159,22 @@ final class Database
                 email VARCHAR(191) NOT NULL,
                 subject VARCHAR(255) NOT NULL,
                 message TEXT NOT NULL,
+                status VARCHAR(30) NOT NULL DEFAULT "new",
+                admin_note TEXT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 INDEX idx_inquiry_college (college_slug)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
+
+        try {
+            $inquiryCols = $this->pdo()->query('SHOW COLUMNS FROM inquiries')->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('status', $inquiryCols, true)) {
+                $this->pdo()->exec('ALTER TABLE inquiries ADD COLUMN status VARCHAR(30) NOT NULL DEFAULT "new" AFTER message');
+            }
+            if (!in_array('admin_note', $inquiryCols, true)) {
+                $this->pdo()->exec('ALTER TABLE inquiries ADD COLUMN admin_note TEXT NULL AFTER status');
+            }
+        } catch (\Throwable) {}
 
         $this->pdo()->exec(
             'CREATE TABLE IF NOT EXISTS deanships (
@@ -289,5 +313,59 @@ final class Database
             }
         } catch (Throwable) {
         }
+
+        // STU Pass Digital Student ID Tables
+        $this->pdo()->exec(
+            'CREATE TABLE IF NOT EXISTS students (
+                id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                student_number VARCHAR(64) NOT NULL UNIQUE,
+                full_name VARCHAR(255) NOT NULL,
+                full_name_en VARCHAR(255) NOT NULL DEFAULT "",
+                college_slug VARCHAR(191) NOT NULL,
+                department_name VARCHAR(255) NOT NULL DEFAULT "",
+                academic_level VARCHAR(100) NOT NULL DEFAULT "المستوى الأول",
+                semester VARCHAR(100) NOT NULL DEFAULT "الفصل الأول",
+                phone VARCHAR(50) NOT NULL DEFAULT "",
+                email VARCHAR(191) NOT NULL DEFAULT "",
+                photo_path TEXT NULL,
+                password_hash VARCHAR(255) NOT NULL,
+                enrollment_status VARCHAR(30) NOT NULL DEFAULT "active",
+                issued_at DATE NULL,
+                expires_at DATE NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_student_college (college_slug),
+                INDEX idx_student_status (enrollment_status)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+
+        $this->pdo()->exec(
+            'CREATE TABLE IF NOT EXISTS stu_pass_tokens (
+                id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                student_id INT UNSIGNED NOT NULL,
+                card_code VARCHAR(64) NOT NULL UNIQUE,
+                status VARCHAR(30) NOT NULL DEFAULT "active",
+                issued_by INT UNSIGNED NULL,
+                revoked_reason VARCHAR(255) NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_pass_student (student_id),
+                INDEX idx_pass_status (status)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+
+        $this->pdo()->exec(
+            'CREATE TABLE IF NOT EXISTS stu_pass_logs (
+                id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                student_id INT UNSIGNED NOT NULL,
+                card_code VARCHAR(64) NOT NULL DEFAULT "",
+                checkpoint_type VARCHAR(50) NOT NULL DEFAULT "campus_gate",
+                checkpoint_name VARCHAR(150) NOT NULL DEFAULT "",
+                result VARCHAR(30) NOT NULL DEFAULT "valid",
+                verified_by_user_id INT UNSIGNED NULL,
+                ip_address VARCHAR(64) NOT NULL DEFAULT "",
+                verified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_log_student (student_id),
+                INDEX idx_log_time (verified_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
     }
 }

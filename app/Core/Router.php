@@ -49,8 +49,13 @@ final class Router
         }
 
         if ($action === null) {
-            http_response_code(404);
-            echo '404';
+            View::renderError(
+                404,
+                $this->config,
+                $this->storage,
+                __t('الصفحة غير موجودة', 'Page Not Found'),
+                __t('عذراً، الرابط الذي طلبته غير متاح أو قد تم نقله.', 'Sorry, the requested URL is unavailable or has been moved.')
+            );
             return;
         }
 

@@ -3636,6 +3636,11 @@ select {
     width: 100%;
 }
 
+.college-luxury-hero .hero-content-wrapper > * {
+    opacity: 1;
+    transform: none;
+}
+
 .college-dean-badge {
     display: inline-flex;
     align-items: center;
@@ -8465,6 +8470,10 @@ select {
     box-shadow: 0 4px 12px rgba(11, 93, 170, 0.25);
 }
 
+.rafiq-msg-user .rafiq-bubble p {
+    color: #FFFFFF;
+}
+
 .rafiq-bubble-greeting {
     display: block;
     font-size: 1rem;
@@ -11043,4 +11052,132 @@ select {
     .courses-cards-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* ==========================================================================
+   Full English LTR Layout & Alignment Overrides
+   ========================================================================== */
+html[dir="ltr"],
+html[dir="ltr"] body {
+    direction: ltr;
+    text-align: left;
+    font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+}
+
+html[dir="ltr"] h1,
+html[dir="ltr"] h2,
+html[dir="ltr"] h3,
+html[dir="ltr"] h4,
+html[dir="ltr"] h5,
+html[dir="ltr"] h6,
+html[dir="ltr"] .hero-main-title,
+html[dir="ltr"] .contact-hero-title,
+html[dir="ltr"] .section-title,
+html[dir="ltr"] .college-brand-title {
+    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+html[dir="ltr"] .hero-slide {
+    direction: ltr;
+    justify-content: flex-start;
+}
+
+html[dir="ltr"] .hero-slide::before {
+    background: linear-gradient(to right, rgba(6, 15, 29, 0.70) 0%, rgba(6, 15, 29, 0.34) 48%, rgba(6, 15, 29, 0.08) 100%),
+                linear-gradient(to top, rgba(6, 15, 29, 0.45) 0%, transparent 40%);
+}
+
+html[dir="ltr"] .hero-content-wrapper,
+html[dir="ltr"] .college-luxury-hero .hero-content-wrapper {
+    direction: ltr;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+html[dir="ltr"] .hero-main-title,
+html[dir="ltr"] .hero-subtitle,
+html[dir="ltr"] .college-hero-breadcrumb,
+html[dir="ltr"] .college-dean-badge {
+    text-align: left;
+}
+
+html[dir="ltr"] .hero-cta-buttons {
+    justify-content: flex-start;
+}
+
+html[dir="ltr"] .curated-section-header,
+html[dir="ltr"] .editorial-about-grid,
+html[dir="ltr"] .stream-hero-head,
+html[dir="ltr"] .portal-hero-container,
+html[dir="ltr"] .portal-section-intro,
+html[dir="ltr"] .deanship-hero-content,
+html[dir="ltr"] .admin-hero-content,
+html[dir="ltr"] .faculty-hero-info,
+html[dir="ltr"] .college-contact-container,
+html[dir="ltr"] .sbc-features-row,
+html[dir="ltr"] .deanship-card,
+html[dir="ltr"] .deanship-duties-box,
+html[dir="ltr"] .deanship-portal-card,
+html[dir="ltr"] .admin-card,
+html[dir="ltr"] .admin-portal-card,
+html[dir="ltr"] .editorial-news-card,
+html[dir="ltr"] .curated-college-card,
+html[dir="ltr"] .college-program-card,
+html[dir="ltr"] .college-admin-card,
+html[dir="ltr"] .stream-card,
+html[dir="ltr"] .search-dept-card,
+html[dir="ltr"] .nav-colleges-dropdown-panel,
+html[dir="ltr"] .admin-table td {
+    direction: ltr;
+    text-align: left;
+}
+
+html[dir="ltr"] .nav-search-input {
+    min-width: 175px;
+}
+
+html[dir="ltr"] .rafiq-widget {
+    direction: ltr;
+    left: auto;
+    right: 24px;
+    font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+}
+
+html[dir="ltr"] .rafiq-hover-bubble {
+    left: auto;
+    right: calc(100% + 14px);
+    transform: translateX(12px);
+}
+
+html[dir="ltr"] .rafiq-hover-bubble::after {
+    right: auto;
+    left: 100%;
+    border-width: 6px 0 6px 7px;
+    border-color: transparent transparent transparent #082b4c;
+}
+
+html[dir="ltr"] .rafiq-trigger-wrap:hover .rafiq-hover-bubble {
+    transform: translateX(0);
+}
+
+html[dir="ltr"] .rafiq-chat-modal {
+    left: auto;
+    right: 24px;
+    direction: ltr;
+    text-align: left;
+}
+
+html[dir="ltr"] .rafiq-modal-body,
+html[dir="ltr"] .rafiq-bubble,
+html[dir="ltr"] .rafiq-whatsapp-info,
+html[dir="ltr"] .rafiq-prompt-btn {
+    direction: ltr;
+    text-align: left;
+}
+
+html[dir="ltr"] .ncd-arrow-icon,
+html[dir="ltr"] .rafiq-send-btn svg {
+    transform: scaleX(-1);
 }

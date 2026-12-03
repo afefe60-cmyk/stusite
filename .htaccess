@@ -1,5 +1,12 @@
 RewriteEngine On
 
+# Block access to hidden files/directories (except .well-known)
+RewriteRule ^(?!\.well-known/)\.(.*)$ - [F,L]
+
+# Block direct HTTP access to internal directories and sensitive files
+RewriteRule ^(app|config|storage|scripts|scratch)(/|$) - [F,L]
+RewriteRule \.(sql|zip|json|log|env|bak|md|yml|yaml|txt|ini|lock|sh)$ - [NC,F,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]

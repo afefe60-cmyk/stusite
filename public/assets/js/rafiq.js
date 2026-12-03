@@ -15,6 +15,7 @@ function setupRafiqAssistant() {
     const userInput = document.getElementById('rafiq-user-input');
     const messagesContainer = document.getElementById('rafiq-chat-messages');
     const baseUrl = widget.getAttribute('data-base-url') || '';
+    const isEn = (widget.getAttribute('data-lang') || document.documentElement.lang || 'ar') === 'en';
     const avatarUrl = baseUrl + '/public/assets/images/rafiq-avatar.png';
     const hoverBubble = document.getElementById('rafiq-hover-bubble');
 
@@ -83,7 +84,7 @@ function setupRafiqAssistant() {
 
     // Append Message to Conversation
     function appendMessage(sender, htmlContent) {
-        const timeStr = new Intl.DateTimeFormat('ar-SD', { hour: 'numeric', minute: 'numeric' }).format(new Date());
+        const timeStr = new Intl.DateTimeFormat(isEn ? 'en-US' : 'ar-SD', { hour: 'numeric', minute: 'numeric' }).format(new Date());
         const msgDiv = document.createElement('div');
         msgDiv.className = `rafiq-msg rafiq-msg-${sender}`;
 
@@ -165,16 +166,214 @@ function setupRafiqAssistant() {
         processUserQuery(text);
     });
 
-    // Query Processing with Natural Academic Engine
-    function processUserQuery(query) {
+    // Query Processing with Natural Academic Engine + Live API Lookup
+    async function processUserQuery(query) {
         appendMessage('user', query);
         showTypingIndicator();
 
-        setTimeout(() => {
+        try {
+            const responseHtml = await resolveRafiqResponse(query, baseUrl);
             removeTypingIndicator();
-            const responseHtml = generateRafiqResponse(query, baseUrl);
             appendMessage('bot', responseHtml);
-        }, 420);
+        } catch (err) {
+            removeTypingIndicator();
+            const fallbackHtml = generateRafiqResponse(query, baseUrl) ?? buildFallbackResponse(query, baseUrl);
+            appendMessage('bot', fallbackHtml);
+        }
+    }
+
+    async function resolveRafiqResponse(rawQuery, base) {
+        const q = rawQuery.toLowerCase().trim();
+
+        // Live news/events query directly from API
+        if (q.includes('أخبار') || q.includes('اخبار') || q.includes('جديد') || q.includes('فعاليات') || q.includes('احداث') || q.includes('أحداث') || q.includes('news') || q.includes('event')) {
+            const isEvents = q.includes('فعاليات') || q.includes('احداث') || q.includes('أحداث') || q.includes('event');
+            const endpoint = isEvents ? `${base}/api/events?per_page=3` : `${base}/api/news?per_page=3`;
+            const res = await fetch(endpoint);
+            if (res.ok) {
+                const payload = await res.json();
+                const items = payload?.data?.items || [];
+                if (items.length > 0) {
+                    const listHtml = items.map(item => `
+                        <li>
+                            <a href="${base}/content/${encodeURIComponent(item.id)}" style="font-weight:700; text-decoration:none;">
+                                ${escapeHtml(item.title || '')}
+                            </a>
+                            <small style="color:#64748b;"> (${escapeHtml(item.created_at || '')})</small>
+                        </li>
+                    `).join('');
+                    return isEn ? `
+                        <p>📰 <strong>Latest Publications from STU Media Center:</strong></p>
+                        <ul>${listHtml}</ul>
+                        <div class="rafiq-action-links">
+                            <a href="${base}/news" class="rafiq-action-link">All News →</a>
+                            <a href="${base}/events" class="rafiq-action-link">Events →</a>
+                        </div>
+                    ` : `
+                        <p>📰 <strong>أحدث المنشورات المباشرة من المركز الإعلامي:</strong></p>
+                        <ul>${listHtml}</ul>
+                        <div class="rafiq-action-links">
+                            <a href="${base}/news" class="rafiq-action-link">كل الأخبار ➔</a>
+                            <a href="${base}/events" class="rafiq-action-link">الفعاليات ➔</a>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        if (isEn) {
+            const enStatic = generateEnglishRafiqResponse(q, base);
+            if (enStatic !== null) return enStatic;
+        } else {
+            const staticResponse = generateRafiqResponse(rawQuery, base);
+            if (staticResponse !== null) return staticResponse;
+        }
+
+        // Live database search via /api/search for any college, department, faculty, deanship, or content
+        const searchRes = await fetch(`${base}/api/search?q=${encodeURIComponent(rawQuery)}`);
+        if (searchRes.ok) {
+            const payload = await searchRes.json();
+            const results = payload?.data?.results || {};
+            const colleges = results.colleges || [];
+            const departments = results.departments || [];
+            const faculty = results.faculty || [];
+            const content = results.content || [];
+            const deanships = results.deanships || [];
+            const administrations = results.administrations || [];
+            const total = colleges.length + departments.length + faculty.length + content.length + deanships.length + administrations.length;
+
+            if (total > 0) {
+                const bullets = [];
+                colleges.slice(0, 3).forEach(c => {
+                    bullets.push(`<li>🏛️ <a href="${base}/college/${encodeURIComponent(c.slug)}"><strong>${escapeHtml(c.name)}</strong></a> (${escapeHtml(c.state || '')})</li>`);
+                });
+                departments.slice(0, 3).forEach(d => {
+                    bullets.push(`<li>🎓 <a href="${base}/college/${encodeURIComponent(d.college_slug)}#programs"><strong>${escapeHtml(d.name)}</strong></a> — ${escapeHtml(d.college_name || '')}</li>`);
+                });
+                faculty.slice(0, 2).forEach(f => {
+                    bullets.push(`<li>👨‍🏫 <a href="${base}/faculty/${encodeURIComponent(f.id)}"><strong>${escapeHtml(f.name)}</strong></a> (${escapeHtml(f.title || '')})</li>`);
+                });
+                content.slice(0, 2).forEach(item => {
+                    bullets.push(`<li>📰 <a href="${base}/content/${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></li>`);
+                });
+                deanships.slice(0, 2).forEach(dn => {
+                    bullets.push(`<li>📜 <a href="${base}/deanship/${encodeURIComponent(dn.slug)}">${escapeHtml(dn.name)}</a></li>`);
+                });
+                administrations.slice(0, 2).forEach(ad => {
+                    bullets.push(`<li>🏢 <a href="${base}/administration/${encodeURIComponent(ad.id)}">${escapeHtml(ad.name)}</a></li>`);
+                });
+
+                return isEn ? `
+                    <p>🔍 <strong>Live Results for "${escapeHtml(rawQuery)}":</strong></p>
+                    <ul>${bullets.join('')}</ul>
+                    <div class="rafiq-action-links">
+                        <a href="${base}/search?q=${encodeURIComponent(rawQuery)}" class="rafiq-action-link">View all results (${total}) →</a>
+                    </div>
+                ` : `
+                    <p>🔍 <strong>نتائج حية من قاعدة بيانات الجامعة حول "${escapeHtml(rawQuery)}":</strong></p>
+                    <ul>${bullets.join('')}</ul>
+                    <div class="rafiq-action-links">
+                        <a href="${base}/search?q=${encodeURIComponent(rawQuery)}" class="rafiq-action-link">عرض كل النتائج (${total}) ➔</a>
+                    </div>
+                `;
+            }
+        }
+
+        return buildFallbackResponse(rawQuery, base);
+    }
+
+    function generateEnglishRafiqResponse(q, base) {
+        if (/^(hi|hello|hey|good|who are you)/.test(q)) {
+            return `
+                <p>Welcome! I am <strong>Rafiq Al-Talib</strong>, your smart student guide at Sudan Technological University 🎓</p>
+                <p>Ask me about our <strong>33 colleges across Sudan</strong>, <strong>deanships & directorates</strong>, <strong>exams & labs</strong>, <strong>STU Pass</strong>, <strong>e-learning</strong>, or <strong>admissions & tuition fees</strong>.</p>
+                <div class="rafiq-action-links">
+                    <a href="${base}/#colleges" class="rafiq-action-link">🏛️ 33 Colleges Directory</a>
+                    <a href="${base}/deanships" class="rafiq-action-link">🎓 Deanships</a>
+                    <a href="${base}/administrations" class="rafiq-action-link">🏢 Administrations</a>
+                </div>
+            `;
+        }
+        if (q.includes('college') || q.includes('program') || q.includes('department')) {
+            return `
+                <p>🏛️ <strong>STU Colleges (33 Technical Colleges Across Sudan):</strong></p>
+                <ul>
+                    <li><strong>Al-Jereif East (Khartoum):</strong> Telecom, Electrical Power, PLC/SCADA, Automotive, CNC & IT.</li>
+                    <li><strong>Port Sudan (Red Sea):</strong> Marine Engines, Ports & Logistics, Maritime Navigation.</li>
+                    <li><strong>Kassala (Kassala):</strong> Surveying & GIS, Civil Construction, Solar Energy.</li>
+                    <li><strong>Wad Medani (Al-Jazirah):</strong> Textile Engineering, Dyeing, Hydraulics & FinTech.</li>
+                    <li><strong>Nyala (South Darfur):</strong> Water Management, Agricultural Mechanics & Rural Energy.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/#colleges" class="rafiq-action-link">Browse All 33 Colleges →</a>
+                </div>
+            `;
+        }
+        if (q.includes('exam') || q.includes('result') || q.includes('grade')) {
+            return `
+                <p>📝 <strong>Exams & Continuous Lab Assessment:</strong></p>
+                <p>STU combines continuous practical lab/workshop assessment with final written exams. SGPA and CGPA are calculated on a 4.00 scale.</p>
+                <div class="rafiq-action-links">
+                    <a href="${base}/deanship/scientific-affairs" class="rafiq-action-link">Deanship of Scientific Affairs →</a>
+                    <a href="${base}/news" class="rafiq-action-link">Exam Announcements</a>
+                </div>
+            `;
+        }
+        if (q.includes('e-learning') || q.includes('learning') || q.includes('library')) {
+            return `
+                <p>💻 <strong>E-Learning & Digital Library:</strong></p>
+                <p>Students across all states can submit lab assignments, attend virtual classes, and access approved references supervised by the Deanship of Libraries.</p>
+                <div class="rafiq-action-links">
+                    <a href="${base}/deanship/libraries" class="rafiq-action-link">Deanship of Libraries →</a>
+                </div>
+            `;
+        }
+        if (q.includes('pass') || q.includes('card') || q.includes('id')) {
+            return `
+                <p>🪪 <strong>STU Pass Digital Student ID:</strong></p>
+                <p>Unified digital ID with an encrypted QR code for instant verification and access to labs, workshops, libraries, and exam halls.</p>
+                <div class="rafiq-action-links">
+                    <a href="${base}/stu-pass" class="rafiq-action-link">Open STU Pass →</a>
+                    <a href="${base}/stu-pass/scanner" class="rafiq-action-link">Staff Scanner →</a>
+                </div>
+            `;
+        }
+        if (q.includes('admission') || q.includes('registration')) {
+            return `
+                <p>📋 <strong>Admissions & Semester Registration:</strong></p>
+                <p>Admissions are processed via the Ministry of Higher Education or direct/bridging intake at STU colleges (12–18 credit hours per semester).</p>
+                <div class="rafiq-action-links">
+                    <a href="tel:+249183712345" class="rafiq-action-link">📞 Call Admissions</a>
+                </div>
+            `;
+        }
+        if (q.includes('fee') || q.includes('tuition') || q.includes('payment')) {
+            return `
+                <p>🪙 <strong>Tuition Fees & Electronic Payment:</strong></p>
+                <p>Tuition and certificate fees can be paid electronically via Bankak or Fawry with installment options for parallel admission.</p>
+            `;
+        }
+        if (q.includes('deanship') || q.includes('administration') || q.includes('campus') || q.includes('branch')) {
+            return `
+                <p>🏛️ <strong>Deanships, Administrations & Campuses:</strong></p>
+                <p>Headquarters: Omdurman, Al-Izaa St., Khartoum. Explore 3 academic deanships and 18 central & college administrative units.</p>
+                <div class="rafiq-action-links">
+                    <a href="${base}/deanships" class="rafiq-action-link">Deanships Directory →</a>
+                    <a href="${base}/administrations" class="rafiq-action-link">Administrations Directory →</a>
+                </div>
+            `;
+        }
+        if (q.includes('about') || q.includes('university') || q.includes('stu') || q.includes('technological') || q.includes('vision') || q.includes('mission')) {
+            return `
+                <p>🏛️ <strong>Sudan Technological University (STU):</strong></p>
+                <p>A leading accredited public technological university under the Ministry of Higher Education, comprising 33 specialized technical colleges across Sudan focused on applied engineering, IT, and industry-ready diplomas and degrees.</p>
+                <div class="rafiq-action-links">
+                    <a href="${base}/#about" class="rafiq-action-link">About & Vision →</a>
+                    <a href="${base}/#colleges" class="rafiq-action-link">33 Colleges Directory →</a>
+                </div>
+            `;
+        }
+        return null;
     }
 
     // Rafiq Al-Talib Academic Knowledge Engine (Upgraded with STU Academy & Verified 33 Colleges)
@@ -320,12 +519,13 @@ function setupRafiqAssistant() {
             return `
                 <p>🪪 <strong>بطاقة الطالب الرقمية الذكية (STU Pass):</strong></p>
                 <ul>
-                    <li>بطاقة إلكترونية موحدة لكل طالب مقيد بالجامعة تحمل رقمه الجامعي (مثل: <code>STU-2024-EL-0412</code>).</li>
+                    <li>بطاقة إلكترونية موحدة لكل طالب مقيد بالجامعة تحمل رقمه الجامعي (مثل: <code>STU-2026-ALJ-0001</code>).</li>
                     <li>مزودة برمز <strong>QR Code مشفر</strong> للتحقق الفوري من القيد الأكاديمي.</li>
                     <li>تُستخدم للدخول المعتمد إلى <strong>المعامل التخصصية، الورش التطبيقية، المكتبات، وقاعات الاختبارات</strong>.</li>
                 </ul>
                 <div class="rafiq-action-links">
-                    <a href="${base}/deanship/student-affairs" class="rafiq-action-link">عمادة شؤون الطلاب ➔</a>
+                    <a href="${base}/stu-pass" class="rafiq-action-link">فتح بوابة STU Pass ➔</a>
+                    <a href="${base}/stu-pass/scanner" class="rafiq-action-link">الماسح الميداني ➔</a>
                 </div>
             `;
         }
@@ -431,7 +631,24 @@ function setupRafiqAssistant() {
             `;
         }
 
-        // 16. Thanks & Appreciation
+        // 16. About Sudan Technological University (عن الجامعة التقانية)
+        if (q.includes('جامعة') || q.includes('جامعه') || q.includes('تقانية') || q.includes('تقنية') || q.includes('رؤية') || q.includes('رسالة') || q.includes('أهداف') || q.includes('اهداف') || q.includes('تعريف')) {
+            return `
+                <p>🏛️ <strong>جامعة السودان التقانية (Sudan Technological University):</strong></p>
+                <ul>
+                    <li><strong>نبذة:</strong> مؤسسة تعليم عالٍ حكومية معتمدة تتبع لوزارة التعليم العالي والبحث العلمي، متخصصة في التعليم التقاني والتطبيقي والمهني.</li>
+                    <li><strong>الانتشار:</strong> تضم <strong>33 كلية تقانية متخصصة</strong> منتشرة في مختلف ولايات السودان، ومقرها الرئيسي بأم درمان – شارع الإذاعة.</li>
+                    <li><strong>الرؤية والرسالة:</strong> إعداد كوادر تقانية وهندسية مؤهلة تجمع بين التأصيل النظري والتدريب العملي الميداني لقيادة سوق العمل والتنمية.</li>
+                </ul>
+                <div class="rafiq-action-links">
+                    <a href="${base}/#about" class="rafiq-action-link">عن الجامعة والرسالة ➔</a>
+                    <a href="${base}/#colleges" class="rafiq-action-link">دليل الكليات (33 كلية) ➔</a>
+                    <a href="${base}/stu-pass" class="rafiq-action-link">بوابة STU Pass ➔</a>
+                </div>
+            `;
+        }
+
+        // 17. Thanks & Appreciation
         if (q.includes('شكر') || q.includes('تسلم') || q.includes('ممتاز') || q.includes('يعطيك') || q.includes('جزاك')) {
             return `
                 <p>على الرحب والسعة دائماً يا هندسة! 😊</p>
@@ -439,7 +656,23 @@ function setupRafiqAssistant() {
             `;
         }
 
-        // 17. Fallback Assistant Response with Search & Quick Links
+        // 17. No static rule matched
+        return null;
+    }
+
+    function buildFallbackResponse(rawQuery, base) {
+        if (isEn) {
+            return `
+                <p>Thanks for your question about: <em>"${escapeHtml(rawQuery)}"</em>.</p>
+                <p>You can search the university portal directly or explore the key directories below:</p>
+                <div class="rafiq-action-links">
+                    <a href="${base}/search?q=${encodeURIComponent(rawQuery)}" class="rafiq-action-link">🔍 Search "${escapeHtml(rawQuery)}"</a>
+                    <a href="${base}/#colleges" class="rafiq-action-link">🎓 Colleges Directory</a>
+                    <a href="${base}/deanships" class="rafiq-action-link">🏛️ Deanships</a>
+                    <a href="https://wa.me/249183712345" target="_blank" rel="noopener noreferrer" class="rafiq-action-link">💬 WhatsApp Admissions</a>
+                </div>
+            `;
+        }
         return `
             <p>أهلاً بك! لقد استلمت استفسارك حول: <em>"${escapeHtml(rawQuery)}"</em>.</p>
             <p>يمكنك البحث مباشرة في قاعدة بيانات الموقع، أو استعراض الأقسام الرئيسية التالية:</p>

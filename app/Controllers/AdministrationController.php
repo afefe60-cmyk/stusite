@@ -23,8 +23,7 @@ final class AdministrationController extends Controller
         $administration = $this->storage->getAdministrationById($id);
 
         if ($administration === null) {
-            http_response_code(404);
-            echo 'Administration not found';
+            $this->renderError(404, __t('الإدارة غير موجودة', 'Administration Not Found'), __t('تعذر العثور على الإدارة المطلوبة.', 'Could not find the requested administrative unit.'));
             return;
         }
 

@@ -4,21 +4,24 @@ $resps = !empty($admin['responsibilities_json']) ? json_decode((string) $admin['
 $divs = !empty($admin['divisions_json']) ? json_decode((string) $admin['divisions_json'], true) : [];
 $servs = !empty($admin['services_json']) ? json_decode((string) $admin['services_json'], true) : [];
 $isCollegeAdmin = !empty($admin['college_slug']);
+$adminDisplayName = Lang::term((string) ($admin['name'] ?? ''));
+$adminRoleDisplay = Lang::term((string) ($admin['role_title'] ?? 'مدير الإدارة'));
+$collegeDisplayName = !empty($college) ? Lang::collegeName((string) $college['slug'], (string) $college['name']) : '';
 ?>
 
 <!-- Administration Single Luxury Hero -->
 <section class="admin-single-hero">
     <div class="admin-hero-container">
         <div class="portal-breadcrumb">
-            <a href="<?= htmlspecialchars($config['base_url']) ?>/">الرئيسية</a>
+            <a href="<?= htmlspecialchars($config['base_url']) ?>/"><?= htmlspecialchars(__t('الرئيسية', 'Home')) ?></a>
             <span class="sep">/</span>
-            <a href="<?= htmlspecialchars($config['base_url']) ?>/administrations">إدارات الجامعة</a>
+            <a href="<?= htmlspecialchars($config['base_url']) ?>/administrations"><?= htmlspecialchars(__t('إدارات الجامعة', 'Administrations')) ?></a>
             <?php if ($isCollegeAdmin && !empty($college)): ?>
                 <span class="sep">/</span>
-                <a href="<?= htmlspecialchars($config['base_url']) ?>/college/<?= urlencode((string) $college['slug']) ?>"><?= htmlspecialchars((string) $college['name']) ?></a>
+                <a href="<?= htmlspecialchars($config['base_url']) ?>/college/<?= urlencode((string) $college['slug']) ?>"><?= htmlspecialchars($collegeDisplayName) ?></a>
             <?php endif; ?>
             <span class="sep">/</span>
-            <span class="current"><?= htmlspecialchars((string) $admin['name']) ?></span>
+            <span class="current"><?= htmlspecialchars($adminDisplayName) ?></span>
         </div>
 
         <div class="admin-hero-main-card">
@@ -28,19 +31,19 @@ $isCollegeAdmin = !empty($admin['college_slug']);
             <div class="admin-hero-content">
                 <div class="admin-affiliation-pill">
                     <?php if ($isCollegeAdmin && !empty($college)): ?>
-                        <span>وحدة تابعة لـ: <?= htmlspecialchars((string) $college['name']) ?></span>
+                        <span><?= htmlspecialchars(__t('وحدة تابعة لـ:', 'Unit of:')) ?> <?= htmlspecialchars($collegeDisplayName) ?></span>
                     <?php else: ?>
-                        <span>إدارة مركزية • رئاسة جامعة السودان التقانية</span>
+                        <span><?= htmlspecialchars(__t('إدارة مركزية • رئاسة جامعة السودان التقانية', 'Central Directorate • Sudan Technological University')) ?></span>
                     <?php endif; ?>
                 </div>
 
-                <h1 class="admin-hero-title"><?= htmlspecialchars((string) $admin['name']) ?></h1>
-                <p class="admin-hero-desc"><?= htmlspecialchars((string) $admin['description']) ?></p>
+                <h1 class="admin-hero-title"><?= htmlspecialchars($adminDisplayName) ?></h1>
+                <p class="admin-hero-desc"><?= htmlspecialchars(Lang::adminDesc((string) $admin['description'])) ?></p>
 
                 <div class="admin-lead-badge-strip">
                     <div class="lead-pill">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        <span><?= htmlspecialchars((string) ($admin['role_title'] ?? 'المسؤول')) ?>: <strong><?= htmlspecialchars((string) $admin['manager_name']) ?></strong></span>
+                        <span><?= htmlspecialchars($adminRoleDisplay) ?>: <strong><?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?></strong></span>
                     </div>
                     <?php if (!empty($admin['location'])): ?>
                         <div class="lead-pill">
@@ -70,7 +73,7 @@ $isCollegeAdmin = !empty($admin['college_slug']);
             <!-- 1. Vision & Objectives -->
             <?php if (!empty($admin['vision'])): ?>
                 <div class="admin-section-box">
-                    <h2 class="section-subheading">الرؤية والهدف الاستراتيجي</h2>
+                    <h2 class="section-subheading"><?= htmlspecialchars(__t('الرؤية والهدف الاستراتيجي', 'Vision & Strategic Goal')) ?></h2>
                     <p class="admin-vision-text"><?= htmlspecialchars((string) $admin['vision']) ?></p>
                 </div>
             <?php endif; ?>
@@ -78,7 +81,7 @@ $isCollegeAdmin = !empty($admin['college_slug']);
             <!-- 2. Responsibilities and Tasks -->
             <?php if (!empty($resps) && is_array($resps)): ?>
                 <div class="admin-section-box">
-                    <h2 class="section-subheading">المهام والمسؤوليات التشغيلية</h2>
+                    <h2 class="section-subheading"><?= htmlspecialchars(__t('المهام والمسؤوليات التشغيلية', 'Operational Duties & Responsibilities')) ?></h2>
                     <div class="admin-resps-list">
                         <?php foreach ($resps as $idx => $resp): ?>
                             <div class="resp-item">
@@ -93,11 +96,11 @@ $isCollegeAdmin = !empty($admin['college_slug']);
             <!-- 3. Divisions / Sections -->
             <?php if (!empty($divs) && is_array($divs)): ?>
                 <div class="admin-section-box">
-                    <h2 class="section-subheading">الأقسام والشعب التابعة للإدارة</h2>
+                    <h2 class="section-subheading"><?= htmlspecialchars(__t('الأقسام والشعب التابعة للإدارة', 'Affiliated Divisions')) ?></h2>
                     <div class="admin-divisions-grid">
                         <?php foreach ($divs as $d): ?>
                             <div class="division-card">
-                                <span class="division-tag">شعبة تنفيذية</span>
+                                <span class="division-tag"><?= htmlspecialchars(__t('شعبة تنفيذية', 'Executive Division')) ?></span>
                                 <h4><?= htmlspecialchars((string) ($d['name'] ?? '')) ?></h4>
                                 <?php if (!empty($d['head'])): ?>
                                     <div class="division-head-text">
@@ -114,17 +117,17 @@ $isCollegeAdmin = !empty($admin['college_slug']);
             <!-- 4. Services Offered -->
             <?php if (!empty($servs) && is_array($servs)): ?>
                 <div class="admin-section-box">
-                    <h2 class="section-subheading">الخدمات الإدارية المقدمة</h2>
+                    <h2 class="section-subheading"><?= htmlspecialchars(__t('الخدمات الإدارية المقدمة', 'Administrative Services')) ?></h2>
                     <div class="services-list-container">
                         <?php foreach ($servs as $srv): ?>
                             <div class="service-row-card">
                                 <div class="service-main-info">
-                                    <span class="service-type-tag"><?= htmlspecialchars((string) ($srv['beneficiary'] ?? 'خدمة عامة')) ?></span>
+                                    <span class="service-type-tag"><?= htmlspecialchars((string) ($srv['beneficiary'] ?? __t('خدمة عامة', 'General Service'))) ?></span>
                                     <h4><?= htmlspecialchars((string) ($srv['title'] ?? '')) ?></h4>
                                     <p><?= htmlspecialchars((string) ($srv['desc'] ?? '')) ?></p>
                                 </div>
                                 <div class="service-action">
-                                    <span class="service-status-pill">متاحة رسمياً</span>
+                                    <span class="service-status-pill"><?= htmlspecialchars(__t('متاحة رسمياً', 'Officially Available')) ?></span>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -138,13 +141,13 @@ $isCollegeAdmin = !empty($admin['college_slug']);
         <aside class="admin-sidebar-col">
             
             <div class="admin-side-card admin-contact-box">
-                <h3>بيانات الاتصال والمراجعة</h3>
+                <h3><?= htmlspecialchars(__t('بيانات الاتصال والمراجعة', 'Contact Information')) ?></h3>
                 <ul class="side-contact-list">
                     <?php if (!empty($admin['email'])): ?>
                         <li>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                             <div>
-                                <span class="label">البريد الرسمي:</span>
+                                <span class="label"><?= htmlspecialchars(__t('البريد الرسمي:', 'Official Email:')) ?></span>
                                 <a href="mailto:<?= htmlspecialchars((string) $admin['email']) ?>" dir="ltr"><?= htmlspecialchars((string) $admin['email']) ?></a>
                             </div>
                         </li>
@@ -154,7 +157,7 @@ $isCollegeAdmin = !empty($admin['college_slug']);
                         <li>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                             <div>
-                                <span class="label">الهاتف والتحويلة:</span>
+                                <span class="label"><?= htmlspecialchars(__t('الهاتف والتحويلة:', 'Phone & Ext:')) ?></span>
                                 <span dir="ltr"><?= htmlspecialchars((string) $admin['phone']) ?></span>
                             </div>
                         </li>
@@ -164,7 +167,7 @@ $isCollegeAdmin = !empty($admin['college_slug']);
                         <li>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             <div>
-                                <span class="label">الموقع والمكتب:</span>
+                                <span class="label"><?= htmlspecialchars(__t('الموقع والمكتب:', 'Office Location:')) ?></span>
                                 <span><?= htmlspecialchars((string) $admin['location']) ?></span>
                             </div>
                         </li>
@@ -172,21 +175,21 @@ $isCollegeAdmin = !empty($admin['college_slug']);
                 </ul>
 
                 <a href="mailto:<?= htmlspecialchars((string) ($admin['email'] ?? 'info@stu.edu.sd')) ?>" class="btn-side-action">
-                    <span>تواصل مع الإدارة</span>
-                    &larr;
+                    <span><?= htmlspecialchars(__t('تواصل مع الإدارة', 'Contact Administration')) ?></span>
+                    <?= __t('&larr;', '&rarr;') ?>
                 </a>
             </div>
 
             <?php if (!empty($relatedAdmins)): ?>
                 <div class="admin-side-card">
-                    <h3>إدارات عامة أخرى</h3>
+                    <h3><?= htmlspecialchars(__t('إدارات عامة أخرى', 'Other Directorates')) ?></h3>
                     <div class="other-deanships-links">
                         <?php foreach (array_slice($relatedAdmins, 0, 5) as $radm): ?>
                             <?php if ((int) $radm['id'] !== (int) $admin['id']): ?>
                                 <a href="<?= htmlspecialchars($config['base_url']) ?>/administration/<?= (int) $radm['id'] ?>" class="other-deanship-pill">
                                     <span class="od-icon"><?= htmlspecialchars((string) ($radm['icon'] ?? '🏛️')) ?></span>
-                                    <span class="od-name"><?= htmlspecialchars((string) $radm['name']) ?></span>
-                                    <span class="od-arrow">&larr;</span>
+                                    <span class="od-name"><?= htmlspecialchars(Lang::term((string) $radm['name'])) ?></span>
+                                    <span class="od-arrow"><?= __t('&larr;', '&rarr;') ?></span>
                                 </a>
                             <?php endif; ?>
                         <?php endforeach; ?>

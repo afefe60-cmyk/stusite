@@ -9,6 +9,8 @@ final class SiteAdminController extends Controller
         $user = Auth::requireRole('site_admin');
         $data = $this->storage->all();
 
+        $stuPass = $this->storage->stuPass();
+
         $this->render('admin/site-dashboard', [
             'user' => $user,
             'hero' => $data['hero'],
@@ -20,6 +22,9 @@ final class SiteAdminController extends Controller
             'facultyMembers' => $this->storage->getAllFaculty(),
             'content' => $data['content'],
             'users' => $data['users'],
+            'stuPassStudents' => $stuPass->listStudents(null, '', 100),
+            'stuPassStats' => $stuPass->getStats(null),
+            'stuPassLogs' => $stuPass->getRecentLogs(null, 15),
             'message' => Session::flash('message'),
             'error' => Session::flash('error'),
         ]);

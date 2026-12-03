@@ -10,8 +10,7 @@ final class CollegeController extends Controller
         $college = $this->storage->findCollege($slug);
 
         if ($college === null) {
-            http_response_code(404);
-            echo 'College not found';
+            $this->renderError(404, __t('الكلية غير موجودة', 'College Not Found'), __t('تعذر العثور على صفحة الكلية المطلوبة.', 'Could not find the requested college page.'));
             return;
         }
 
@@ -39,8 +38,7 @@ final class CollegeController extends Controller
         $college = $this->storage->findCollege($slug);
 
         if ($college === null) {
-            http_response_code(404);
-            echo 'College not found';
+            $this->renderError(404, __t('الكلية غير موجودة', 'College Not Found'), __t('تعذر العثور على صفحة الكلية المطلوبة.', 'Could not find the requested college page.'));
             return;
         }
 
@@ -59,8 +57,18 @@ final class CollegeController extends Controller
         $college = $this->storage->findCollege($slug);
 
         if ($college === null) {
-            http_response_code(404);
-            echo 'College not found';
+            $this->renderError(404, __t('الكلية غير موجودة', 'College Not Found'), __t('تعذر العثور على صفحة الكلية المطلوبة.', 'Could not find the requested college page.'));
+            return;
+        }
+
+        $rateKey = 'inquiry:' . RateLimiter::clientIp() . ':' . $slug;
+        $maxAttempts = 5;
+        $decaySeconds = 600;
+
+        if (RateLimiter::tooManyAttempts($rateKey, $maxAttempts, $decaySeconds)) {
+            $wait = RateLimiter::remainingSeconds($rateKey, $decaySeconds);
+            Session::flash('inquiry_error', "تم إرسال عدة استفسارات متتالية. يرجى الانتظار {$wait} ثانية قبل المحاولة مرة أخرى.");
+            $this->redirect('/college/' . urlencode($slug) . '/contact');
             return;
         }
 
@@ -74,6 +82,14 @@ final class CollegeController extends Controller
             $this->redirect('/college/' . urlencode($slug) . '/contact');
             return;
         }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Session::flash('inquiry_error', 'يرجى إدخال بريد إلكتروني صحيح.');
+            $this->redirect('/college/' . urlencode($slug) . '/contact');
+            return;
+        }
+
+        RateLimiter::hit($rateKey, $decaySeconds);
 
         $this->storage->addInquiry([
             'college_slug' => $slug,

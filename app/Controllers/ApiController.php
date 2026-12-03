@@ -23,10 +23,7 @@ final class ApiController extends Controller
     public function colleges(): void
     {
         $data = $this->storage->all();
-        $this->jsonResponse([
-            'count' => count($data['colleges']),
-            'colleges' => $data['colleges'],
-        ]);
+        $this->paginateAndRespond('colleges', $data['colleges']);
     }
 
     public function college(array $params = []): void
@@ -67,15 +64,59 @@ final class ApiController extends Controller
         $this->contentListing('article');
     }
 
+    public function search(): void
+    {
+        $query = $this->input('q');
+        $results = $this->storage->search($query);
+
+        $this->jsonResponse([
+            'query' => $query,
+            'counts' => [
+                'colleges' => count($results['colleges']),
+                'departments' => count($results['departments']),
+                'content' => count($results['content']),
+                'faculty' => count($results['faculty']),
+                'deanships' => count($results['deanships']),
+                'administrations' => count($results['administrations']),
+            ],
+            'results' => $results,
+        ]);
+    }
+
     private function contentListing(string $type): void
     {
         $all = $this->storage->all();
         $items = array_values(array_filter($all['content'], fn (array $item): bool => $item['type'] === $type));
+        $reversed = array_reverse($items);
 
-        $this->jsonResponse([
-            'type' => $type,
-            'count' => count($items),
-            'items' => array_reverse($items),
+        $this->paginateAndRespond('items', $reversed, ['type' => $type]);
+    }
+
+    private function paginateAndRespond(string $itemsKey, array $items, array $extra = []): void
+    {
+        $total = count($items);
+        $pageParam = $this->input('page');
+        $perPageParam = $this->input('per_page');
+
+        if ($pageParam === '' && $perPageParam === '') {
+            $this->jsonResponse($extra + [
+                'count' => $total,
+                $itemsKey => $items,
+            ]);
+        }
+
+        $perPage = max(1, min(50, (int) ($perPageParam !== '' ? $perPageParam : 12)));
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min((int) ($pageParam !== '' ? $pageParam : 1), $totalPages));
+        $sliced = array_slice($items, ($page - 1) * $perPage, $perPage);
+
+        $this->jsonResponse($extra + [
+            'count' => count($sliced),
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'total_pages' => $totalPages,
+            $itemsKey => $sliced,
         ]);
     }
 }
