@@ -23,6 +23,7 @@ final class SeedManager
         $this->seedAdministrationsIfNeeded();
         $this->seedLeadershipIfNeeded();
         $this->ensurePresidentProfileAndMessage();
+        $this->ensureCleanHeroSlides();
         $this->ensureTopbarNavigationLinks();
         $this->seedFacultyMembersIfNeeded();
         $this->ensureRequiredUsers();
@@ -889,6 +890,75 @@ final class SeedManager
         }
     }
 
+    private function ensureCleanHeroSlides(): void
+    {
+        $pdo = $this->database->pdo();
+        $stmt = $pdo->prepare('SELECT payload FROM site_sections WHERE section_key = :key LIMIT 1');
+        $stmt->execute(['key' => 'hero']);
+        $raw = $stmt->fetchColumn();
+        if (!is_string($raw) || $raw === '') {
+            return;
+        }
+
+        $hero = json_decode($raw, true);
+        if (!is_array($hero) || !is_array($hero['slides'] ?? null)) {
+            return;
+        }
+
+        $legacyUnsplashMap = [
+            'photo-1523050854058' => '/public/assets/images/hero/slide1.jpg',
+            'photo-1562774053' => '/public/assets/images/hero/slide2.jpg',
+            'photo-1513258496099' => '/public/assets/images/hero/slide3.jpg',
+        ];
+        $legacyCopyUpgrades = [
+            'جامعة السودان التقانية' => [
+                'badge' => 'جامعة السودان التقانية • صرح رائد في التعليم التكنولوجي والتطبيقي',
+                'title' => 'نبني كفاءات المستقبل.. ونقود مسيرة الابتكار التقني',
+                'caption' => 'منظومة تعليمية متقدمة تجمع بين التحصيل الأكاديمي الرصين والتدريب العملي الميداني، لإعداد خريجين مؤهلين يقودون سوق العمل والتنمية في السودان.',
+            ],
+            'كليات متعددة وتخصصات نوعية' => [
+                'badge' => 'البرامج الأكاديمية والمهنية • جودة التعليم والاعتماد',
+                'title' => 'تخصصات تقنية وهندسية تستجيب لاحتياجات التنمية',
+                'caption' => 'برامج دراسية معتمدة ترتكز على معايير الجودة العالمية، تمنح الطلاب المهارات التطبيقية التي تضمن جاهزيتهم للمنافسة محلياً ودولياً.',
+            ],
+            'بحث علمي وابتكار' => [
+                'badge' => 'البحث العلمي والشراكات • خدمة المجتمع والصناعة',
+                'title' => 'شراكات استراتيجية تدعم البحث والتطبيق',
+                'caption' => 'تعاون متواصل مع القطاعات الصناعية والمؤسسات المهنية لربط أبحاث الجامعة بالواقع الإنتاجي ودعم الابتكار المجتمعي.',
+            ],
+        ];
+
+        $changed = false;
+        foreach ($hero['slides'] as $idx => $slide) {
+            if (!is_array($slide)) {
+                continue;
+            }
+            $img = trim((string) ($slide['image'] ?? ''));
+            foreach ($legacyUnsplashMap as $needle => $localImg) {
+                if (str_contains($img, (string) $needle)) {
+                    $hero['slides'][$idx]['image'] = $localImg;
+                    $changed = true;
+                    break;
+                }
+            }
+
+            $oldTitle = trim((string) ($slide['title'] ?? ''));
+            if (isset($legacyCopyUpgrades[$oldTitle])) {
+                $upgrade = $legacyCopyUpgrades[$oldTitle];
+                $hero['slides'][$idx]['title'] = $upgrade['title'];
+                $hero['slides'][$idx]['caption'] = $upgrade['caption'];
+                if (trim((string) ($slide['badge'] ?? '')) === '') {
+                    $hero['slides'][$idx]['badge'] = $upgrade['badge'];
+                }
+                $changed = true;
+            }
+        }
+
+        if ($changed) {
+            $this->saveSection('hero', $hero);
+        }
+    }
+
     private function ensureTopbarNavigationLinks(): void
     {
         $pdo = $this->database->pdo();
@@ -1269,19 +1339,22 @@ final class SeedManager
                 'subtitle' => 'منصة جامعية عصرية تبرز الكليات والأخبار والفعاليات والمحتوى الأكاديمي بروح حديثة وواضحة.',
                 'slides' => [
                     [
-                        'image' => 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&q=80',
-                        'title' => 'جامعة السودان التقانية',
-                        'caption' => 'تعليم جامعي يربط المعرفة الأكاديمية بالتطبيق العملي وخدمة المجتمع.',
+                        'image' => '/public/assets/images/hero/slide1.jpg',
+                        'badge' => 'جامعة السودان التقانية • صرح رائد في التعليم التكنولوجي والتطبيقي',
+                        'title' => 'نبني كفاءات المستقبل.. ونقود مسيرة الابتكار التقني',
+                        'caption' => 'منظومة تعليمية متقدمة تجمع بين التحصيل الأكاديمي الرصين والتدريب العملي الميداني، لإعداد خريجين مؤهلين يقودون سوق العمل والتنمية في السودان.',
                     ],
                     [
-                        'image' => 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1600&q=80',
-                        'title' => 'كليات متعددة وتخصصات نوعية',
-                        'caption' => 'بيئة تعليمية متكاملة للكليات التقنية والهندسية والإدارية.',
+                        'image' => '/public/assets/images/hero/slide2.jpg',
+                        'badge' => 'البرامج الأكاديمية والمهنية • جودة التعليم والاعتماد',
+                        'title' => 'تخصصات تقنية وهندسية تستجيب لاحتياجات التنمية',
+                        'caption' => 'برامج دراسية معتمدة ترتكز على معايير الجودة العالمية، تمنح الطلاب المهارات التطبيقية التي تضمن جاهزيتهم للمنافسة محلياً ودولياً.',
                     ],
                     [
-                        'image' => 'https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=1600&q=80',
-                        'title' => 'بحث علمي وابتكار',
-                        'caption' => 'منصة مؤسسية حديثة تعرض الإنجازات والفعاليات والمبادرات الطلابية.',
+                        'image' => '/public/assets/images/hero/slide3.jpg',
+                        'badge' => 'البحث العلمي والشراكات • خدمة المجتمع والصناعة',
+                        'title' => 'شراكات استراتيجية تدعم البحث والتطبيق',
+                        'caption' => 'تعاون متواصل مع القطاعات الصناعية والمؤسسات المهنية لربط أبحاث الجامعة بالواقع الإنتاجي ودعم الابتكار المجتمعي.',
                     ],
                 ],
                 'stats' => [

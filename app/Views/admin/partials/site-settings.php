@@ -69,10 +69,25 @@
                                         </div>
                                         <button type="button" class="button button-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="removeHeroSlide(this)">🗑️ حذف الشريحة</button>
                                     </div>
+                                    <?php
+                                    $rawImgPreview = trim((string) ($slide['image'] ?? ''));
+                                    $previewUrl = $rawImgPreview;
+                                    if ($rawImgPreview !== '' && !str_starts_with($rawImgPreview, 'http://') && !str_starts_with($rawImgPreview, 'https://')) {
+                                        $basePrefix = rtrim((string) ($config['base_url'] ?? ''), '/');
+                                        $previewUrl = ($basePrefix !== '' && !str_starts_with($rawImgPreview, $basePrefix . '/'))
+                                            ? $basePrefix . '/' . ltrim($rawImgPreview, '/')
+                                            : $rawImgPreview;
+                                    }
+                                    ?>
+                                    <?php if ($previewUrl !== ''): ?>
+                                        <div style="margin-bottom: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0; height: 110px; background: #f1f5f9;">
+                                            <img src="<?= htmlspecialchars($previewUrl) ?>" alt="Slide <?= $index + 1 ?>" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                        </div>
+                                    <?php endif; ?>
                                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
                                         <label>
                                             <span>رابط الصورة أو مسارها</span>
-                                            <input type="text" name="slides[<?= $index ?>][image]" value="<?= htmlspecialchars((string) ($slide['image'] ?? '')) ?>" placeholder="https://... أو /public/assets/images/hero/slide1.jpg">
+                                            <input type="text" name="slides[<?= $index ?>][image]" value="<?= htmlspecialchars($rawImgPreview) ?>" dir="ltr" placeholder="https://... أو /public/assets/images/hero/slide1.jpg">
                                         </label>
                                         <label>
                                             <span>أو رفع صورة جديدة (JPG, PNG, WebP)</span>
@@ -130,7 +145,7 @@
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
                                 <label>
                                     <span>رابط الصورة أو مسارها</span>
-                                    <input type="text" name="slides[${idx}][image]" value="/public/assets/images/hero/slide1.jpg" placeholder="https://... أو /public/assets/images/hero/slide1.jpg">
+                                    <input type="text" name="slides[${idx}][image]" value="/public/assets/images/hero/slide1.jpg" dir="ltr" placeholder="https://... أو /public/assets/images/hero/slide1.jpg">
                                 </label>
                                 <label>
                                     <span>أو رفع صورة جديدة (JPG, PNG, WebP)</span>

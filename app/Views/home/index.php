@@ -101,7 +101,7 @@ $englishSlidePresets = [
                 $slideCaption = $englishSlidePresets[$sIdx]['caption'] ?? __t('التعليم التقني والتطبيقي في خدمة التنمية.', 'Applied and technological education serving development.');
             }
             ?>
-            <div class="hero-slide <?= $sIdx === 0 ? 'active' : '' ?>" data-bg="<?= htmlspecialchars($bgUrl) ?>">
+            <div class="hero-slide <?= $sIdx === 0 ? 'active' : '' ?>" data-bg="<?= htmlspecialchars($bgUrl) ?>" style="background-image: url('<?= htmlspecialchars($bgUrl, ENT_QUOTES, 'UTF-8') ?>'); background-position: center center; background-size: cover; background-repeat: no-repeat;">
                 <div class="hero-content-wrapper">
                     <div class="hero-kicker-badge">
                         <span class="hkb-dot"></span>
