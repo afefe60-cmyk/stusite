@@ -3,15 +3,7 @@
 <?php
 $leadership = is_array($leadership ?? null) ? $leadership : [];
 $uniAdmins = is_array($uniAdmins ?? null) ? $uniAdmins : [];
-$collegeAdmins = is_array($collegeAdmins ?? null) ? $collegeAdmins : [];
 $colleges = is_array($colleges ?? null) ? $colleges : [];
-
-$collegeMap = [];
-foreach ($colleges as $col) {
-    if (!empty($col['slug'])) {
-        $collegeMap[(string) $col['slug']] = $col;
-    }
-}
 
 $officeLabels = [
     'president' => ['ar' => 'إدارات تتبع لمدير الجامعة', 'en' => 'Directorates under the University President', 'badge_ar' => 'مدير الجامعة', 'badge_en' => 'President', 'icon' => '👑'],
@@ -216,8 +208,8 @@ $baseUrl = htmlspecialchars($config['base_url']);
                 <span class="stat-txt"><?= htmlspecialchars(__t('إدارة جامعية مركزية', 'Central Directorates')) ?></span>
             </div>
             <div class="portal-stat-item">
-                <span class="stat-number"><?= count($collegeAdmins) ?></span>
-                <span class="stat-txt"><?= htmlspecialchars(__t('وحدة وإدارة بالـكليات', 'College Units')) ?></span>
+                <span class="stat-number"><?= count($colleges) ?></span>
+                <span class="stat-txt"><?= htmlspecialchars(__t('كلية بوحداتها المستقلة', 'Colleges with Independent Units')) ?></span>
             </div>
         </div>
     </div>
@@ -229,7 +221,7 @@ $baseUrl = htmlspecialchars($config['base_url']);
         <div class="portal-section-switcher">
             <a href="#executive-leadership" class="portal-switch-pill is-active">👑 <?= htmlspecialchars(__t('القيادات العليا', 'Executive Leadership')) ?></a>
             <a href="#uni-admins" class="portal-switch-pill">🏛️ <?= htmlspecialchars(__t('الإدارات المركزية (' . count($uniAdmins) . ')', 'Central Directorates (' . count($uniAdmins) . ')')) ?></a>
-            <a href="#college-admins" class="portal-switch-pill">🎓 <?= htmlspecialchars(__t('إدارات ووحدات الكليات (' . count($collegeAdmins) . ')', 'College Units (' . count($collegeAdmins) . ')')) ?></a>
+            <a href="<?= $baseUrl ?>/#colleges" class="portal-switch-pill">🎓 <?= htmlspecialchars(__t('إدارات الكليات عبر بواباتها', 'College Units via Portals')) ?></a>
         </div>
 
         <!-- 1. EXECUTIVE LEADERSHIP CARDS -->
@@ -360,61 +352,21 @@ $baseUrl = htmlspecialchars($config['base_url']);
             <?php endforeach; ?>
         </div>
 
-        <!-- 3. COLLEGE ADMINISTRATIONS & UNITS -->
-        <div id="college-admins" style="margin-top: 4rem;">
-            <div class="portal-section-intro">
-                <div>
-                    <span class="portal-subkicker"><?= htmlspecialchars(__t('الإدارات الميدانية بالكليات', 'Field & College Units')) ?></span>
-                    <h2><?= htmlspecialchars(__t('إدارات ووحدات كليات الجامعة', 'Colleges Administrations & Field Units')) ?></h2>
-                    <p><?= htmlspecialchars(__t('تضم وحدات شؤون الطلاب، مكاتب المسجلين، المعامل والورش الهندسية، ووحدات التدريب الميداني، وتُدار كل منها حصراً من لوحة الكلية التابعة لها.', 'Includes student affairs units, registrar offices, laboratories, and field training units, each managed independently from its respective college portal.')) ?></p>
-                </div>
+        <!-- 3. NOTICE: COLLEGE UNITS LIVE INSIDE EACH COLLEGE PORTAL -->
+        <div id="college-units-portal-note" style="margin-top: 3.5rem; padding: 2rem; border-radius: 20px; background: linear-gradient(135deg, #f8fafc, #eff6ff); border: 1px solid #dbe4f0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem;">
+            <div style="max-width: 680px;">
+                <span class="portal-subkicker"><?= htmlspecialchars(__t('استقلالية الكليات', 'College Autonomy')) ?></span>
+                <h2 style="margin: 0.35rem 0 0.5rem; color: #082B4C; font-size: 1.3rem;">
+                    <?= htmlspecialchars(__t('إدارات ووحدات الكليات تُعرض داخل بوابة كل كلية', 'College Units Live Inside Each College Portal')) ?>
+                </h2>
+                <p style="margin: 0; color: #475569; line-height: 1.75;">
+                    <?= htmlspecialchars(__t('تختص هذه الصفحة بالقيادة العليا والإدارات المركزية للجامعة فقط؛ ويمكن تصفح الإدارات والوحدات الميدانية الخاصة بكل كلية مباشرة من داخل صفحة الكلية المعنية.', 'This directory covers central executive leadership and university-wide directorates only. Each college manages and displays its own units exclusively on its dedicated college portal.')) ?>
+                </p>
             </div>
-
-            <?php if (empty($collegeAdmins)): ?>
-                <div style="padding: 2rem; text-align: center; background: #f8fafc; border-radius: 16px; border: 1px dashed #cbd5e1; color: #64748b;">
-                    <?= htmlspecialchars(__t('لا توجد وحدات إدارية فرعية مسجلة للكليات بعد.', 'No college administrative units registered yet.')) ?>
-                </div>
-            <?php else: ?>
-                <div class="deanships-portal-grid">
-                    <?php foreach ($collegeAdmins as $adm): ?>
-                        <?php
-                        $cSlug = (string) ($adm['college_slug'] ?? '');
-                        $cInfo = $collegeMap[$cSlug] ?? null;
-                        $cDisplay = is_array($cInfo)
-                            ? Lang::collegeName($cSlug, (string) ($cInfo['name'] ?? $cSlug))
-                            : $cSlug;
-                        ?>
-                        <div class="deanship-portal-card">
-                            <div class="deanship-card-head">
-                                <div class="deanship-avatar-icon">
-                                    <span><?= htmlspecialchars((string) ($adm['icon'] ?? '🏢')) ?></span>
-                                </div>
-                                <div class="deanship-head-meta">
-                                    <span class="deanship-status-pill"><?= htmlspecialchars($cDisplay) ?></span>
-                                    <h3 class="deanship-portal-title"><?= htmlspecialchars(Lang::term((string) $adm['name'])) ?></h3>
-                                    <?php if (!empty($adm['manager_name'])): ?>
-                                        <span class="dean-name-label">
-                                            <?= htmlspecialchars(Lang::term((string) ($adm['role_title'] ?: 'مسؤول الوحدة'))) ?>:
-                                            <?= htmlspecialchars(Lang::personName((string) $adm['manager_name'])) ?>
-                                        </span>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-
-                            <?php if (!empty($adm['description'])): ?>
-                                <p class="deanship-portal-desc"><?= htmlspecialchars((string) $adm['description']) ?></p>
-                            <?php endif; ?>
-
-                            <div class="deanship-portal-footer">
-                                <a href="<?= $baseUrl ?>/administration/<?= (int) $adm['id'] ?>" class="btn-portal-visit">
-                                    <span><?= htmlspecialchars(__t('عرض بيانات الوحدة', 'View Unit Details')) ?></span>
-                                    <?= __t('&larr;', '&rarr;') ?>
-                                </a>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
+            <a href="<?= $baseUrl ?>/#colleges" class="btn-portal-visit" style="white-space: nowrap;">
+                <span><?= htmlspecialchars(__t('الانتقال لدليل الكليات', 'Browse Colleges Directory')) ?></span>
+                <?= __t('&larr;', '&rarr;') ?>
+            </a>
         </div>
 
     </div>

@@ -22,6 +22,7 @@ final class SeedManager
         $this->seedDeanshipsIfNeeded();
         $this->seedAdministrationsIfNeeded();
         $this->seedLeadershipIfNeeded();
+        $this->ensureTopbarNavigationLinks();
         $this->seedFacultyMembersIfNeeded();
         $this->ensureRequiredUsers();
         $this->seedStuPassIfNeeded();
@@ -851,6 +852,81 @@ final class SeedManager
         foreach ($leaders as $l) {
             $stmt->execute($l);
         }
+    }
+
+    private function ensureTopbarNavigationLinks(): void
+    {
+        $pdo = $this->database->pdo();
+        $stmt = $pdo->prepare('SELECT payload FROM site_sections WHERE section_key = :key LIMIT 1');
+        $stmt->execute(['key' => 'site_settings']);
+        $raw = $stmt->fetchColumn();
+
+        if (!is_string($raw) || $raw === '') {
+            return;
+        }
+
+        $settings = json_decode($raw, true);
+        if (!is_array($settings)) {
+            return;
+        }
+
+        $links = is_array($settings['topbar_links'] ?? null) ? $settings['topbar_links'] : [];
+        $hasDeanships = false;
+        $hasAdministrations = false;
+        foreach ($links as $item) {
+            $u = rtrim(trim((string) ($item['url'] ?? '')), '/');
+            $lbl = trim((string) ($item['label'] ?? ''));
+            if ($u === '/deanships' || $lbl === 'العمادات') {
+                $hasDeanships = true;
+            }
+            if ($u === '/administrations' || $lbl === 'الإدارات') {
+                $hasAdministrations = true;
+            }
+        }
+
+        if ($hasDeanships && $hasAdministrations) {
+            return;
+        }
+
+        $updated = [];
+        $inserted = false;
+        $insertMissing = static function () use (&$updated, &$inserted, $hasDeanships, $hasAdministrations): void {
+            if ($inserted) {
+                return;
+            }
+            if (!$hasDeanships) {
+                $updated[] = ['label' => 'العمادات', 'url' => '/deanships'];
+            }
+            if (!$hasAdministrations) {
+                $updated[] = ['label' => 'الإدارات', 'url' => '/administrations'];
+            }
+            $inserted = true;
+        };
+
+        foreach ($links as $item) {
+            $updated[] = $item;
+            $u = rtrim(trim((string) ($item['url'] ?? '')), '/');
+            $lbl = trim((string) ($item['label'] ?? ''));
+            if ($u === '/#colleges' || $lbl === 'الكليات') {
+                $insertMissing();
+            }
+        }
+
+        if (!$inserted) {
+            $head = array_slice($updated, 0, 1);
+            $tail = array_slice($updated, 1);
+            $toAdd = [];
+            if (!$hasDeanships) {
+                $toAdd[] = ['label' => 'العمادات', 'url' => '/deanships'];
+            }
+            if (!$hasAdministrations) {
+                $toAdd[] = ['label' => 'الإدارات', 'url' => '/administrations'];
+            }
+            $updated = array_merge($head, $toAdd, $tail);
+        }
+
+        $settings['topbar_links'] = $updated;
+        $this->saveSection('site_settings', $settings);
     }
 
     private function seedFacultyMembersIfNeeded(): void

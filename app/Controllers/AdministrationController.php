@@ -8,13 +8,11 @@ final class AdministrationController extends Controller
     {
         $leadership = $this->storage->getLeadership();
         $uniAdmins = $this->storage->getUniversityAdministrations();
-        $collegeAdmins = $this->storage->getAllCollegeAdministrations();
-        $colleges = $this->storage->all()['colleges'] ?? [];
+        $colleges = $this->storage->getCollegesList();
 
         $this->render('administration/index', [
             'leadership' => $leadership,
             'uniAdmins' => $uniAdmins,
-            'collegeAdmins' => $collegeAdmins,
             'colleges' => $colleges,
         ]);
     }
