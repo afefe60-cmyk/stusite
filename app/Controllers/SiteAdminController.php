@@ -87,12 +87,69 @@ final class SiteAdminController extends Controller
         Auth::requireRole('site_admin');
 
         $slides = [];
-        for ($index = 1; $index <= 3; $index++) {
-            $slides[] = [
-                'image' => $this->input("slide_{$index}_image"),
-                'title' => $this->input("slide_{$index}_title"),
-                'caption' => $this->input("slide_{$index}_caption"),
-            ];
+        $postedSlides = $_POST['slides'] ?? null;
+
+        if (is_array($postedSlides)) {
+            $uploads = $_FILES['slide_uploads'] ?? null;
+            foreach ($postedSlides as $rawKey => $slideInput) {
+                if (!is_array($slideInput)) {
+                    continue;
+                }
+                $title = trim((string) ($slideInput['title'] ?? ''));
+                $caption = trim((string) ($slideInput['caption'] ?? ''));
+                $badge = trim((string) ($slideInput['badge'] ?? ''));
+                $rawImage = trim((string) ($slideInput['image'] ?? ''));
+                $finalImage = $this->isSafeImageUrl($rawImage) ? $rawImage : '';
+
+                if (
+                    is_array($uploads)
+                    && isset($uploads['error'][$rawKey])
+                    && (int) $uploads['error'][$rawKey] === UPLOAD_ERR_OK
+                ) {
+                    $fileEntry = [
+                        'error' => $uploads['error'][$rawKey],
+                        'size' => $uploads['size'][$rawKey] ?? 0,
+                        'tmp_name' => $uploads['tmp_name'][$rawKey] ?? '',
+                        'name' => $uploads['name'][$rawKey] ?? '',
+                    ];
+                    $uploadedUrl = $this->storeUploadedImageFromFile($fileEntry, 'hero', 'slide_');
+                    if ($uploadedUrl !== null) {
+                        $finalImage = $uploadedUrl;
+                    }
+                }
+
+                if ($title === '' && $caption === '' && $finalImage === '') {
+                    continue;
+                }
+
+                $slides[] = [
+                    'image' => $finalImage !== '' ? $finalImage : '/public/assets/images/hero/slide1.jpg',
+                    'title' => $title,
+                    'caption' => $caption,
+                    'badge' => $badge,
+                ];
+            }
+        } else {
+            // Legacy fallback (slide_1_*, slide_2_*, slide_3_*)
+            for ($index = 1; $index <= 10; $index++) {
+                $image = $this->input("slide_{$index}_image");
+                $title = $this->input("slide_{$index}_title");
+                $caption = $this->input("slide_{$index}_caption");
+                if ($image === '' && $title === '' && $caption === '') {
+                    continue;
+                }
+                $slides[] = [
+                    'image' => $this->isSafeImageUrl($image) ? $image : '/public/assets/images/hero/slide1.jpg',
+                    'title' => $title,
+                    'caption' => $caption,
+                    'badge' => $this->input("slide_{$index}_badge"),
+                ];
+            }
+        }
+
+        if (empty($slides)) {
+            $currentHero = $this->storage->getSection('hero', SeedManager::defaultSections()['hero']);
+            $slides = is_array($currentHero['slides'] ?? null) ? $currentHero['slides'] : [];
         }
 
         $navLinks = [];
@@ -521,10 +578,7 @@ final class SiteAdminController extends Controller
         if ($uploaded !== null) {
             $finalPhoto = $uploaded;
         } elseif ($photoUrl !== '') {
-            $finalPhoto = (str_starts_with($photoUrl, '/') && !str_starts_with($photoUrl, '//'))
-                || in_array(strtolower((string) parse_url($photoUrl, PHP_URL_SCHEME)), ['http', 'https'], true)
-                ? $photoUrl
-                : $currentPhoto;
+            $finalPhoto = $this->isSafeImageUrl($photoUrl) ? $photoUrl : $currentPhoto;
         } else {
             $finalPhoto = '';
         }
@@ -544,32 +598,53 @@ final class SiteAdminController extends Controller
         $this->redirect('/site-admin?tab=administrations');
     }
 
+    private function isSafeImageUrl(string $value): bool
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return false;
+        }
+        if (str_starts_with($value, '/') && !str_starts_with($value, '//')) {
+            return true;
+        }
+        $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+        return in_array($scheme, ['http', 'https'], true);
+    }
+
     private function handleLeadershipPhotoUpload(string $field): ?string
     {
-        if (!isset($_FILES[$field]) || (int) $_FILES[$field]['error'] !== UPLOAD_ERR_OK) {
+        if (!isset($_FILES[$field])) {
             return null;
         }
-        if ((int) $_FILES[$field]['size'] > 4 * 1024 * 1024) {
+        return $this->storeUploadedImageFromFile($_FILES[$field], 'leadership', 'leader_');
+    }
+
+    private function storeUploadedImageFromFile(array $fileEntry, string $subdir, string $prefix): ?string
+    {
+        if ((int) ($fileEntry['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            return null;
+        }
+        if ((int) ($fileEntry['size'] ?? 0) > 5 * 1024 * 1024) {
             return null;
         }
 
-        $tmpName = (string) $_FILES[$field]['tmp_name'];
-        $ext = strtolower(pathinfo((string) $_FILES[$field]['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) || @getimagesize($tmpName) === false) {
+        $tmpName = (string) ($fileEntry['tmp_name'] ?? '');
+        $ext = strtolower(pathinfo((string) ($fileEntry['name'] ?? ''), PATHINFO_EXTENSION));
+        if ($tmpName === '' || !in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) || @getimagesize($tmpName) === false) {
             return null;
         }
 
-        $dir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'leadership';
+        $dir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $subdir;
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
         }
 
-        $fileName = 'leader_' . bin2hex(random_bytes(8)) . '.' . $ext;
+        $fileName = $prefix . bin2hex(random_bytes(8)) . '.' . $ext;
         if (!move_uploaded_file($tmpName, $dir . DIRECTORY_SEPARATOR . $fileName)) {
             return null;
         }
 
-        return rtrim((string) ($this->config['base_url'] ?? ''), '/') . '/public/uploads/leadership/' . $fileName;
+        return rtrim((string) ($this->config['base_url'] ?? ''), '/') . '/public/uploads/' . $subdir . '/' . $fileName;
     }
 
     // =========================================================================

@@ -1,5 +1,5 @@
         <!-- General Settings Form (Branding, Slider, Tabs, Navigation) -->
-        <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/settings/update" class="builder-editor-form">
+        <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/settings/update" enctype="multipart/form-data" class="builder-editor-form">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <div class="builder-layout">
                 <div class="builder-canvas">
@@ -48,40 +48,128 @@
 
                     <!-- Hero Slider Section -->
                     <section class="builder-section admin-panel" id="hero">
-                        <div class="builder-section-head">
+                        <div class="builder-section-head" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
                             <div>
                                 <span class="builder-block-type">Hero Slides</span>
-                                <h2>محرر شرائح الواجهة الرئيسية</h2>
+                                <h2>محرر شرائح الواجهة الرئيسية (<span id="hero-slides-count"><?= count($slides) ?></span>)</h2>
+                                <p style="margin-top: 4px;">إضافة وتعديل وحذف الشرائح التفاعلية ورفع صورها للعرض في واجهة الصفحة الرئيسية.</p>
                             </div>
-                            <p>تخصيص صور وعناوين الشرائح التفاعلية المعروضة في الصفحة الرئيسية.</p>
+                            <button type="button" class="button button-primary" onclick="addHeroSlide()">
+                                + إضافة شريحة جديدة
+                            </button>
                         </div>
 
-                        <div class="builder-slide-stack">
+                        <div class="builder-slide-stack" id="hero-slides-stack" data-next-index="<?= count($slides) ?>">
                             <?php foreach ($slides as $index => $slide): ?>
                                 <article class="builder-slide-card">
                                     <div class="builder-slide-label">
                                         <div style="display: flex; align-items: center; gap: 8px;">
                                             <span class="slide-num-badge"><?= $index + 1 ?></span>
-                                            <strong>الشريحة <?= $index + 1 ?></strong>
+                                            <strong class="slide-title-label">الشريحة <?= $index + 1 ?></strong>
                                         </div>
-                                        <span>Slide <?= $index + 1 ?></span>
+                                        <button type="button" class="button button-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="removeHeroSlide(this)">🗑️ حذف الشريحة</button>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+                                        <label>
+                                            <span>رابط الصورة أو مسارها</span>
+                                            <input type="text" name="slides[<?= $index ?>][image]" value="<?= htmlspecialchars((string) ($slide['image'] ?? '')) ?>" placeholder="https://... أو /public/assets/images/hero/slide1.jpg">
+                                        </label>
+                                        <label>
+                                            <span>أو رفع صورة جديدة (JPG, PNG, WebP)</span>
+                                            <input type="file" name="slide_uploads[<?= $index ?>]" accept=".jpg,.jpeg,.png,.webp">
+                                        </label>
                                     </div>
                                     <label>
-                                        <span>رابط الصورة</span>
-                                        <input type="url" name="slide_<?= $index + 1 ?>_image" value="<?= htmlspecialchars($slide['image']) ?>" required placeholder="https://... أو /StuSite/public/assets/images/...">
+                                        <span>الشارة التعريفية أعلى العنوان (اختياري)</span>
+                                        <input type="text" name="slides[<?= $index ?>][badge]" value="<?= htmlspecialchars((string) ($slide['badge'] ?? '')) ?>" placeholder="جامعة السودان التقانية • صرح رائد في التعليم التكنولوجي والتطبيقي">
                                     </label>
                                     <label>
-                                        <span>عنوان الشريحة</span>
-                                        <input type="text" name="slide_<?= $index + 1 ?>_title" value="<?= htmlspecialchars($slide['title']) ?>" required>
+                                        <span>عنوان الشريحة <strong style="color:#ef4444;">*</strong></span>
+                                        <input type="text" name="slides[<?= $index ?>][title]" value="<?= htmlspecialchars((string) ($slide['title'] ?? '')) ?>" required>
                                     </label>
                                     <label>
-                                        <span>وصف الشريحة</span>
-                                        <textarea name="slide_<?= $index + 1 ?>_caption" rows="2" required><?= htmlspecialchars($slide['caption']) ?></textarea>
+                                        <span>وصف الشريحة <strong style="color:#ef4444;">*</strong></span>
+                                        <textarea name="slides[<?= $index ?>][caption]" rows="2" required><?= htmlspecialchars((string) ($slide['caption'] ?? '')) ?></textarea>
                                     </label>
                                 </article>
                             <?php endforeach; ?>
                         </div>
                     </section>
+
+                    <script>
+                    function renumberHeroSlides() {
+                        const stack = document.getElementById('hero-slides-stack');
+                        if (!stack) return;
+                        const cards = stack.querySelectorAll('.builder-slide-card');
+                        cards.forEach((card, i) => {
+                            const badge = card.querySelector('.slide-num-badge');
+                            const lbl = card.querySelector('.slide-title-label');
+                            if (badge) badge.textContent = String(i + 1);
+                            if (lbl) lbl.textContent = 'الشريحة ' + (i + 1);
+                        });
+                        const countEl = document.getElementById('hero-slides-count');
+                        if (countEl) countEl.textContent = String(cards.length);
+                    }
+
+                    function addHeroSlide() {
+                        const stack = document.getElementById('hero-slides-stack');
+                        if (!stack) return;
+                        const idx = parseInt(stack.getAttribute('data-next-index') || '0', 10);
+                        stack.setAttribute('data-next-index', String(idx + 1));
+
+                        const card = document.createElement('article');
+                        card.className = 'builder-slide-card';
+                        card.innerHTML = `
+                            <div class="builder-slide-label">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span class="slide-num-badge"></span>
+                                    <strong class="slide-title-label"></strong>
+                                </div>
+                                <button type="button" class="button button-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="removeHeroSlide(this)">🗑️ حذف الشريحة</button>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+                                <label>
+                                    <span>رابط الصورة أو مسارها</span>
+                                    <input type="text" name="slides[${idx}][image]" value="/public/assets/images/hero/slide1.jpg" placeholder="https://... أو /public/assets/images/hero/slide1.jpg">
+                                </label>
+                                <label>
+                                    <span>أو رفع صورة جديدة (JPG, PNG, WebP)</span>
+                                    <input type="file" name="slide_uploads[${idx}]" accept=".jpg,.jpeg,.png,.webp">
+                                </label>
+                            </div>
+                            <label>
+                                <span>الشارة التعريفية أعلى العنوان (اختياري)</span>
+                                <input type="text" name="slides[${idx}][badge]" placeholder="جامعة السودان التقانية • رسالة التميز التقني">
+                            </label>
+                            <label>
+                                <span>عنوان الشريحة <strong style="color:#ef4444;">*</strong></span>
+                                <input type="text" name="slides[${idx}][title]" placeholder="أدخل عنوان الشريحة..." required>
+                            </label>
+                            <label>
+                                <span>وصف الشريحة <strong style="color:#ef4444;">*</strong></span>
+                                <textarea name="slides[${idx}][caption]" rows="2" placeholder="أدخل الوصف المختصر للشريحة..." required></textarea>
+                            </label>
+                        `;
+                        stack.appendChild(card);
+                        renumberHeroSlides();
+                        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+
+                    function removeHeroSlide(btn) {
+                        const stack = document.getElementById('hero-slides-stack');
+                        if (!stack) return;
+                        const cards = stack.querySelectorAll('.builder-slide-card');
+                        if (cards.length <= 1) {
+                            alert('يجب الإبقاء على شريحة واحدة على الأقل في الواجهة الرئيسية.');
+                            return;
+                        }
+                        const card = btn.closest('.builder-slide-card');
+                        if (card) {
+                            card.remove();
+                            renumberHeroSlides();
+                        }
+                    }
+                    </script>
 
                     <!-- About Tabs Section -->
                     <section class="builder-section admin-panel" id="about-tabs">

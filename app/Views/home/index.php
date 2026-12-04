@@ -18,88 +18,119 @@ $typeBadges = [
 <!-- ======================================================================= -->
 <!-- LUXURY CINEMATIC HERO (Serene, Authoritative, Uncluttered)               -->
 <!-- ======================================================================= -->
+<?php
+$rawHeroSlides = is_array($hero['slides'] ?? null) ? $hero['slides'] : [];
+$defaultHeroFallbackImages = [
+    $config['base_url'] . '/public/assets/images/hero/slide1.jpg',
+    $config['base_url'] . '/public/assets/images/hero/slide2.jpg',
+    $config['base_url'] . '/public/assets/images/hero/slide3.jpg',
+];
+if (empty($rawHeroSlides)) {
+    $rawHeroSlides = [
+        [
+            'image' => $defaultHeroFallbackImages[0],
+            'badge' => 'جامعة السودان التقانية • صرح رائد في التعليم التكنولوجي والتطبيقي',
+            'title' => 'نبني كفاءات المستقبل.. ونقود مسيرة الابتكار التقني',
+            'caption' => 'منظومة تعليمية متقدمة تجمع بين التحصيل الأكاديمي الرصين والتدريب العملي الميداني، لإعداد خريجين مؤهلين يقودون سوق العمل والتنمية في السودان.',
+        ],
+        [
+            'image' => $defaultHeroFallbackImages[1],
+            'badge' => 'البرامج الأكاديمية والمهنية • جودة التعليم والاعتماد',
+            'title' => 'تخصصات تقنية وهندسية تستجيب لاحتياجات التنمية',
+            'caption' => 'برامج دراسية معتمدة ترتكز على معايير الجودة العالمية، تمنح الطلاب المهارات التطبيقية التي تضمن جاهزيتهم للمنافسة محلياً ودولياً.',
+        ],
+        [
+            'image' => $defaultHeroFallbackImages[2],
+            'badge' => 'البحث العلمي والشراكات • خدمة المجتمع والصناعة',
+            'title' => 'شراكات استراتيجية تدعم البحث والتطبيق',
+            'caption' => 'تعاون متواصل مع القطاعات الصناعية والمؤسسات المهنية لربط أبحاث الجامعة بالواقع الإنتاجي ودعم الابتكار المجتمعي.',
+        ],
+    ];
+}
+$englishSlidePresets = [
+    0 => [
+        'badge' => 'Sudan Technological University • Leader in Applied & Tech Education',
+        'title' => 'Building Future Talent.. Leading Technological Innovation',
+        'caption' => 'An advanced academic ecosystem combining rigorous theory with hands-on workshop training to prepare career-ready graduates across Sudan.',
+    ],
+    1 => [
+        'badge' => 'Academic & Vocational Programs • Quality & Accreditation',
+        'title' => 'Engineering & Tech Programs Driven by Development Needs',
+        'caption' => 'Accredited curricula built on international quality standards, equipping students with practical competencies for local and global markets.',
+    ],
+    2 => [
+        'badge' => 'Applied Research & Partnerships • Community & Industry',
+        'title' => 'Strategic Partnerships Supporting Research & Practice',
+        'caption' => 'Ongoing collaboration with industrial and professional sectors connecting university research to real production and innovation.',
+    ],
+];
+?>
 <section class="luxury-hero-section">
     <div class="hero-slider-container">
-        <!-- Slide 1 -->
-        <div class="hero-slide active" data-bg="<?= htmlspecialchars($config['base_url']) ?>/public/assets/images/hero/slide1.jpg">
-            <div class="hero-content-wrapper">
-                <div class="hero-kicker-badge">
-                    <span class="hkb-dot"></span>
-                    <span><?= htmlspecialchars(__t('جامعة السودان التقانية • صرح رائد في التعليم التكنولوجي والتطبيقي', 'Sudan Technological University • Leader in Applied & Tech Education')) ?></span>
-                </div>
-                <h1 class="hero-main-title">
-                    <?= htmlspecialchars(__t('نبني كفاءات المستقبل.. ونقود مسيرة الابتكار التقني', 'Building Future Talent.. Leading Technological Innovation')) ?>
-                </h1>
-                <p class="hero-subtitle">
-                    <?= htmlspecialchars(__t('منظومة تعليمية متقدمة تجمع بين التحصيل الأكاديمي الرصين والتدريب العملي الميداني، لإعداد خريجين مؤهلين يقودون سوق العمل والتنمية في السودان.', 'An advanced academic ecosystem combining rigorous theory with hands-on workshop training to prepare career-ready graduates across Sudan.')) ?>
-                </p>
-                <div class="hero-cta-buttons">
-                    <a href="#colleges" class="hero-btn hero-btn-primary">
-                        <span><?= htmlspecialchars(__t('استكشف كليات الجامعة', 'Explore Colleges')) ?></span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                    <a href="#about-stu" class="hero-btn hero-btn-secondary">
-                        <span><?= htmlspecialchars(__t('عن الجامعة والرسالة', 'About & Mission')) ?></span>
-                    </a>
-                </div>
-            </div>
-        </div>
+        <?php foreach ($rawHeroSlides as $sIdx => $slide): ?>
+            <?php
+            $rawSlideImg = trim((string) ($slide['image'] ?? ''));
+            if ($rawSlideImg === '') {
+                $bgUrl = $defaultHeroFallbackImages[$sIdx % 3];
+            } elseif (str_starts_with($rawSlideImg, 'http://') || str_starts_with($rawSlideImg, 'https://')) {
+                $bgUrl = $rawSlideImg;
+            } else {
+                $basePrefix = rtrim((string) ($config['base_url'] ?? ''), '/');
+                $bgUrl = ($basePrefix !== '' && !str_starts_with($rawSlideImg, $basePrefix . '/'))
+                    ? $basePrefix . '/' . ltrim($rawSlideImg, '/')
+                    : $rawSlideImg;
+            }
 
-        <!-- Slide 2 -->
-        <div class="hero-slide" data-bg="<?= htmlspecialchars($config['base_url']) ?>/public/assets/images/hero/slide2.jpg">
-            <div class="hero-content-wrapper">
-                <div class="hero-kicker-badge">
-                    <span class="hkb-dot"></span>
-                    <span><?= htmlspecialchars(__t('البرامج الأكاديمية والمهنية • جودة التعليم والاعتماد', 'Academic & Vocational Programs • Quality & Accreditation')) ?></span>
-                </div>
-                <h1 class="hero-main-title">
-                    <?= htmlspecialchars(__t('تخصصات تقنية وهندسية تستجيب لاحتياجات التنمية', 'Engineering & Tech Programs Driven by Development Needs')) ?>
-                </h1>
-                <p class="hero-subtitle">
-                    <?= htmlspecialchars(__t('برامج دراسية معتمدة ترتكز على معايير الجودة العالمية، تمنح الطلاب المهارات التطبيقية التي تضمن جاهزيتهم للمنافسة محلياً ودولياً.', 'Accredited curricula built on international quality standards, equipping students with practical competencies for local and global markets.')) ?>
-                </p>
-                <div class="hero-cta-buttons">
-                    <a href="#colleges" class="hero-btn hero-btn-primary">
-                        <span><?= htmlspecialchars(__t('تخصصات الكليات', 'College Programs')) ?></span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                    <a href="#about-stu" class="hero-btn hero-btn-secondary">
-                        <span><?= htmlspecialchars(__t('الرؤية التعليمية', 'Educational Vision')) ?></span>
-                    </a>
-                </div>
-            </div>
-        </div>
+            $slideBadge = trim((string) ($slide['badge'] ?? ''));
+            if ($slideBadge === '') {
+                $slideBadge = __t(
+                    'جامعة السودان التقانية • صرح رائد في التعليم التكنولوجي والتطبيقي',
+                    $englishSlidePresets[$sIdx % 3]['badge']
+                );
+            } elseif (Lang::isEnglish() && isset($englishSlidePresets[$sIdx]) && preg_match('/\p{Arabic}/u', $slideBadge)) {
+                $slideBadge = $englishSlidePresets[$sIdx]['badge'];
+            }
 
-        <!-- Slide 3 -->
-        <div class="hero-slide" data-bg="<?= htmlspecialchars($config['base_url']) ?>/public/assets/images/hero/slide3.jpg">
-            <div class="hero-content-wrapper">
-                <div class="hero-kicker-badge">
-                    <span class="hkb-dot"></span>
-                    <span><?= htmlspecialchars(__t('البحث العلمي والشراكات • خدمة المجتمع والصناعة', 'Applied Research & Partnerships • Community & Industry')) ?></span>
-                </div>
-                <h1 class="hero-main-title">
-                    <?= htmlspecialchars(__t('شراكات استراتيجية تدعم البحث والتطبيق', 'Strategic Partnerships Supporting Research & Practice')) ?>
-                </h1>
-                <p class="hero-subtitle">
-                    <?= htmlspecialchars(__t('تعاون متواصل مع القطاعات الصناعية والمؤسسات المهنية لربط أبحاث الجامعة بالواقع الإنتاجي ودعم الابتكار المجتمعي.', 'Ongoing collaboration with industrial and professional sectors connecting university research to real production and innovation.')) ?>
-                </p>
-                <div class="hero-cta-buttons">
-                    <a href="#news-room" class="hero-btn hero-btn-primary">
-                        <span><?= htmlspecialchars(__t('المركز الإعلامي', 'Media Center')) ?></span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                    <a href="#colleges" class="hero-btn hero-btn-secondary">
-                        <span><?= htmlspecialchars(__t('استعراض الكليات', 'Browse Colleges')) ?></span>
-                    </a>
+            $slideTitle = trim((string) ($slide['title'] ?? ''));
+            if ($slideTitle === '' || (Lang::isEnglish() && isset($englishSlidePresets[$sIdx]) && preg_match('/\p{Arabic}/u', $slideTitle))) {
+                $slideTitle = $englishSlidePresets[$sIdx]['title'] ?? __t('جامعة السودان التقانية', 'Sudan Technological University');
+            }
+
+            $slideCaption = trim((string) ($slide['caption'] ?? ''));
+            if ($slideCaption === '' || (Lang::isEnglish() && isset($englishSlidePresets[$sIdx]) && preg_match('/\p{Arabic}/u', $slideCaption))) {
+                $slideCaption = $englishSlidePresets[$sIdx]['caption'] ?? __t('التعليم التقني والتطبيقي في خدمة التنمية.', 'Applied and technological education serving development.');
+            }
+            ?>
+            <div class="hero-slide <?= $sIdx === 0 ? 'active' : '' ?>" data-bg="<?= htmlspecialchars($bgUrl) ?>">
+                <div class="hero-content-wrapper">
+                    <div class="hero-kicker-badge">
+                        <span class="hkb-dot"></span>
+                        <span><?= htmlspecialchars($slideBadge) ?></span>
+                    </div>
+                    <?php if ($sIdx === 0): ?>
+                        <h1 class="hero-main-title"><?= htmlspecialchars($slideTitle) ?></h1>
+                    <?php else: ?>
+                        <h2 class="hero-main-title"><?= htmlspecialchars($slideTitle) ?></h2>
+                    <?php endif; ?>
+                    <p class="hero-subtitle"><?= htmlspecialchars($slideCaption) ?></p>
+                    <div class="hero-cta-buttons">
+                        <a href="#colleges" class="hero-btn hero-btn-primary">
+                            <span><?= htmlspecialchars(__t('استكشف كليات الجامعة', 'Explore Colleges')) ?></span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </a>
+                        <a href="#president-message" class="hero-btn hero-btn-secondary">
+                            <span><?= htmlspecialchars(__t('كلمة مدير الجامعة', 'Vice-Chancellor’s Message')) ?></span>
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
+        <?php endforeach; ?>
 
         <!-- Clean Bottom Indicators Only (Zero Floating Overlap) -->
         <div class="hero-indicators">
-            <button class="hero-indicator active" data-slide="0" aria-label="Slide 1"></button>
-            <button class="hero-indicator" data-slide="1" aria-label="Slide 2"></button>
-            <button class="hero-indicator" data-slide="2" aria-label="Slide 3"></button>
+            <?php foreach ($rawHeroSlides as $sIdx => $_unusedSlide): ?>
+                <button class="hero-indicator <?= $sIdx === 0 ? 'active' : '' ?>" data-slide="<?= $sIdx ?>" aria-label="Slide <?= $sIdx + 1 ?>"></button>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
