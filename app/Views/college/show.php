@@ -30,9 +30,22 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
             <span class="current"><?= htmlspecialchars($collegeDisplayName) ?></span>
         </div>
 
-        <div class="hero-badge">
-            <span><?= htmlspecialchars(__t('جامعة السودان التقانية', 'Sudan Technological University')) ?></span>
-            <span style="background: rgba(255, 209, 102, 0.2); color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.4); padding: 2px 10px; border-radius: 20px;">📍 <?= htmlspecialchars($collegeStateDisplay) ?> - <?= htmlspecialchars($collegeCityDisplay) ?></span>
+        <div class="college-hero-meta-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px;">
+            <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); padding: 5px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; color: #ffffff;">
+                🏛️ <?= htmlspecialchars(__t('جامعة السودان التقانية', 'Sudan Technological University')) ?>
+            </span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 209, 102, 0.18); color: #fde68a; border: 1px solid rgba(255, 209, 102, 0.4); padding: 5px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 700;">
+                📍 <?= htmlspecialchars($collegeStateDisplay) ?> - <?= htmlspecialchars($collegeCityDisplay) ?>
+            </span>
+            <?php if (!empty($college['dean'])): ?>
+                <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); padding: 5px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; color: #ffffff;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span><?= htmlspecialchars(__t('عميد الكلية:', 'Dean:')) ?> <?= htmlspecialchars(Lang::personName((string) $college['dean'])) ?></span>
+                </span>
+            <?php endif; ?>
         </div>
 
         <h1 class="hero-main-title">
@@ -43,31 +56,13 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
             <?= htmlspecialchars(Lang::isEnglish() ? $collegeDisplayName . ' — ' . $collegeStateDisplay : $college['headline']) ?>
         </p>
 
-        <?php if (!empty($college['dean'])): ?>
-            <div class="college-dean-badge">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                <span><?= htmlspecialchars(__t('عميد الكلية:', 'Dean:')) ?> <?= htmlspecialchars(Lang::personName((string) $college['dean'])) ?></span>
-            </div>
-        <?php endif; ?>
-
-        <div class="hero-cta-buttons" style="margin-top: 15px;">
+        <div class="hero-cta-buttons" style="margin-top: 22px;">
             <a href="#programs" class="hero-btn hero-btn-primary">
-                <?= htmlspecialchars(__t('البرامج والتخصصات', 'Programs & Departments')) ?> (<?= $deptCount ?>)
+                <span><?= htmlspecialchars(__t('البرامج والتخصصات', 'Programs & Departments')) ?> (<?= $deptCount ?>)</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
-            <a href="#faculty" class="hero-btn hero-btn-secondary" style="border-color: rgba(255,255,255,0.4);">
-                <?= htmlspecialchars(__t('هيئة التدريس', 'Faculty')) ?> (<?= count($faculty ?? []) ?>)
-            </a>
-            <a href="#college-administrations" class="hero-btn hero-btn-secondary" style="border-color: rgba(255,255,255,0.4);">
-                <?= htmlspecialchars(__t('إدارات الكلية', 'Units')) ?> (<?= count($administrations ?? []) ?>)
-            </a>
-            <a href="#editorial" class="hero-btn hero-btn-secondary">
-                <?= htmlspecialchars(__t('المنشورات والأنشطة', 'Publications')) ?> (<?= $itemsCount ?>)
-            </a>
-            <a href="<?= htmlspecialchars($config['base_url']) ?>/college/<?= urlencode($college['slug']) ?>/contact" class="hero-btn hero-btn-secondary" style="background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #fff;">
-                <?= htmlspecialchars(__t('اتصل بالكلية ←', 'Contact College →')) ?>
+            <a href="<?= htmlspecialchars($config['base_url']) ?>/college/<?= urlencode($college['slug']) ?>/contact" class="hero-btn hero-btn-secondary" style="background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.75); color: #ffffff;">
+                <?= htmlspecialchars(__t('تواصل مع الكلية ←', 'Contact College →')) ?>
             </a>
         </div>
     </div>

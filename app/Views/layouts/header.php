@@ -111,14 +111,6 @@ if ($isCollegeContext) {
                     </svg>
                     <?= htmlspecialchars((string) ($college['email'] ?? 'info@stu.edu.sd')) ?>
                 </span>
-                <?php if (!empty($college['phone'])): ?>
-                    <span class="contact-item contact-item-phone" title="هاتف الكلية">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                        </svg>
-                        <span dir="ltr"><?= htmlspecialchars((string) $college['phone']) ?></span>
-                    </span>
-                <?php endif; ?>
             <?php else: ?>
                 <span class="contact-item">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -192,13 +184,12 @@ if ($isCollegeContext) {
                 <?php $collegeHeaderName = Lang::collegeName((string) $college['slug'], (string) $college['name']); ?>
                 <a class="brand-lockup desktop-brand-lockup" href="<?= htmlspecialchars($collegeUrl) ?>" title="<?= htmlspecialchars($collegeHeaderName) ?>">
                     <?php if (!empty($collegeLogoUrl)): ?>
-                        <img class="brand-logo college-logo-badge" src="<?= htmlspecialchars($collegeLogoUrl) ?>" alt="<?= htmlspecialchars($collegeHeaderName) ?>">
-                    <?php else: ?>
-                        <span class="brand-copy">
-                            <strong class="college-brand-title"><?= htmlspecialchars($collegeHeaderName) ?></strong>
-                            <small class="college-brand-sub"><?= htmlspecialchars(Lang::term((string) ($college['state'] ?? 'ولاية الخرطوم'))) ?></small>
-                        </span>
+                        <img class="brand-logo college-logo-badge" src="<?= htmlspecialchars($collegeLogoUrl) ?>" alt="<?= htmlspecialchars($collegeHeaderName) ?>" style="width: 42px; height: 42px; flex-shrink: 0;">
                     <?php endif; ?>
+                    <span class="brand-copy">
+                        <strong class="college-brand-title" style="font-size: 0.98rem;"><?= htmlspecialchars($collegeHeaderName) ?></strong>
+                        <small class="college-brand-sub"><?= htmlspecialchars(Lang::term((string) ($college['state'] ?? 'ولاية الخرطوم'))) ?></small>
+                    </span>
                 </a>
             <?php else: ?>
                 <?php $uniHeaderTitle = __t($siteSettings['university_name_ar'] ?? 'جامعة السودان التقانية', $siteSettings['university_name_en'] ?? 'Sudan Technological University'); ?>
@@ -467,7 +458,7 @@ if ($isCollegeContext) {
             
             <!-- Search Form (Desktop - First in RTL, sits right of phone) -->
             <form class="nav-search-form header-search-compact desktop-only-action" method="get" action="<?= htmlspecialchars($config['base_url']) ?>/search">
-                <input class="nav-search-input" type="search" name="q" placeholder="<?= htmlspecialchars(__t('ابحث في الجامعة...', 'Search university...')) ?>" required>
+                <input class="nav-search-input" type="search" name="q" placeholder="<?= htmlspecialchars(__t('ابحث...', 'Search...')) ?>" required>
                 <button class="nav-search-submit" type="submit" aria-label="<?= htmlspecialchars(__t('بحث', 'Search')) ?>">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"></circle>

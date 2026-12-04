@@ -3609,7 +3609,7 @@ select {
    ========================================================================== */
 .college-luxury-hero {
     position: relative;
-    min-height: 520px;
+    min-height: 440px;
     display: flex;
     align-items: center;
     background-size: cover;
@@ -3617,7 +3617,7 @@ select {
     background-repeat: no-repeat;
     color: #ffffff;
     overflow: hidden;
-    padding: 80px 20px 100px;
+    padding: 64px 20px 104px;
 }
 
 .college-luxury-hero::before {
@@ -3998,7 +3998,7 @@ select {
 
 /* Compact Search (Desktop) */
 .header-search-compact .nav-search-input {
-    width: 130px;
+    width: 150px;
     padding: 7px 12px 7px 32px;
     font-size: 0.82rem;
     transition: width 0.25s ease;
