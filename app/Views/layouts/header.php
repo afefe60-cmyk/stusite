@@ -181,10 +181,20 @@ if ($isCollegeContext) {
 
             <!-- Brand Logo on Desktop (Logo Right) -->
             <?php if ($isCollegeContext): ?>
-                <?php $collegeHeaderName = Lang::collegeName((string) $college['slug'], (string) $college['name']); ?>
+                <?php
+                $collegeHeaderName = Lang::collegeName((string) $college['slug'], (string) $college['name']);
+                $hasCustomCollegeLogo = !empty($college['logo_image']);
+                ?>
                 <a class="brand-lockup desktop-brand-lockup" href="<?= htmlspecialchars($collegeUrl) ?>" title="<?= htmlspecialchars($collegeHeaderName) ?>">
-                    <?php if (!empty($collegeLogoUrl)): ?>
-                        <img class="brand-logo college-logo-badge" src="<?= htmlspecialchars($collegeLogoUrl) ?>" alt="<?= htmlspecialchars($collegeHeaderName) ?>" style="width: 42px; height: 42px; flex-shrink: 0;">
+                    <?php if ($hasCustomCollegeLogo): ?>
+                        <img
+                            class="brand-logo college-logo-badge"
+                            src="<?= htmlspecialchars($collegeLogoUrl) ?>"
+                            alt="<?= htmlspecialchars($collegeHeaderName) ?>"
+                            onload="if (this.naturalWidth > this.naturalHeight * 1.75 && this.nextElementSibling) { this.nextElementSibling.style.display = 'none'; }"
+                        >
+                    <?php else: ?>
+                        <span style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #082B4C, #0086BF); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">🎓</span>
                     <?php endif; ?>
                     <span class="brand-copy">
                         <strong class="college-brand-title" style="font-size: 0.98rem;"><?= htmlspecialchars($collegeHeaderName) ?></strong>
@@ -435,8 +445,8 @@ if ($isCollegeContext) {
         <div class="header-mobile-center">
             <?php if ($isCollegeContext): ?>
                 <a class="brand-lockup mobile-brand-lockup" href="<?= htmlspecialchars($collegeUrl) ?>" title="<?= htmlspecialchars((string) $college['name']) ?>">
-                    <?php if (!empty($collegeLogoUrl)): ?>
-                        <img class="brand-logo college-logo-badge" src="<?= htmlspecialchars($collegeLogoUrl) ?>" alt="<?= htmlspecialchars((string) $college['name']) ?>">
+                    <?php if (!empty($college['logo_image'])): ?>
+                        <img class="brand-logo college-logo-badge" src="<?= htmlspecialchars($collegeLogoUrl) ?>" alt="<?= htmlspecialchars((string) $college['name']) ?>" style="height: 38px; max-width: 170px;">
                     <?php else: ?>
                         <strong class="college-brand-title"><?= htmlspecialchars((string) $college['name']) ?></strong>
                     <?php endif; ?>

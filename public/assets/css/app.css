@@ -5110,14 +5110,15 @@ select {
 }
 
 .college-logo-badge {
-    width: 48px;
-    height: 48px;
+    width: auto;
+    max-width: 220px;
+    height: 46px;
     border-radius: 10px;
     object-fit: contain;
     background: #ffffff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     border: 1px solid #e2e8f0;
-    padding: 2px;
+    padding: 3px 8px;
 }
 
 .college-brand-lockup {
@@ -6990,22 +6991,25 @@ select {
     position: absolute;
     bottom: -18px;
     left: 18px;
-    width: 48px;
-    height: 48px;
+    min-width: 44px;
+    width: auto;
+    max-width: 145px;
+    height: 42px;
     border-radius: 12px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3px;
+    padding: 3px 6px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     z-index: 2;
 }
 
 .ccc-logo-crest img {
+    width: auto;
     max-width: 100%;
-    max-height: 100%;
+    max-height: 36px;
     object-fit: contain;
 }
 
