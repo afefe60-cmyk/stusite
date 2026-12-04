@@ -237,9 +237,17 @@ $statusLabels = [
                     <?php endif; ?>
                 </p>
             </div>
+            <?php
+            $collegeStatusLabel = trim((string) ($college['state'] ?? ''));
+            if ($collegeStatusLabel !== '' && !empty($college['city'])) {
+                $collegeStatusLabel .= ' • ' . trim((string) $college['city']);
+            } elseif ($collegeStatusLabel === '') {
+                $collegeStatusLabel = 'البوابة: متصلة ونشطة';
+            }
+            ?>
             <div class="builder-status">
                 <span class="builder-status-dot"></span>
-                <span><?= htmlspecialchars($collegeSlug !== '' ? $collegeSlug : 'college-portal') ?></span>
+                <span><?= htmlspecialchars($collegeStatusLabel) ?></span>
             </div>
         </header>
 
