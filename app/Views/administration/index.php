@@ -263,7 +263,20 @@ $baseUrl = htmlspecialchars($config['base_url']);
                         </div>
 
                         <?php if (!empty($leader['message'])): ?>
-                            <p class="leader-message-box"><?= htmlspecialchars((string) $leader['message']) ?></p>
+                            <?php
+                            $rawLeaderMsg = (string) $leader['message'];
+                            $isLongLeaderMsg = mb_strlen($rawLeaderMsg, 'UTF-8') > 260;
+                            ?>
+                            <div class="leader-message-box">
+                                <div id="leader-msg-<?= htmlspecialchars($officeKey) ?>" style="<?= $isLongLeaderMsg ? 'max-height: 150px; overflow: hidden;' : '' ?>">
+                                    <?= nl2br(htmlspecialchars($rawLeaderMsg)) ?>
+                                </div>
+                                <?php if ($isLongLeaderMsg): ?>
+                                    <button type="button" onclick="const el=document.getElementById('leader-msg-<?= htmlspecialchars($officeKey) ?>'); const expanded=el.style.maxHeight==='none'; el.style.maxHeight=expanded?'150px':'none'; this.textContent=expanded?'<?= htmlspecialchars(__t('قراءة الكلمة كاملة ▾', 'Read Full Message ▾')) ?>':'<?= htmlspecialchars(__t('طوي النص ▴', 'Show Less ▴')) ?>';" style="margin-top:0.5rem;background:none;border:none;color:#0086BF;font-weight:700;cursor:pointer;padding:0;font-size:0.85rem;">
+                                        <?= htmlspecialchars(__t('قراءة الكلمة كاملة ▾', 'Read Full Message ▾')) ?>
+                                    </button>
+                                <?php endif; ?>
+                            </div>
                         <?php endif; ?>
 
                         <div class="leader-card-foot">

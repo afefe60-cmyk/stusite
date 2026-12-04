@@ -12,7 +12,7 @@ final class Storage
     private ?DirectoryRepository $directoryRepo = null;
     private ?StuPassRepository $stuPassRepo = null;
 
-    private const SCHEMA_LOCK_FILE = __DIR__ . '/../../storage/.schema_v6.lock';
+    private const SCHEMA_LOCK_FILE = __DIR__ . '/../../storage/.schema_v7.lock';
 
     public function __construct(
         private Database $database,

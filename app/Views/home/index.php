@@ -193,6 +193,285 @@ $typeBadges = [
 </section>
 
 <!-- ======================================================================= -->
+<!-- UNIVERSITY PRESIDENT & WELCOMING MESSAGE SECTION                        -->
+<!-- ======================================================================= -->
+<?php
+$presidentLeader = null;
+foreach (($leadership ?? []) as $leaderRow) {
+    if (($leaderRow['office_key'] ?? '') === 'president') {
+        $presidentLeader = $leaderRow;
+        break;
+    }
+}
+$presidentOfficeTitle = Lang::isEnglish() && !empty($presidentLeader['office_title_en'])
+    ? (string) $presidentLeader['office_title_en']
+    : Lang::term((string) ($presidentLeader['office_title'] ?? 'مدير الجامعة'));
+$presidentName = Lang::isEnglish() && !empty($presidentLeader['person_name_en'])
+    ? (string) $presidentLeader['person_name_en']
+    : (string) ($presidentLeader['person_name'] ?? 'بروفيسور صلاح قاسم أحمد');
+$presidentPhoto = trim((string) ($presidentLeader['photo_path'] ?? ''));
+$presidentEmail = trim((string) ($presidentLeader['email'] ?? 'president@stu.edu.sd'));
+$rawPresidentMessage = trim((string) ($presidentLeader['message'] ?? ''));
+
+$englishWelcomeParagraphs = [
+    'Welcome to Sudan Technological University, and welcome visitors to our official electronic portal. On behalf of all university staff, it is with great pride and pleasure that I present to you essential and detailed information about our institution.',
+    'Sudan Technological University was established in 2016, inheriting several colleges founded back in 2002 and distributed across Sudan. This makes STU a truly national university with campuses across all states, anchoring and spreading technical education across a broad segment of our local communities.',
+    'As a relatively young institution dedicated to technical and technological education, STU stands first among 32 public universities in Sudan, aspiring to be at the forefront of technology-driven education across engineering, agricultural, health, and service disciplines. Through your visit to our portal, we aim to share college profiles, regulations, curricula, and programs designed to meet student aspirations and national development needs in Sudan.',
+    'Students at Sudan Technological University benefit from modern training aids comparable to real-world industry environments, guided by qualified faculty and experts who prepare them for the labor market. Finally, I encourage you to spend time exploring our website for a complete picture of the university, and please do not hesitate to contact any member of our university for further information. Thank you.',
+];
+
+if (Lang::isEnglish() && (str_contains($rawPresidentMessage, 'مرحباً بكم في جامعة السودان التقانية') || $rawPresidentMessage === '')) {
+    $presidentParagraphs = $englishWelcomeParagraphs;
+} elseif ($rawPresidentMessage !== '') {
+    $presidentParagraphs = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/u', $rawPresidentMessage) ?: [])));
+} else {
+    $presidentParagraphs = [
+        'مرحباً بكم في جامعة السودان التقانية، ومرحباً بكم زواراً لصفحة الجامعة الإلكترونية. وإنابةً عن كل العاملين في الجامعة وبكل السرور والفخر أقدم لكم المعلومات الأساسية والمفصلة عن الجامعة.',
+    ];
+}
+?>
+<style>
+.president-speech-section {
+    padding: 4.5rem 0;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f8fc 100%);
+    border-top: 1px solid #e2ebf4;
+    border-bottom: 1px solid #e2ebf4;
+}
+.president-speech-container {
+    width: min(1240px, calc(100% - 2rem));
+    margin: 0 auto;
+}
+.president-speech-card {
+    background: #ffffff;
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    padding: clamp(1.5rem, 3vw, 2.75rem);
+    box-shadow: 0 20px 50px rgba(8, 43, 76, 0.07);
+    display: grid;
+    grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+    align-items: start;
+    position: relative;
+    overflow: hidden;
+}
+.president-speech-card::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #082B4C, #0086BF, #C79939);
+}
+.president-portrait-col {
+    background: linear-gradient(160deg, #082B4C 0%, #0b3c6b 65%, #006694 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 1.75rem 1.4rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    box-shadow: 0 14px 32px rgba(8, 43, 76, 0.18);
+}
+.president-photo-box {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(135deg, #C79939, #f3d078);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+.president-photo-box img,
+.president-photo-fallback {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+.president-photo-fallback {
+    background: #06213b;
+    color: #f3d078;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+.president-office-tag {
+    display: inline-block;
+    background: rgba(199, 153, 57, 0.2);
+    border: 1px solid rgba(243, 208, 120, 0.45);
+    color: #fde68a;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.president-portrait-col h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.4;
+}
+.president-uni-sub {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin: 0;
+}
+.president-portrait-actions {
+    width: 100%;
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.35rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.president-portrait-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 700;
+    transition: background 0.2s ease;
+}
+.president-portrait-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+.president-speech-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.president-speech-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 1rem;
+}
+.president-speech-head h2 {
+    margin: 0.25rem 0 0;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    color: #082B4C;
+    line-height: 1.3;
+}
+.president-quote-badge {
+    font-size: 2.2rem;
+    line-height: 1;
+    color: #C79939;
+    font-family: Georgia, serif;
+    opacity: 0.85;
+}
+.president-speech-paragraphs {
+    display: grid;
+    gap: 0.95rem;
+}
+.president-speech-paragraphs p {
+    margin: 0;
+    color: #1e293b;
+    font-size: 1.02rem;
+    line-height: 1.9;
+    text-align: justify;
+}
+.president-speech-signoff {
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed #cbd5e1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+.president-speech-signoff strong {
+    color: #082B4C;
+    font-size: 1rem;
+}
+.president-speech-signoff span {
+    color: #64748b;
+    font-size: 0.88rem;
+}
+@media (max-width: 900px) {
+    .president-speech-card {
+        grid-template-columns: 1fr;
+    }
+    .president-speech-paragraphs p {
+        text-align: start;
+    }
+}
+</style>
+
+<section class="president-speech-section" id="president-message">
+    <div class="president-speech-container">
+        <div class="president-speech-card">
+            <aside class="president-portrait-col">
+                <div class="president-photo-box">
+                    <?php if ($presidentPhoto !== ''): ?>
+                        <img src="<?= htmlspecialchars($presidentPhoto) ?>" alt="<?= htmlspecialchars($presidentName) ?>">
+                    <?php else: ?>
+                        <div class="president-photo-fallback" aria-hidden="true">👑</div>
+                    <?php endif; ?>
+                </div>
+                <span class="president-office-tag"><?= htmlspecialchars($presidentOfficeTitle) ?></span>
+                <h3><?= htmlspecialchars($presidentName) ?></h3>
+                <p class="president-uni-sub"><?= htmlspecialchars(__t('جامعة السودان التقانية', 'Sudan Technological University')) ?></p>
+
+                <div class="president-portrait-actions">
+                    <?php if ($presidentEmail !== ''): ?>
+                        <a href="mailto:<?= htmlspecialchars($presidentEmail) ?>" class="president-portrait-link" dir="ltr">
+                            ✉️ <?= htmlspecialchars($presidentEmail) ?>
+                        </a>
+                    <?php endif; ?>
+                    <a href="<?= htmlspecialchars($config['base_url']) ?>/administrations#executive-leadership" class="president-portrait-link">
+                        <span><?= htmlspecialchars(__t('القيادة والهيكل الإداري ←', 'Leadership & Structure →')) ?></span>
+                    </a>
+                </div>
+            </aside>
+
+            <div class="president-speech-content">
+                <div class="president-speech-head">
+                    <div>
+                        <span class="sub-kicker"><?= htmlspecialchars(__t('كلمة مدير الجامعة', 'Vice-Chancellor’s Welcome Message')) ?></span>
+                        <h2><?= htmlspecialchars(__t('رسالة ترحيبية إلى زوار ومنسوبي الجامعة', 'A Welcome Message to Our Visitors & Community')) ?></h2>
+                    </div>
+                    <span class="president-quote-badge" aria-hidden="true">❝</span>
+                </div>
+
+                <div class="president-speech-paragraphs">
+                    <?php foreach ($presidentParagraphs as $para): ?>
+                        <p><?= nl2br(htmlspecialchars($para)) ?></p>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="president-speech-signoff">
+                    <div>
+                        <strong><?= htmlspecialchars($presidentName) ?></strong>
+                        <span> &mdash; <?= htmlspecialchars($presidentOfficeTitle) ?></span>
+                    </div>
+                    <a href="<?= htmlspecialchars($config['base_url']) ?>/#colleges" class="curated-header-link">
+                        <span><?= htmlspecialchars(__t('تصفح كليات الجامعة الـ ' . count($colleges), 'Explore Our ' . count($colleges) . ' Colleges')) ?></span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================================================= -->
 <!-- CURATED COLLEGES SHOWCASE (Interactive Carousel Slider)                 -->
 <!-- ======================================================================= -->
 <section class="curated-colleges-section" id="colleges">

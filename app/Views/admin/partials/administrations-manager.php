@@ -61,8 +61,10 @@
                             <input type="text" name="person_name_en" value="<?= htmlspecialchars((string) ($leader['person_name_en'] ?? '')) ?>" dir="ltr">
                         </label>
                         <label>
-                            <span style="font-size: 0.82rem; font-weight: 600;">رسالة / اختصاص المنصب</span>
-                            <textarea name="message" rows="2"><?= htmlspecialchars((string) ($leader['message'] ?? '')) ?></textarea>
+                            <span style="font-size: 0.82rem; font-weight: 600;">
+                                <?= $officeKey === 'president' ? 'كلمة مدير الجامعة (تظهر كاملة في الرئيسية ودليل الإدارات)' : 'رسالة / اختصاص المنصب' ?>
+                            </span>
+                            <textarea name="message" rows="<?= $officeKey === 'president' ? '6' : '3' ?>" style="line-height:1.7;"><?= htmlspecialchars((string) ($leader['message'] ?? '')) ?></textarea>
                         </label>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                             <label>

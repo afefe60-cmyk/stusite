@@ -22,6 +22,7 @@ final class SeedManager
         $this->seedDeanshipsIfNeeded();
         $this->seedAdministrationsIfNeeded();
         $this->seedLeadershipIfNeeded();
+        $this->ensurePresidentProfileAndMessage();
         $this->ensureTopbarNavigationLinks();
         $this->seedFacultyMembersIfNeeded();
         $this->ensureRequiredUsers();
@@ -792,6 +793,40 @@ final class SeedManager
         }
     }
 
+    private const DEFAULT_PRESIDENT_MESSAGE = "مرحباً بكم في جامعة السودان التقانية، ومرحباً بكم زواراً لصفحة الجامعة الإلكترونية. وإنابةً عن كل العاملين في الجامعة وبكل السرور والفخر أقدم لكم المعلومات الأساسية والمفصلة عن الجامعة.\n\nتأسست جامعة السودان التقانية في العام 2016، ولكنها ورثت عدداً من الكليات يعود تأسيسها للعام 2002 والمنتشرة في كل السودان؛ الأمر الذي جعل الجامعة جامعةً قومية حقيقية بحكم أن الكليات موزعة في كل الولايات، وأن التعليم التقني تم توطينه ونشره في قطاع واسع من المجتمع المحلي.\n\nجامعة السودان التقانية تُعتبر نسبياً حديثة ومهتمة بالتعليم التقني والتقاني، وهي الأولى ضمن 32 جامعة حكومية في السودان، وتأمل أن تكون في طليعة مقدمي برامج التعليم المعتمد على التقنية ومخرجاته في التخصصات الهندسية والزراعية والصحية والخدمية. كما أتمنى بزيارتكم لصفحتنا أن نكون قادرين على مشاركتكم بمعلومات الكليات واللوائح والأسس الجامعية؛ حيث ستجدون معلومات عن المناهج والبرامج المقدمة من الجامعة، والتي صُممت لتلبي رغبات الطلاب وحاجات المجتمع والتنمية في بلد نامٍ كالسودان.\n\nالطلاب في جامعة السودان التقانية غالباً سيستمتعون باستخدام معينات حديثة ومشابهة لتلك المتاحة في حقل العمل، وسيدرسون بواسطة أساتذة أكفاء وخبراء في بيئة تساعد على إعدادهم لسوق العمل. أخيراً، أود أن أشجعكم لإمضاء وقت في السياحة في صفحة الجامعة لأخذ صورة جيدة عن الجامعة، وأرجو صادقاً أن تجدوا في صفحتنا كل مفيد، وألا تترددوا في الاتصال بأي من منسوبي الجامعة لمزيد من المعلومات. مع وافر الشكر.";
+
+    private function ensurePresidentProfileAndMessage(): void
+    {
+        $pdo = $this->database->pdo();
+        $stmt = $pdo->prepare('SELECT person_name, message FROM university_leadership WHERE office_key = "president" LIMIT 1');
+        $stmt->execute();
+        $row = $stmt->fetch();
+        if (!is_array($row)) {
+            return;
+        }
+
+        $currentName = trim((string) ($row['person_name'] ?? ''));
+        $currentMsg = trim((string) ($row['message'] ?? ''));
+        $legacyNames = ['', 'مدير الجامعة', 'بروفيسور مدير جامعة السودان التقانية'];
+        $legacyMsg = 'القيادة التنفيذية والأكاديمية العليا للجامعة ورئاسة مجلسها وتوجيه استراتيجيتها الوطنية في التعليم التقاني.';
+
+        $newName = in_array($currentName, $legacyNames, true) ? 'بروفيسور صلاح قاسم أحمد' : $currentName;
+        $newMsg = ($currentMsg === '' || $currentMsg === $legacyMsg) ? self::DEFAULT_PRESIDENT_MESSAGE : $currentMsg;
+
+        $update = $pdo->prepare(
+            'UPDATE university_leadership
+             SET person_name = :person_name,
+                 person_name_en = :person_name_en,
+                 message = :message
+             WHERE office_key = "president"'
+        );
+        $update->execute([
+            'person_name' => $newName,
+            'person_name_en' => 'Prof. Salah Qasim Ahmed',
+            'message' => $newMsg,
+        ]);
+    }
+
     private function seedLeadershipIfNeeded(): void
     {
         $pdo = $this->database->pdo();
@@ -811,10 +846,10 @@ final class SeedManager
                 'office_key' => 'president',
                 'office_title' => 'مدير الجامعة',
                 'office_title_en' => 'University Vice-Chancellor (President)',
-                'person_name' => 'بروفيسور مدير جامعة السودان التقانية',
-                'person_name_en' => 'Prof. Vice-Chancellor of STU',
+                'person_name' => 'بروفيسور صلاح قاسم أحمد',
+                'person_name_en' => 'Prof. Salah Qasim Ahmed',
                 'photo_path' => '',
-                'message' => 'القيادة التنفيذية والأكاديمية العليا للجامعة ورئاسة مجلسها وتوجيه استراتيجيتها الوطنية في التعليم التقاني.',
+                'message' => self::DEFAULT_PRESIDENT_MESSAGE,
                 'email' => 'president@stu.edu.sd',
                 'phone' => '+249 183 712345',
                 'display_order' => 1,
