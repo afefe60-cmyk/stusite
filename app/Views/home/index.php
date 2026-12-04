@@ -142,9 +142,9 @@ $englishSlidePresets = [
     <div class="stats-ribbon-container">
         <div class="stats-ribbon-grid">
             <article class="stat-ribbon-item">
-                <div class="sri-number stat-number" data-target="<?= $collegeCount ?>">4</div>
+                <div class="sri-number stat-number" data-target="<?= $collegeCount ?>"><?= $collegeCount ?></div>
                 <div class="sri-info">
-                    <strong><?= htmlspecialchars(__t('كليات جامعية متخصصة', 'Specialized Colleges')) ?></strong>
+                    <strong><?= htmlspecialchars(__t(($collegeCount >= 3 && $collegeCount <= 10) ? 'كليات جامعية متخصصة' : 'كلية جامعية متخصصة', 'Specialized Colleges')) ?></strong>
                     <small><?= htmlspecialchars(__t('منتشرة عبر مختلف ولايات السودان', 'Located across Sudanese states')) ?></small>
                 </div>
             </article>
