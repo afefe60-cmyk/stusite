@@ -201,6 +201,16 @@ if ($isCollegeContext) {
                         <small class="college-brand-sub"><?= htmlspecialchars(Lang::term((string) ($college['state'] ?? 'ولاية الخرطوم'))) ?></small>
                     </span>
                 </a>
+                <?php if ($hasCustomCollegeLogo): ?>
+                    <script>
+                    (function () {
+                        const img = document.querySelector('.desktop-brand-lockup .college-logo-badge');
+                        if (img && img.complete && img.naturalWidth > img.naturalHeight * 1.75 && img.nextElementSibling) {
+                            img.nextElementSibling.style.display = 'none';
+                        }
+                    })();
+                    </script>
+                <?php endif; ?>
             <?php else: ?>
                 <?php $uniHeaderTitle = __t($siteSettings['university_name_ar'] ?? 'جامعة السودان التقانية', $siteSettings['university_name_en'] ?? 'Sudan Technological University'); ?>
                 <a class="brand-lockup desktop-brand-lockup" href="<?= htmlspecialchars($config['base_url']) ?>/" title="<?= htmlspecialchars($uniHeaderTitle) ?>">

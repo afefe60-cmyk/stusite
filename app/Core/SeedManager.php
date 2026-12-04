@@ -19,6 +19,7 @@ final class SeedManager
         $this->seedDepartmentsIfNeeded();
         $this->enrichSpecializedDepartmentsIfNeeded();
         $this->enrichCollegesLocationIfNeeded();
+        $this->ensureCollegeLogosFromAssets();
         $this->seedDeanshipsIfNeeded();
         $this->seedAdministrationsIfNeeded();
         $this->seedLeadershipIfNeeded();
@@ -611,6 +612,40 @@ final class SeedManager
                         'email' => $data['email'],
                         'phone' => $data['phone'],
                     ]);
+                }
+            }
+        }
+    }
+
+    private function ensureCollegeLogosFromAssets(): void
+    {
+        $pdo = $this->database->pdo();
+        $logosDir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'images' . DIRECTORY_SEPARATOR . 'colleges' . DIRECTORY_SEPARATOR . 'logos';
+        if (!is_dir($logosDir)) {
+            return;
+        }
+
+        $rows = $pdo->query('SELECT id, slug, logo_image FROM colleges')->fetchAll(PDO::FETCH_ASSOC);
+        if (!is_array($rows)) {
+            return;
+        }
+
+        $updateStmt = $pdo->prepare('UPDATE colleges SET logo_image = :logo_image WHERE id = :id');
+        foreach ($rows as $row) {
+            $slug = trim((string) ($row['slug'] ?? ''));
+            $currentLogo = trim((string) ($row['logo_image'] ?? ''));
+            if ($slug === '' || $currentLogo !== '') {
+                continue;
+            }
+
+            foreach (['png', 'jpg', 'jpeg', 'webp'] as $ext) {
+                $candidate = $logosDir . DIRECTORY_SEPARATOR . $slug . '.' . $ext;
+                if (is_file($candidate)) {
+                    $updateStmt->execute([
+                        'id' => (int) $row['id'],
+                        'logo_image' => '/public/assets/images/colleges/logos/' . $slug . '.' . $ext,
+                    ]);
+                    break;
                 }
             }
         }

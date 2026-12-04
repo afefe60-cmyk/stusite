@@ -4471,7 +4471,9 @@ select {
 }
 
 .ncd-item-crest {
-    width: 32px;
+    min-width: 36px;
+    width: auto;
+    max-width: 105px;
     height: 32px;
     border-radius: 8px;
     background: #f8fafc;
@@ -4479,7 +4481,7 @@ select {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2px;
+    padding: 2px 5px;
     flex-shrink: 0;
     transition: border-color 0.18s;
 }
@@ -4490,8 +4492,9 @@ select {
 }
 
 .ncd-item-logo {
+    width: auto;
     max-width: 100%;
-    max-height: 100%;
+    max-height: 26px;
     object-fit: contain;
 }
 
