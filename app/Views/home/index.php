@@ -229,13 +229,20 @@ if (Lang::isEnglish() && (str_contains($rawPresidentMessage, 'مرحباً بك�
         'مرحباً بكم في جامعة السودان التقانية، ومرحباً بكم زواراً لصفحة الجامعة الإلكترونية. وإنابةً عن كل العاملين في الجامعة وبكل السرور والفخر أقدم لكم المعلومات الأساسية والمفصلة عن الجامعة.',
     ];
 }
+$leadParagraph = $presidentParagraphs[0] ?? '';
+$secondParagraph = $presidentParagraphs[1] ?? '';
+$extraParagraphs = array_slice($presidentParagraphs, 2);
+
+$speechHighlights = Lang::isEnglish()
+    ? ['🏛️ Heritage since 2002 • Univ. Est. 2016', '🇸🇩 1st Tech Univ. Among 32 Public Univs.', '⚙️ Industry-Ready Hands-On Training']
+    : ['🏛️ إرث منذ 2002 وتأسيس الجامعة 2016', '🇸🇩 الأولى تقانياً ضمن 32 جامعة حكومية', '⚙️ تأهيل تطبيقي لسوق العمل'];
 ?>
 <style>
 .president-speech-section {
-    padding: 4.5rem 0;
-    background: linear-gradient(180deg, #ffffff 0%, #f4f8fc 100%);
-    border-top: 1px solid #e2ebf4;
-    border-bottom: 1px solid #e2ebf4;
+    padding: 4rem 0;
+    background: linear-gradient(180deg, #ffffff 0%, #f6f9fc 100%);
+    border-top: 1px solid #e6edf5;
+    border-bottom: 1px solid #e6edf5;
 }
 .president-speech-container {
     width: min(1240px, calc(100% - 2rem));
@@ -243,14 +250,14 @@ if (Lang::isEnglish() && (str_contains($rawPresidentMessage, 'مرحباً بك�
 }
 .president-speech-card {
     background: #ffffff;
-    border: 1px solid #dbe4f0;
-    border-radius: 26px;
-    padding: clamp(1.5rem, 3vw, 2.75rem);
-    box-shadow: 0 20px 50px rgba(8, 43, 76, 0.07);
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    padding: clamp(1.35rem, 2.5vw, 2.25rem);
+    box-shadow: 0 16px 40px rgba(8, 43, 76, 0.05);
     display: grid;
-    grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
-    gap: clamp(1.5rem, 3.5vw, 3rem);
-    align-items: start;
+    grid-template-columns: minmax(270px, 330px) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: stretch;
     position: relative;
     overflow: hidden;
 }
@@ -259,99 +266,105 @@ if (Lang::isEnglish() && (str_contains($rawPresidentMessage, 'مرحباً بك�
     position: absolute;
     inset-inline: 0;
     top: 0;
-    height: 5px;
+    height: 4px;
     background: linear-gradient(90deg, #082B4C, #0086BF, #C79939);
 }
 .president-portrait-col {
-    background: linear-gradient(160deg, #082B4C 0%, #0b3c6b 65%, #006694 100%);
-    color: #ffffff;
-    border-radius: 20px;
-    padding: 1.75rem 1.4rem;
-    text-align: center;
+    background: linear-gradient(170deg, #f8fbff 0%, #eef4fb 100%);
+    border: 1px solid #dce6f2;
+    color: #082B4C;
+    border-radius: 18px;
+    padding: 1rem;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.9rem;
-    box-shadow: 0 14px 32px rgba(8, 43, 76, 0.18);
+    justify-content: space-between;
+    gap: 1rem;
 }
 .president-photo-box {
-    width: 148px;
-    height: 148px;
-    border-radius: 50%;
-    padding: 4px;
-    background: linear-gradient(135deg, #C79939, #f3d078);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    height: 270px;
+    border-radius: 14px;
     overflow: hidden;
+    background: linear-gradient(135deg, #0b345c, #0086BF);
+    box-shadow: 0 10px 24px rgba(8, 43, 76, 0.12);
+    border: 1px solid rgba(8, 43, 76, 0.08);
+    position: relative;
 }
 .president-photo-box img,
 .president-photo-fallback {
     width: 100%;
     height: 100%;
-    border-radius: 50%;
     object-fit: cover;
+    object-position: center 20%;
     display: block;
 }
 .president-photo-fallback {
-    background: #06213b;
     color: #f3d078;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.6rem;
+    font-size: 3rem;
     font-weight: 800;
-    letter-spacing: 1px;
+}
+.president-identity-box {
+    text-align: center;
+    padding: 0.25rem 0.5rem;
 }
 .president-office-tag {
     display: inline-block;
-    background: rgba(199, 153, 57, 0.2);
-    border: 1px solid rgba(243, 208, 120, 0.45);
-    color: #fde68a;
-    padding: 0.3rem 0.9rem;
+    background: rgba(0, 134, 191, 0.1);
+    border: 1px solid rgba(0, 134, 191, 0.22);
+    color: #0b5daa;
+    padding: 0.25rem 0.85rem;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
+    margin-bottom: 0.45rem;
 }
 .president-portrait-col h3 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 800;
-    color: #ffffff;
+    color: #082B4C;
     line-height: 1.4;
 }
 .president-uni-sub {
-    font-size: 0.85rem;
-    color: #cbd5e1;
-    margin: 0;
+    font-size: 0.84rem;
+    color: #64748b;
+    margin: 0.2rem 0 0;
 }
 .president-portrait-actions {
     width: 100%;
     display: grid;
-    gap: 0.55rem;
-    margin-top: 0.35rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #dbe4f0;
 }
 .president-portrait-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 0.6rem 0.9rem;
+    padding: 0.58rem 0.85rem;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
+    background: #ffffff;
+    border: 1px solid #dbe4f0;
+    color: #082B4C;
     text-decoration: none;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     font-weight: 700;
-    transition: background 0.2s ease;
+    transition: all 0.2s ease;
 }
 .president-portrait-link:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: #082B4C;
+    color: #ffffff;
+    border-color: #082B4C;
 }
 .president-speech-content {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    justify-content: space-between;
+    gap: 1.1rem;
 }
 .president-speech-head {
     display: flex;
@@ -359,36 +372,85 @@ if (Lang::isEnglish() && (str_contains($rawPresidentMessage, 'مرحباً بك�
     justify-content: space-between;
     align-items: flex-start;
     gap: 0.75rem;
-    border-bottom: 1px solid #e2e8f0;
-    padding-bottom: 1rem;
+    border-bottom: 1px solid #eef2f7;
+    padding-bottom: 0.9rem;
 }
 .president-speech-head h2 {
     margin: 0.25rem 0 0;
-    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
     color: #082B4C;
-    line-height: 1.3;
+    line-height: 1.35;
 }
 .president-quote-badge {
-    font-size: 2.2rem;
+    font-size: 2rem;
     line-height: 1;
     color: #C79939;
     font-family: Georgia, serif;
     opacity: 0.85;
 }
+.president-lead-quote {
+    margin: 0;
+    padding: 0.95rem 1.15rem;
+    background: #f8fafc;
+    border-inline-start: 4px solid #C79939;
+    border-radius: 12px;
+    color: #1e293b;
+    font-size: 1.02rem;
+    font-weight: 500;
+    line-height: 1.85;
+    max-width: 66ch;
+}
+.president-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+.president-highlight-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.38rem 0.8rem;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    color: #0b4a7c;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
 .president-speech-paragraphs {
     display: grid;
-    gap: 0.95rem;
+    gap: 0.9rem;
+    max-width: 66ch;
 }
 .president-speech-paragraphs p {
     margin: 0;
-    color: #1e293b;
-    font-size: 1.02rem;
+    color: #334155;
+    font-size: 0.99rem;
     line-height: 1.9;
-    text-align: justify;
+    text-align: start;
+}
+.president-expand-btn {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid #bfdbfe;
+    background: #f0f9ff;
+    color: #0369a1;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.president-expand-btn:hover {
+    background: #0086BF;
+    color: #ffffff;
+    border-color: #0086BF;
 }
 .president-speech-signoff {
-    margin-top: 0.5rem;
-    padding-top: 1rem;
+    margin-top: 0.25rem;
+    padding-top: 0.9rem;
     border-top: 1px dashed #cbd5e1;
     display: flex;
     flex-wrap: wrap;
@@ -398,18 +460,18 @@ if (Lang::isEnglish() && (str_contains($rawPresidentMessage, 'مرحباً بك�
 }
 .president-speech-signoff strong {
     color: #082B4C;
-    font-size: 1rem;
+    font-size: 0.98rem;
 }
 .president-speech-signoff span {
     color: #64748b;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
 }
 @media (max-width: 900px) {
     .president-speech-card {
         grid-template-columns: 1fr;
     }
-    .president-speech-paragraphs p {
-        text-align: start;
+    .president-photo-box {
+        height: 240px;
     }
 }
 </style>
@@ -425,9 +487,12 @@ if (Lang::isEnglish() && (str_contains($rawPresidentMessage, 'مرحباً بك�
                         <div class="president-photo-fallback" aria-hidden="true">👑</div>
                     <?php endif; ?>
                 </div>
-                <span class="president-office-tag"><?= htmlspecialchars($presidentOfficeTitle) ?></span>
-                <h3><?= htmlspecialchars($presidentName) ?></h3>
-                <p class="president-uni-sub"><?= htmlspecialchars(__t('جامعة السودان التقانية', 'Sudan Technological University')) ?></p>
+
+                <div class="president-identity-box">
+                    <span class="president-office-tag"><?= htmlspecialchars($presidentOfficeTitle) ?></span>
+                    <h3><?= htmlspecialchars($presidentName) ?></h3>
+                    <p class="president-uni-sub"><?= htmlspecialchars(__t('جامعة السودان التقانية', 'Sudan Technological University')) ?></p>
+                </div>
 
                 <div class="president-portrait-actions">
                     <?php if ($presidentEmail !== ''): ?>
@@ -442,18 +507,53 @@ if (Lang::isEnglish() && (str_contains($rawPresidentMessage, 'مرحباً بك�
             </aside>
 
             <div class="president-speech-content">
-                <div class="president-speech-head">
-                    <div>
-                        <span class="sub-kicker"><?= htmlspecialchars(__t('كلمة مدير الجامعة', 'Vice-Chancellor’s Welcome Message')) ?></span>
-                        <h2><?= htmlspecialchars(__t('رسالة ترحيبية إلى زوار ومنسوبي الجامعة', 'A Welcome Message to Our Visitors & Community')) ?></h2>
+                <div>
+                    <div class="president-speech-head">
+                        <div>
+                            <span class="sub-kicker"><?= htmlspecialchars(__t('كلمة مدير الجامعة', 'Vice-Chancellor’s Welcome Message')) ?></span>
+                            <h2><?= htmlspecialchars(__t('رسالة ترحيبية إلى زوار ومنسوبي الجامعة', 'A Welcome Message to Our Visitors & Community')) ?></h2>
+                        </div>
+                        <span class="president-quote-badge" aria-hidden="true">❝</span>
                     </div>
-                    <span class="president-quote-badge" aria-hidden="true">❝</span>
-                </div>
 
-                <div class="president-speech-paragraphs">
-                    <?php foreach ($presidentParagraphs as $para): ?>
-                        <p><?= nl2br(htmlspecialchars($para)) ?></p>
-                    <?php endforeach; ?>
+                    <div class="president-highlights" style="margin: 1rem 0;">
+                        <?php foreach ($speechHighlights as $pill): ?>
+                            <span class="president-highlight-pill"><?= htmlspecialchars($pill) ?></span>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="president-speech-paragraphs">
+                        <?php if ($leadParagraph !== ''): ?>
+                            <p class="president-lead-quote"><?= nl2br(htmlspecialchars($leadParagraph)) ?></p>
+                        <?php endif; ?>
+
+                        <?php if ($secondParagraph !== ''): ?>
+                            <p><?= nl2br(htmlspecialchars($secondParagraph)) ?></p>
+                        <?php endif; ?>
+
+                        <?php if (!empty($extraParagraphs)): ?>
+                            <div id="president-extra-paragraphs" hidden style="display: none; gap: 0.9rem;">
+                                <?php foreach ($extraParagraphs as $para): ?>
+                                    <p><?= nl2br(htmlspecialchars($para)) ?></p>
+                                <?php endforeach; ?>
+                            </div>
+                            <button
+                                type="button"
+                                class="president-expand-btn"
+                                aria-expanded="false"
+                                onclick="
+                                    const box = document.getElementById('president-extra-paragraphs');
+                                    const isOpen = !box.hidden;
+                                    box.hidden = isOpen;
+                                    box.style.display = isOpen ? 'none' : 'grid';
+                                    this.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+                                    this.textContent = isOpen
+                                        ? '<?= htmlspecialchars(__t('قراءة الكلمة كاملة ▾', 'Read Full Message ▾'), ENT_QUOTES, 'UTF-8') ?>'
+                                        : '<?= htmlspecialchars(__t('عرض أقل ▴', 'Show Less ▴'), ENT_QUOTES, 'UTF-8') ?>';
+                                "
+                            ><?= htmlspecialchars(__t('قراءة الكلمة كاملة ▾', 'Read Full Message ▾')) ?></button>
+                        <?php endif; ?>
+                    </div>
                 </div>
 
                 <div class="president-speech-signoff">
