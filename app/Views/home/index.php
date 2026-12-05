@@ -55,7 +55,7 @@ $englishSlidePresets = [
     ],
     1 => [
         'badge' => 'Academic & Vocational Programs • Quality & Accreditation',
-        'title' => 'Engineering & Tech Programs Driven by Development Needs',
+        'title' => 'Nyala & Tech Programs Driven by Development Needs',
         'caption' => 'Accredited curricula built on international quality standards, equipping students with practical competencies for local and global markets.',
     ],
     2 => [
@@ -187,7 +187,7 @@ $englishSlidePresets = [
                 <span class="sub-kicker"><?= htmlspecialchars(__t('عن جامعة السودان التقانية', 'About Sudan Technological University')) ?></span>
                 <h2><?= htmlspecialchars(__t('تعليم تقني بمعايير رصينة وريادة وطنية واثقة', 'Rigorous Technological Education & National Leadership')) ?></h2>
                 <p class="about-lead-text">
-                    <?= htmlspecialchars(__t('تعد جامعة السودان التقانية إحدى المؤسسات الجامعية الرائدة في السودان، تأسست لتقديم تعليم تكنولوجي نوعي يواكب مستجدات العصر، ويربط المعرفة النظرية بالمهارة التطبيقية في كافة المجالات الهندسية والتقنية والإدارية.', 'Sudan Technological University is a premier national institution established to deliver specialized technological education linking theory with applied engineering, IT, and management practice.')) ?>
+                    <?= htmlspecialchars(__t('تعد جامعة السودان التقانية إحدى المؤسسات الجامعية الرائدة في السودان، تأسست لتقديم تعليم تكنولوجي نوعي يواكب مستجدات العصر، ويربط المعرفة النظرية بالمهارة التطبيقية في كافة المجالات الهندسية والتقنية والإدارية.', 'Sudan Technological University is a premier national institution established to deliver specialized technological education linking theory with applied Nyala, IT, and management practice.')) ?>
                 </p>
                 <div class="about-accreditation-pill">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -247,7 +247,7 @@ $rawPresidentMessage = trim((string) ($presidentLeader['message'] ?? ''));
 $englishWelcomeParagraphs = [
     'Welcome to Sudan Technological University, and welcome visitors to our official electronic portal. On behalf of all university staff, it is with great pride and pleasure that I present to you essential and detailed information about our institution.',
     'Sudan Technological University was established in 2016, inheriting several colleges founded back in 2002 and distributed across Sudan. This makes STU a truly national university with campuses across all states, anchoring and spreading technical education across a broad segment of our local communities.',
-    'As a relatively young institution dedicated to technical and technological education, STU stands first among 32 public universities in Sudan, aspiring to be at the forefront of technology-driven education across engineering, agricultural, health, and service disciplines. Through your visit to our portal, we aim to share college profiles, regulations, curricula, and programs designed to meet student aspirations and national development needs in Sudan.',
+    'As a relatively young institution dedicated to technical and technological education, STU stands first among 32 public universities in Sudan, aspiring to be at the forefront of technology-driven education across Nyala, agricultural, health, and service disciplines. Through your visit to our portal, we aim to share college profiles, regulations, curricula, and programs designed to meet student aspirations and national development needs in Sudan.',
     'Students at Sudan Technological University benefit from modern training aids comparable to real-world industry environments, guided by qualified faculty and experts who prepare them for the labor market. Finally, I encourage you to spend time exploring our website for a complete picture of the university, and please do not hesitate to contact any member of our university for further information. Thank you.',
 ];
 
@@ -610,8 +610,8 @@ $speechHighlights = Lang::isEnglish()
         <div class="curated-section-header">
             <div>
                 <span class="sub-kicker"><?= htmlspecialchars(__t('صروح المعرفة والتعليم', 'Centers of Knowledge & Practice')) ?></span>
-                <h2><?= htmlspecialchars(__t('كليات الجامعة في ولايات السودان', 'University Colleges Across Sudan')) ?></h2>
-                <p><?= htmlspecialchars(__t('تضم الجامعة منظومة متقدمة من الكليات المتخصصة تغطي التخصصات التقنية والهندسية والعلوم التطبيقية.', 'An integrated network of specialized colleges covering engineering, technology, and applied sciences.')) ?></p>
+                <h2><?= htmlspecialchars(__t('كليات جامعة السودان التقانية', 'University Colleges Across Sudan')) ?></h2>
+                <p><?= htmlspecialchars(__t('تضم الجامعة منظومة متقدمة من الكليات المتخصصة تغطي التخصصات التقنية والهندسية والعلوم التطبيقية.', 'An integrated network of specialized colleges covering Nyala, technology, and applied sciences.')) ?></p>
             </div>
             
             <div class="colleges-header-controls">
@@ -801,7 +801,7 @@ $homeOfficeLabels = [
         <div class="curated-section-header">
             <div>
                 <span class="sub-kicker"><?= htmlspecialchars(__t('القيادة العليا والهيكل التنفيذي', 'Executive Leadership & Central Structure')) ?></span>
-                <h2><?= htmlspecialchars(__t('القيادة العليا وإدارات رئاسة الجامعة', 'University Leadership & Central Administrations')) ?></h2>
+                <h2><?= htmlspecialchars(__t('إدارات رئاسة الجامعة', 'University Leadership & Central Administrations')) ?></h2>
                 <p><?= htmlspecialchars(__t('تتبع الإدارات المركزية مباشرة لمكاتب مدير الجامعة ونائب المدير ووكيل الجامعة لدعم العمل الأكاديمي والخدمي.', 'Central directorates report across the President, Deputy President, and Provost offices to power academic and institutional operations.')) ?></p>
             </div>
             <div class="colleges-header-controls">

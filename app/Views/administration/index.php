@@ -193,7 +193,7 @@ $baseUrl = htmlspecialchars($config['base_url']);
             <span><?= htmlspecialchars(__t('الهيكل القيادي والإداري', 'Executive & Administrative Structure')) ?></span>
         </div>
 
-        <h1 class="portal-main-title"><?= htmlspecialchars(__t('القيادة العليا وإدارات جامعة السودان التقانية', 'University Executive Leadership & Administrations')) ?></h1>
+        <h1 class="portal-main-title"><?= htmlspecialchars(__t('إدارات جامعة السودان التقانية', 'University Executive Leadership & Administrations')) ?></h1>
         <p class="portal-subtitle">
             <?= htmlspecialchars(__t('منظومة الحوكمة القيادية بقيادة مدير الجامعة، نائب المدير، ووكيل الجامعة، وما يتبع لكل مكتب من إدارات مركزية متخصصة، إلى جانب الوحدات الإدارية المستقلة بكل كلية.', 'University executive governance led by the President, Deputy President, and Provost, organizing specialized central directorates and independent college administrative units.')) ?>
         </p>
@@ -300,7 +300,7 @@ $baseUrl = htmlspecialchars($config['base_url']);
                 <div>
                     <span class="portal-subkicker"><?= htmlspecialchars(__t('الهيكل التنظيمي المركزي', 'Central Organizational Structure')) ?></span>
                     <h2><?= htmlspecialchars(__t('الإدارات المركزية للجامعة حسب التبعية القيادية', 'Central Administrations by Executive Office')) ?></h2>
-                    <p><?= htmlspecialchars(__t('تختص العمادات بالشؤون العلمية والأكاديمية، بينما تتولى هذه الإدارات المركزية المهام الفنية والتقنية والإدارية والمالية وخدمة المنسوبين.', 'Deanships govern academic affairs, while these central directorates oversee finance, HR, digital transformation, engineering, media, and institutional services.')) ?></p>
+                    <p><?= htmlspecialchars(__t('تختص العمادات بالشؤون العلمية والأكاديمية، بينما تتولى هذه الإدارات المركزية المهام الفنية والتقنية والإدارية والمالية وخدمة المنسوبين.', 'Deanships govern academic affairs, while these central directorates oversee finance, HR, digital transformation, Nyala, media, and institutional services.')) ?></p>
                 </div>
             </div>
 

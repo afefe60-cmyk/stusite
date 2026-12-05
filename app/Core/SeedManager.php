@@ -157,14 +157,14 @@ final class SeedManager
                 'description' => 'إدارة البنية التحتية للشبكات وأمن المعلومات والحوسبة السحابية.',
             ],
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'name' => 'الهندسة الكهربائية والإلكترونية',
                 'degree' => 'بكالوريوس الشرف',
                 'duration' => '5 سنوات',
                 'description' => 'أنظمة القدرة والطاقة المتجددة وهندسة الاتصالات والأنظمة المدمجة.',
             ],
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'name' => 'الهندسة الميكانيكية وتكنولوجيا التصنيع',
                 'degree' => 'بكالوريوس الشرف',
                 'duration' => '5 سنوات',
@@ -493,7 +493,7 @@ final class SeedManager
 
             // 5. كلية نيالا التقانية
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'name' => 'قسم تكنولوجيا الهندسة المدنية وإدارة المياه',
                 'degree' => 'بكالوريوس تكنولوجيا الهندسة المدنية',
                 'duration' => '4 سنوات',
@@ -505,7 +505,7 @@ final class SeedManager
                 ]
             ],
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'name' => 'قسم تكنولوجيا الآلات والميكنة الزراعية',
                 'degree' => 'بكالوريوس تكنولوجيا الهندسة الميكانيكية',
                 'duration' => '4 سنوات',
@@ -516,7 +516,7 @@ final class SeedManager
                 ]
             ],
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'name' => 'قسم تكنولوجيا الطاقة الشمسية والكهرباء الريفية',
                 'degree' => 'بكالوريوس تكنولوجيا الطاقة',
                 'duration' => '4 سنوات',
@@ -527,7 +527,7 @@ final class SeedManager
                 ]
             ],
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'name' => 'قسم تقنية المعلومات والاتصالات الريفية',
                 'degree' => 'بكالوريوس تقنية المعلومات',
                 'duration' => '4 سنوات',
@@ -561,7 +561,7 @@ final class SeedManager
         $pdo = $this->database->pdo();
 
         $collegesEnrichment = [
-            'engineering' => [
+            'Nyala' => [
                 'state' => 'ولاية الخرطوم',
                 'city' => 'الخرطوم (شرق النيل)',
                 'address' => 'الجريف شرق، بالقرب من كوبري الجريف، الخرطوم',
@@ -779,7 +779,7 @@ final class SeedManager
         ];
 
         // College Level Administrations
-        $collegeSlugs = ['engineering', 'computer-science', 'business-technology'];
+        $collegeSlugs = ['Nyala', 'computer-science', 'business-technology'];
         foreach ($collegeSlugs as $slug) {
             $admins[] = [
                 'college_slug' => $slug,
@@ -1078,9 +1078,9 @@ final class SeedManager
         }
 
         $faculty = [
-            // Engineering College
+            // Nyala College
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'department_name' => 'الهندسة الكهربائية والإلكترونية',
                 'name' => 'بروفيسور بكري محمد الحسن',
                 'title' => 'أستاذ كرسي (Professor)',
@@ -1090,7 +1090,7 @@ final class SeedManager
                 'avatar_image' => '',
             ],
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'department_name' => 'الهندسة الميكانيكية وتكنولوجيا التصنيع',
                 'name' => 'د. سيف الدين إبراهيم عمر',
                 'title' => 'أستاذ مشارك (Associate Prof.)',
@@ -1100,7 +1100,7 @@ final class SeedManager
                 'avatar_image' => '',
             ],
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'department_name' => 'الهندسة الكهربائية والإلكترونية',
                 'name' => 'د. وفاء عبد الرحيم الشريف',
                 'title' => 'أستاذ مساعد (Assistant Prof.)',
@@ -1110,7 +1110,7 @@ final class SeedManager
                 'avatar_image' => '',
             ],
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'department_name' => 'الهندسة الميكانيكية وتكنولوجيا التصنيع',
                 'name' => 'د. حاتم بابكر النعيم',
                 'title' => 'أستاذ مساعد (Assistant Prof.)',
@@ -1120,7 +1120,7 @@ final class SeedManager
                 'avatar_image' => '',
             ],
             [
-                'college_slug' => 'engineering',
+                'college_slug' => 'Nyala',
                 'department_name' => 'الهندسة الكهربائية والإلكترونية',
                 'name' => 'م. طارق الصديق الزبير',
                 'title' => 'محاضر وباحث (Lecturer)',
@@ -1440,10 +1440,10 @@ final class SeedManager
                     'role' => 'site_admin',
                 ],
                 [
-                    'name' => 'Engineering Editor',
-                    'username' => 'engineering',
+                    'name' => 'Nyala Editor',
+                    'username' => 'Nyala',
                     'password' => '$2y$10$h2e1T2NJYL1S48fAjenwrOqsy/qS37t/7Gq2p1zyCGyd.ZoA2U0B.',
-                    'college_slug' => 'engineering',
+                    'college_slug' => 'Nyala',
                     'role' => 'college_editor',
                 ],
                 [
