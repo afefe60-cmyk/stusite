@@ -365,22 +365,7 @@ $baseUrl = htmlspecialchars($config['base_url']);
             <?php endforeach; ?>
         </div>
 
-        <!-- 3. NOTICE: COLLEGE UNITS LIVE INSIDE EACH COLLEGE PORTAL -->
-        <div id="college-units-portal-note" style="margin-top: 3.5rem; padding: 2rem; border-radius: 20px; background: linear-gradient(135deg, #f8fafc, #eff6ff); border: 1px solid #dbe4f0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem;">
-            <div style="max-width: 680px;">
-                <span class="portal-subkicker"><?= htmlspecialchars(__t('استقلالية الكليات', 'College Autonomy')) ?></span>
-                <h2 style="margin: 0.35rem 0 0.5rem; color: #082B4C; font-size: 1.3rem;">
-                    <?= htmlspecialchars(__t('إدارات ووحدات الكليات تُعرض داخل بوابة كل كلية', 'College Units Live Inside Each College Portal')) ?>
-                </h2>
-                <p style="margin: 0; color: #475569; line-height: 1.75;">
-                    <?= htmlspecialchars(__t('تختص هذه الصفحة بالقيادة العليا والإدارات المركزية للجامعة فقط؛ ويمكن تصفح الإدارات والوحدات الميدانية الخاصة بكل كلية مباشرة من داخل صفحة الكلية المعنية.', 'This directory covers central executive leadership and university-wide directorates only. Each college manages and displays its own units exclusively on its dedicated college portal.')) ?>
-                </p>
-            </div>
-            <a href="<?= $baseUrl ?>/#colleges" class="btn-portal-visit" style="white-space: nowrap;">
-                <span><?= htmlspecialchars(__t('الانتقال لدليل الكليات', 'Browse Colleges Directory')) ?></span>
-                <?= __t('&larr;', '&rarr;') ?>
-            </a>
-        </div>
+        
 
     </div>
 </section>
