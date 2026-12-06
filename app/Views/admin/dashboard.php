@@ -672,8 +672,12 @@ $statusLabels = [
                                 <div class="college-manage-card">
                                     <div class="cmc-top">
                                         <div class="cmc-identity">
-                                            <div class="cmc-avatar" style="font-size: 1.5rem; background: #e0f2fe; color: #0369a1; display:flex; align-items:center; justify-content:center;">
-                                                <?= htmlspecialchars((string) ($unit['icon'] ?: '🏢')) ?>
+                                            <div class="cmc-avatar" style="font-size: 1.5rem; background: #e0f2fe; color: #0369a1; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                                                <?php if (!empty($unit['manager_photo'])): ?>
+                                                    <img src="<?= htmlspecialchars((string) $unit['manager_photo']) ?>" alt="<?= htmlspecialchars((string) ($unit['manager_name'] ?? '')) ?>" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                                <?php else: ?>
+                                                    <?= htmlspecialchars((string) ($unit['icon'] ?: '🏢')) ?>
+                                                <?php endif; ?>
                                             </div>
                                             <div>
                                                 <h3><?= htmlspecialchars((string) ($unit['name'] ?? '')) ?></h3>
@@ -710,7 +714,7 @@ $statusLabels = [
                                     </div>
 
                                     <div class="cmc-edit-drawer" id="drawer-unit-<?= $unitId ?>" style="display: none;">
-                                        <form method="post" action="<?= $baseUrl ?>/admin/administration/update" class="cmc-edit-form">
+                                        <form method="post" action="<?= $baseUrl ?>/admin/administration/update" enctype="multipart/form-data" class="cmc-edit-form">
                                             <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
                                             <input type="hidden" name="id" value="<?= $unitId ?>">
 
@@ -727,6 +731,14 @@ $statusLabels = [
                                                 <label>
                                                     <span>اسم المسؤول / المشرف</span>
                                                     <input type="text" name="manager_name" value="<?= htmlspecialchars((string) ($unit['manager_name'] ?? '')) ?>">
+                                                </label>
+                                                <label>
+                                                    <span>رابط صورة المسؤول (اختياري)</span>
+                                                    <input type="text" name="manager_photo" value="<?= htmlspecialchars((string) ($unit['manager_photo'] ?? '')) ?>" dir="ltr" placeholder="https://...">
+                                                </label>
+                                                <label>
+                                                    <span>أو رفع صورة المسؤول (JPG, PNG, WebP)</span>
+                                                    <input type="file" name="manager_photo_upload" accept=".jpg,.jpeg,.png,.webp">
                                                 </label>
                                                 <label>
                                                     <span>المسمى الوظيفي</span>
@@ -776,7 +788,7 @@ $statusLabels = [
 
                 <!-- CREATE NEW UNIT FOR THIS COLLEGE ONLY -->
                 <div id="college-admins-view-create" style="display: none;">
-                    <form method="post" action="<?= $baseUrl ?>/admin/administration/create" class="create-college-form-wrapper">
+                    <form method="post" action="<?= $baseUrl ?>/admin/administration/create" enctype="multipart/form-data" class="create-college-form-wrapper">
                         <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
 
                         <div class="form-section-block">
@@ -792,6 +804,14 @@ $statusLabels = [
                                 <label>
                                     <span>اسم المسؤول / المشرف</span>
                                     <input type="text" name="manager_name" placeholder="أ. الاسم الكامل">
+                                </label>
+                                <label>
+                                    <span>رابط صورة المسؤول (اختياري)</span>
+                                    <input type="text" name="manager_photo" dir="ltr" placeholder="https://...">
+                                </label>
+                                <label>
+                                    <span>أو رفع صورة المسؤول (JPG, PNG, WebP)</span>
+                                    <input type="file" name="manager_photo_upload" accept=".jpg,.jpeg,.png,.webp">
                                 </label>
                                 <label>
                                     <span>المسمى الوظيفي</span>

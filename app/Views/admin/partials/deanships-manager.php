@@ -35,8 +35,12 @@
                         <div class="college-master-card" id="deanship-card-<?= (int)$d['id'] ?>">
                             <div class="cmc-head">
                                 <div class="cmc-brand-area">
-                                    <div class="cmc-logo-box" style="font-size: 1.8rem; background: #e6f4ea; border-color: #00b86b;">
-                                        <?= htmlspecialchars($d['icon'] ?: '🎓') ?>
+                                    <div class="cmc-logo-box" style="font-size: 1.8rem; background: #e6f4ea; border-color: #00b86b; overflow: hidden;">
+                                        <?php if (!empty($d['dean_photo'])): ?>
+                                            <img src="<?= htmlspecialchars((string) $d['dean_photo']) ?>" alt="<?= htmlspecialchars((string) ($d['dean_name'] ?? '')) ?>" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                        <?php else: ?>
+                                            <?= htmlspecialchars($d['icon'] ?: '🎓') ?>
+                                        <?php endif; ?>
                                     </div>
                                     <div class="cmc-meta">
                                         <h3><?= htmlspecialchars($d['name']) ?></h3>
@@ -80,9 +84,10 @@
 
                             <!-- EDIT DRAWER -->
                             <div class="cmc-edit-drawer" id="edit-deanship-drawer-<?= (int)$d['id'] ?>" style="display: none;">
-                                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/deanships/update" class="cmc-edit-form">
+                                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/deanships/update" enctype="multipart/form-data" class="cmc-edit-form">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="id" value="<?= (int)$d['id'] ?>">
+                                    <input type="hidden" name="current_dean_photo" value="<?= htmlspecialchars((string) ($d['dean_photo'] ?? '')) ?>">
 
                                     <div class="drawer-header-bar">
                                         <h4>تعديل بيانات: <?= htmlspecialchars($d['name']) ?></h4>
@@ -101,6 +106,14 @@
                                         <label>
                                             <span>اسم العميد المكلف</span>
                                             <input type="text" name="dean_name" value="<?= htmlspecialchars($d['dean_name'] ?? '') ?>" placeholder="د. الاسم الكامل">
+                                        </label>
+                                        <label>
+                                            <span>رابط صورة العميد (اختياري)</span>
+                                            <input type="text" name="dean_photo" value="<?= htmlspecialchars((string) ($d['dean_photo'] ?? '')) ?>" dir="ltr" placeholder="https://... أو /public/uploads/...">
+                                        </label>
+                                        <label>
+                                            <span>أو رفع صورة العميد (JPG, PNG, WebP)</span>
+                                            <input type="file" name="dean_photo_upload" accept=".jpg,.jpeg,.png,.webp">
                                         </label>
                                         <label>
                                             <span>الأيقونة الرمزية (Emoji)</span>
@@ -157,7 +170,7 @@
 
             <!-- TAB 2: CREATE NEW DEANSHIP -->
             <div id="deanships-view-create" class="colleges-tab-view" style="display: none;">
-                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/deanships/create" class="create-college-form-wrapper">
+                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/deanships/create" enctype="multipart/form-data" class="create-college-form-wrapper">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                     
                     <div class="cgc-header">
@@ -177,6 +190,14 @@
                         <label>
                             <span>اسم العميد المكلف</span>
                             <input type="text" name="dean_name" placeholder="بروفيسور / د. الاسم">
+                        </label>
+                        <label>
+                            <span>رابط صورة العميد (اختياري)</span>
+                            <input type="text" name="dean_photo" dir="ltr" placeholder="https://...">
+                        </label>
+                        <label>
+                            <span>أو رفع صورة العميد (JPG, PNG, WebP)</span>
+                            <input type="file" name="dean_photo_upload" accept=".jpg,.jpeg,.png,.webp">
                         </label>
                         <label>
                             <span>الأيقونة الرمزية (Emoji)</span>

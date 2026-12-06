@@ -59,7 +59,11 @@ $supervisorTitle = is_array($supervisorOffice)
 
                 <div class="admin-lead-badge-strip">
                     <div class="lead-pill">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        <?php if (!empty($admin['manager_photo'])): ?>
+                            <img src="<?= htmlspecialchars((string) $admin['manager_photo']) ?>" alt="<?= htmlspecialchars(Lang::personName((string) ($admin['manager_name'] ?? ''))) ?>" style="width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid rgba(255,255,255,0.6);">
+                        <?php else: ?>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        <?php endif; ?>
                         <span><?= htmlspecialchars($adminRoleDisplay) ?>: <strong><?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?></strong></span>
                     </div>
                     <?php if (!empty($admin['location'])): ?>

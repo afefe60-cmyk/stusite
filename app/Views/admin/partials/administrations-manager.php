@@ -138,8 +138,12 @@
                         <div class="college-master-card central-admin-card" data-office="<?= htmlspecialchars($supKey) ?>" id="admin-card-<?= (int) $a['id'] ?>">
                             <div class="cmc-head">
                                 <div class="cmc-brand-area">
-                                    <div class="cmc-logo-box" style="font-size: 1.8rem; background: #e8f0fe;">
-                                        <?= htmlspecialchars($a['icon'] ?: '🏛️') ?>
+                                    <div class="cmc-logo-box" style="font-size: 1.8rem; background: #e8f0fe; overflow: hidden;">
+                                        <?php if (!empty($a['manager_photo'])): ?>
+                                            <img src="<?= htmlspecialchars((string) $a['manager_photo']) ?>" alt="<?= htmlspecialchars((string) ($a['manager_name'] ?? '')) ?>" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                        <?php else: ?>
+                                            <?= htmlspecialchars($a['icon'] ?: '🏛️') ?>
+                                        <?php endif; ?>
                                     </div>
                                     <div class="cmc-meta">
                                         <h3><?= htmlspecialchars($a['name']) ?></h3>
@@ -183,9 +187,10 @@
 
                             <!-- EDIT DRAWER -->
                             <div class="cmc-edit-drawer" id="edit-admin-drawer-<?= (int) $a['id'] ?>" style="display: none;">
-                                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/administrations/update" class="cmc-edit-form">
+                                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/administrations/update" enctype="multipart/form-data" class="cmc-edit-form">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="id" value="<?= (int) $a['id'] ?>">
+                                    <input type="hidden" name="current_manager_photo" value="<?= htmlspecialchars((string) ($a['manager_photo'] ?? '')) ?>">
 
                                     <div class="drawer-header-bar">
                                         <h4>تعديل بيانات: <?= htmlspecialchars($a['name']) ?></h4>
@@ -210,6 +215,14 @@
                                         <label>
                                             <span>اسم المدير / المشرف</span>
                                             <input type="text" name="manager_name" value="<?= htmlspecialchars($a['manager_name'] ?? '') ?>" placeholder="أ. الاسم">
+                                        </label>
+                                        <label>
+                                            <span>رابط صورة المدير (اختياري)</span>
+                                            <input type="text" name="manager_photo" value="<?= htmlspecialchars((string) ($a['manager_photo'] ?? '')) ?>" dir="ltr" placeholder="https://... أو /public/uploads/...">
+                                        </label>
+                                        <label>
+                                            <span>أو رفع صورة المدير (JPG, PNG, WebP)</span>
+                                            <input type="file" name="manager_photo_upload" accept=".jpg,.jpeg,.png,.webp">
                                         </label>
                                         <label>
                                             <span>المسمى الوظيفي للمسؤول</span>
@@ -258,7 +271,7 @@
 
             <!-- TAB 2: CREATE NEW CENTRAL ADMINISTRATION -->
             <div id="admins-view-create" class="colleges-tab-view" style="display: none;">
-                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/administrations/create" class="create-college-form-wrapper">
+                <form method="post" action="<?= htmlspecialchars($config['base_url']) ?>/site-admin/administrations/create" enctype="multipart/form-data" class="create-college-form-wrapper">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
 
                     <div class="cgc-header">
@@ -282,6 +295,14 @@
                         <label>
                             <span>اسم المدير / المشرف</span>
                             <input type="text" name="manager_name" placeholder="أ. الاسم الكامل">
+                        </label>
+                        <label>
+                            <span>رابط صورة المدير (اختياري)</span>
+                            <input type="text" name="manager_photo" dir="ltr" placeholder="https://...">
+                        </label>
+                        <label>
+                            <span>أو رفع صورة المدير (JPG, PNG, WebP)</span>
+                            <input type="file" name="manager_photo_upload" accept=".jpg,.jpeg,.png,.webp">
                         </label>
                         <label>
                             <span>المسمى الوظيفي</span>

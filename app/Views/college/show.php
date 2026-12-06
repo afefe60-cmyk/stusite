@@ -364,7 +364,12 @@ $galleryImg = !empty($college['gallery_image']) ? $college['gallery_image'] : $c
                             </div>
                             <div class="college-admin-meta">
                                 <span class="college-admin-role"><?= htmlspecialchars(Lang::term((string) ($admin['role_title'] ?? 'مسؤول الوحدة'))) ?></span>
-                                <h4 class="college-admin-manager"><?= htmlspecialchars(Lang::personName((string) ($admin['manager_name'] ?? ''))) ?></h4>
+                                <h4 class="college-admin-manager" style="display:inline-flex;align-items:center;gap:6px;">
+                                    <?php if (!empty($admin['manager_photo'])): ?>
+                                        <img src="<?= htmlspecialchars((string) $admin['manager_photo']) ?>" alt="<?= htmlspecialchars(Lang::personName((string) ($admin['manager_name'] ?? ''))) ?>" style="width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid #cbd5e1;flex-shrink:0;">
+                                    <?php endif; ?>
+                                    <span><?= htmlspecialchars(Lang::personName((string) ($admin['manager_name'] ?? ''))) ?></span>
+                                </h4>
                             </div>
                         </div>
 

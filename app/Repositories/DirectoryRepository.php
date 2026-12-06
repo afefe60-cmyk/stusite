@@ -121,13 +121,14 @@ final class DirectoryRepository
     public function addDeanship(array $data): int
     {
         $stmt = $this->database->pdo()->prepare(
-            'INSERT INTO deanships (slug, name, dean_name, icon, description, duties, contact_email, vision, mission, dean_message, office_hours, phone, location)
-             VALUES (:slug, :name, :dean_name, :icon, :description, :duties, :contact_email, :vision, :mission, :dean_message, :office_hours, :phone, :location)'
+            'INSERT INTO deanships (slug, name, dean_name, dean_photo, icon, description, duties, contact_email, vision, mission, dean_message, office_hours, phone, location)
+             VALUES (:slug, :name, :dean_name, :dean_photo, :icon, :description, :duties, :contact_email, :vision, :mission, :dean_message, :office_hours, :phone, :location)'
         );
         $stmt->execute([
             'slug' => $data['slug'],
             'name' => $data['name'],
             'dean_name' => $data['dean_name'],
+            'dean_photo' => $data['dean_photo'] ?? null,
             'icon' => !empty($data['icon']) ? $data['icon'] : '🎓',
             'description' => $data['description'],
             'duties' => $data['duties'] ?? '',
@@ -150,6 +151,7 @@ final class DirectoryRepository
              SET slug = :slug,
                  name = :name,
                  dean_name = :dean_name,
+                 dean_photo = :dean_photo,
                  icon = :icon,
                  description = :description,
                  duties = :duties,
@@ -167,6 +169,7 @@ final class DirectoryRepository
             'slug' => $data['slug'],
             'name' => $data['name'],
             'dean_name' => $data['dean_name'],
+            'dean_photo' => $data['dean_photo'] ?? null,
             'icon' => !empty($data['icon']) ? $data['icon'] : '🎓',
             'description' => $data['description'],
             'duties' => $data['duties'] ?? '',
@@ -189,14 +192,15 @@ final class DirectoryRepository
     public function addAdministration(array $data): int
     {
         $stmt = $this->database->pdo()->prepare(
-            'INSERT INTO administrations (college_slug, supervisor_office, name, manager_name, role_title, icon, description, contact_info, vision, office_hours, email, phone, location)
-             VALUES (:college_slug, :supervisor_office, :name, :manager_name, :role_title, :icon, :description, :contact_info, :vision, :office_hours, :email, :phone, :location)'
+            'INSERT INTO administrations (college_slug, supervisor_office, name, manager_name, manager_photo, role_title, icon, description, contact_info, vision, office_hours, email, phone, location)
+             VALUES (:college_slug, :supervisor_office, :name, :manager_name, :manager_photo, :role_title, :icon, :description, :contact_info, :vision, :office_hours, :email, :phone, :location)'
         );
         $stmt->execute([
             'college_slug' => $data['college_slug'] ?? '',
             'supervisor_office' => $this->normalizeSupervisorOffice((string) ($data['supervisor_office'] ?? 'president')),
             'name' => $data['name'],
             'manager_name' => $data['manager_name'],
+            'manager_photo' => $data['manager_photo'] ?? null,
             'role_title' => !empty($data['role_title']) ? $data['role_title'] : 'مدير الإدارة',
             'icon' => !empty($data['icon']) ? $data['icon'] : '🏛️',
             'description' => $data['description'],
@@ -219,6 +223,7 @@ final class DirectoryRepository
                  supervisor_office = :supervisor_office,
                  name = :name,
                  manager_name = :manager_name,
+                 manager_photo = :manager_photo,
                  role_title = :role_title,
                  icon = :icon,
                  description = :description,
@@ -236,6 +241,7 @@ final class DirectoryRepository
             'supervisor_office' => $this->normalizeSupervisorOffice((string) ($data['supervisor_office'] ?? 'president')),
             'name' => $data['name'],
             'manager_name' => $data['manager_name'],
+            'manager_photo' => $data['manager_photo'] ?? null,
             'role_title' => !empty($data['role_title']) ? $data['role_title'] : 'مدير الإدارة',
             'icon' => !empty($data['icon']) ? $data['icon'] : '🏛️',
             'description' => $data['description'],
@@ -254,6 +260,7 @@ final class DirectoryRepository
             'UPDATE administrations
              SET name = :name,
                  manager_name = :manager_name,
+                 manager_photo = :manager_photo,
                  role_title = :role_title,
                  icon = :icon,
                  description = :description,
@@ -269,6 +276,7 @@ final class DirectoryRepository
             'college_slug' => $collegeSlug,
             'name' => $data['name'],
             'manager_name' => $data['manager_name'],
+            'manager_photo' => $data['manager_photo'] ?? null,
             'role_title' => !empty($data['role_title']) ? $data['role_title'] : 'مسؤول الوحدة',
             'icon' => !empty($data['icon']) ? $data['icon'] : '🏢',
             'description' => $data['description'],

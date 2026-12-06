@@ -339,10 +339,15 @@ $baseUrl = htmlspecialchars($config['base_url']);
                                     <div class="deanship-head-meta">
                                         <span class="deanship-status-pill"><?= htmlspecialchars(__t($officeMeta['badge_ar'], $officeMeta['badge_en'])) ?></span>
                                         <h3 class="deanship-portal-title"><?= htmlspecialchars(Lang::term((string) $adm['name'])) ?></h3>
-                                        <?php if (!empty($adm['manager_name'])): ?>
-                                            <span class="dean-name-label">
-                                                <?= htmlspecialchars(Lang::term((string) ($adm['role_title'] ?: 'مدير الإدارة'))) ?>:
-                                                <?= htmlspecialchars(Lang::personName((string) $adm['manager_name'])) ?>
+                                        <?php if (!empty($adm['manager_name']) || !empty($adm['manager_photo'])): ?>
+                                            <span class="dean-name-label" style="display:inline-flex;align-items:center;gap:6px;">
+                                                <?php if (!empty($adm['manager_photo'])): ?>
+                                                    <img src="<?= htmlspecialchars((string) $adm['manager_photo']) ?>" alt="<?= htmlspecialchars(Lang::personName((string) ($adm['manager_name'] ?? ''))) ?>" style="width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid #cbd5e1;flex-shrink:0;">
+                                                <?php endif; ?>
+                                                <span>
+                                                    <?= htmlspecialchars(Lang::term((string) ($adm['role_title'] ?: 'مدير الإدارة'))) ?>:
+                                                    <?= htmlspecialchars(Lang::personName((string) ($adm['manager_name'] ?? ''))) ?>
+                                                </span>
                                             </span>
                                         <?php endif; ?>
                                     </div>

@@ -487,6 +487,7 @@ final class SiteAdminController extends Controller
             'slug' => $slug,
             'name' => $name,
             'dean_name' => $this->input('dean_name'),
+            'dean_photo' => $this->resolvePhotoInput('dean_photo_upload', 'dean_photo', '', 'deanships', 'dean_'),
             'icon' => $this->input('icon', '🎓'),
             'description' => $this->input('description'),
             'duties' => $this->input('duties'),
@@ -521,6 +522,7 @@ final class SiteAdminController extends Controller
             'slug' => $slug,
             'name' => $name,
             'dean_name' => $this->input('dean_name'),
+            'dean_photo' => $this->resolvePhotoInput('dean_photo_upload', 'dean_photo', 'current_dean_photo', 'deanships', 'dean_'),
             'icon' => $this->input('icon', '🎓'),
             'description' => $this->input('description'),
             'duties' => $this->input('duties'),
@@ -572,16 +574,7 @@ final class SiteAdminController extends Controller
             $this->redirect('/site-admin?tab=administrations');
         }
 
-        $currentPhoto = trim($this->input('current_photo'));
-        $photoUrl = trim($this->input('photo_path'));
-        $uploaded = $this->handleLeadershipPhotoUpload('photo_upload');
-        if ($uploaded !== null) {
-            $finalPhoto = $uploaded;
-        } elseif ($photoUrl !== '') {
-            $finalPhoto = $this->isSafeImageUrl($photoUrl) ? $photoUrl : $currentPhoto;
-        } else {
-            $finalPhoto = '';
-        }
+        $finalPhoto = $this->resolvePhotoInput('photo_upload', 'photo_path', 'current_photo', 'leadership', 'leader_');
 
         $this->storage->saveLeadershipOffice($officeKey, [
             'office_title' => $officeTitle,
@@ -596,6 +589,24 @@ final class SiteAdminController extends Controller
 
         Session::flash('message', 'تم تحديث بطاقة القيادة العليا بنجاح.');
         $this->redirect('/site-admin?tab=administrations');
+    }
+
+    private function resolvePhotoInput(string $uploadField, string $urlField, string $currentField, string $subdir, string $prefix): string
+    {
+        if (isset($_FILES[$uploadField])) {
+            $uploaded = $this->storeUploadedImageFromFile($_FILES[$uploadField], $subdir, $prefix);
+            if ($uploaded !== null) {
+                return $uploaded;
+            }
+        }
+
+        $current = $currentField !== '' ? trim($this->input($currentField)) : '';
+        $submitted = trim($this->input($urlField));
+        if ($submitted === '') {
+            return '';
+        }
+
+        return $this->isSafeImageUrl($submitted) ? $submitted : $current;
     }
 
     private function isSafeImageUrl(string $value): bool
@@ -668,6 +679,7 @@ final class SiteAdminController extends Controller
             'supervisor_office' => $supervisorOffice,
             'name' => $name,
             'manager_name' => $this->input('manager_name'),
+            'manager_photo' => $this->resolvePhotoInput('manager_photo_upload', 'manager_photo', 'current_manager_photo', 'administrations', 'dir_'),
             'role_title' => $this->input('role_title', 'مدير الإدارة'),
             'icon' => $this->input('icon', '🏛️'),
             'description' => $this->input('description'),
@@ -702,6 +714,7 @@ final class SiteAdminController extends Controller
             'supervisor_office' => $supervisorOffice,
             'name' => $name,
             'manager_name' => $this->input('manager_name'),
+            'manager_photo' => $this->resolvePhotoInput('manager_photo_upload', 'manager_photo', 'current_manager_photo', 'administrations', 'dir_'),
             'role_title' => $this->input('role_title', 'مدير الإدارة'),
             'icon' => $this->input('icon', '🏛️'),
             'description' => $this->input('description'),

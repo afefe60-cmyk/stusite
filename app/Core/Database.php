@@ -182,6 +182,7 @@ final class Database
                 slug VARCHAR(100) NOT NULL UNIQUE,
                 name VARCHAR(255) NOT NULL,
                 dean_name VARCHAR(255) NOT NULL,
+                dean_photo TEXT NULL,
                 icon VARCHAR(50) NOT NULL DEFAULT "🎓",
                 description TEXT NOT NULL,
                 duties TEXT NOT NULL,
@@ -202,6 +203,7 @@ final class Database
         try {
             $existingDeanshipCols = $this->pdo()->query('SHOW COLUMNS FROM deanships')->fetchAll(PDO::FETCH_COLUMN);
             $deanshipColsToAdd = [
+                'dean_photo' => 'TEXT NULL AFTER dean_name',
                 'vision' => 'TEXT NULL',
                 'mission' => 'TEXT NULL',
                 'dean_message' => 'TEXT NULL',
@@ -226,6 +228,7 @@ final class Database
                 supervisor_office VARCHAR(40) NOT NULL DEFAULT "president",
                 name VARCHAR(255) NOT NULL,
                 manager_name VARCHAR(255) NOT NULL,
+                manager_photo TEXT NULL,
                 role_title VARCHAR(150) NOT NULL DEFAULT "مدير الإدارة",
                 icon VARCHAR(50) NOT NULL DEFAULT "🏛️",
                 description TEXT NOT NULL,
@@ -248,6 +251,7 @@ final class Database
             $existingAdminCols = $this->pdo()->query('SHOW COLUMNS FROM administrations')->fetchAll(PDO::FETCH_COLUMN);
             $adminColsToAdd = [
                 'supervisor_office' => 'VARCHAR(40) NOT NULL DEFAULT "president" AFTER college_slug',
+                'manager_photo' => 'TEXT NULL AFTER manager_name',
                 'vision' => 'TEXT NULL',
                 'responsibilities_json' => 'TEXT NULL',
                 'divisions_json' => 'TEXT NULL',

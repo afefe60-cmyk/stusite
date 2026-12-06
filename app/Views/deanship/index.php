@@ -58,8 +58,12 @@
                         <div class="deanship-head-meta">
                             <span class="deanship-status-pill"><?= htmlspecialchars(__t('عمادة معتمدة', 'Accredited Deanship')) ?></span>
                             <h3 class="deanship-portal-title"><?= htmlspecialchars(Lang::deanshipName((string) $d['slug'], (string) $d['name'])) ?></h3>
-                            <span class="dean-name-label">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <span class="dean-name-label" style="display:inline-flex;align-items:center;gap:6px;">
+                                <?php if (!empty($d['dean_photo'])): ?>
+                                    <img src="<?= htmlspecialchars((string) $d['dean_photo']) ?>" alt="<?= htmlspecialchars(Lang::personName((string) $d['dean_name'])) ?>" style="width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid #cbd5e1;flex-shrink:0;">
+                                <?php else: ?>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                <?php endif; ?>
                                 <?= htmlspecialchars(__t('عميد العمادة:', 'Dean:')) ?> <?= htmlspecialchars(Lang::personName((string) $d['dean_name'])) ?>
                             </span>
                         </div>

@@ -739,8 +739,12 @@ $speechHighlights = Lang::isEnglish()
                             </div>
                             <div class="deanship-title-wrap">
                                 <h3 class="deanship-name"><?= htmlspecialchars(Lang::deanshipName((string) $dean['slug'], (string) $dean['name'])) ?></h3>
-                                <span class="deanship-dean-lead">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                <span class="deanship-dean-lead" style="display:inline-flex;align-items:center;gap:6px;">
+                                    <?php if (!empty($dean['dean_photo'])): ?>
+                                        <img src="<?= htmlspecialchars((string) $dean['dean_photo']) ?>" alt="<?= htmlspecialchars(Lang::personName((string) $dean['dean_name'])) ?>" style="width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid #cbd5e1;flex-shrink:0;">
+                                    <?php else: ?>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <?php endif; ?>
                                     <?= htmlspecialchars(Lang::personName((string) $dean['dean_name'])) ?>
                                 </span>
                             </div>
@@ -874,7 +878,12 @@ $homeOfficeLabels = [
                             </div>
                             <div class="admin-meta-info">
                                 <span class="admin-role-badge"><?= htmlspecialchars(__t($supMeta['ar'], $supMeta['en'])) ?> &bull; <?= htmlspecialchars(Lang::term((string) ($admin['role_title'] ?? 'مدير الإدارة'))) ?></span>
-                                <strong class="admin-manager-name"><?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?></strong>
+                                <strong class="admin-manager-name" style="display:inline-flex;align-items:center;gap:6px;">
+                                    <?php if (!empty($admin['manager_photo'])): ?>
+                                        <img src="<?= htmlspecialchars((string) $admin['manager_photo']) ?>" alt="<?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?>" style="width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid #cbd5e1;flex-shrink:0;">
+                                    <?php endif; ?>
+                                    <span><?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?></span>
+                                </strong>
                             </div>
                         </div>
 

@@ -198,11 +198,14 @@ final class AdminController extends Controller
             $this->redirect('/admin?tab=administrations');
         }
 
+        $managerPhoto = $this->resolveCollegeImage('manager_photo_upload', 'manager_photo', '');
+
         $this->storage->addAdministration([
             'college_slug' => (string) $user['college_slug'],
             'supervisor_office' => 'president',
             'name' => $name,
             'manager_name' => $this->input('manager_name'),
+            'manager_photo' => $managerPhoto,
             'role_title' => $this->input('role_title', 'مسؤول الوحدة'),
             'icon' => $this->input('icon', '🏢'),
             'description' => $this->input('description'),
@@ -229,9 +232,24 @@ final class AdminController extends Controller
             $this->redirect('/admin?tab=administrations');
         }
 
+        $existingUnit = $this->storage->getAdministrationById($id);
+        $currentPhoto = ($existingUnit !== null && ($existingUnit['college_slug'] ?? '') === $user['college_slug'])
+            ? (string) ($existingUnit['manager_photo'] ?? '')
+            : '';
+        $uploadedPhoto = $this->handleImageUpload('manager_photo_upload');
+        if ($uploadedPhoto !== null) {
+            $managerPhoto = $uploadedPhoto;
+        } else {
+            $submittedPhoto = trim($this->input('manager_photo'));
+            $managerPhoto = $submittedPhoto === ''
+                ? ''
+                : ($this->isSafeImageReference($submittedPhoto) ? $submittedPhoto : $currentPhoto);
+        }
+
         $this->storage->updateCollegeAdministration($id, (string) $user['college_slug'], [
             'name' => $name,
             'manager_name' => $this->input('manager_name'),
+            'manager_photo' => $managerPhoto,
             'role_title' => $this->input('role_title', 'مسؤول الوحدة'),
             'icon' => $this->input('icon', '🏢'),
             'description' => $this->input('description'),
