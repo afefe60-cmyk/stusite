@@ -31,9 +31,13 @@ $deanshipDeanDisplay = Lang::personName((string) ($deanship['dean_name'] ?? ''))
                 <div class="deanship-lead-badge-strip">
                     <div class="lead-pill">
                         <?php if (!empty($deanship['dean_photo'])): ?>
-                            <img src="<?= htmlspecialchars((string) $deanship['dean_photo']) ?>" alt="<?= htmlspecialchars($deanshipDeanDisplay) ?>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid rgba(255,255,255,0.8);">
+                            <div style="width:52px;height:52px;border-radius:14px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#082B4C,#0086BF);color:#fff;display:flex;align-items:center;justify-content:center;">
+                                <img src="<?= htmlspecialchars((string) $deanship['dean_photo']) ?>" alt="<?= htmlspecialchars($deanshipDeanDisplay) ?>" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;">
+                            </div>
                         <?php else: ?>
-                            <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <div style="width:52px;height:52px;border-radius:14px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#082B4C,#0086BF);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.45rem;">
+                                <span>🎓</span>
+                            </div>
                         <?php endif; ?>
                         <span><?= htmlspecialchars(__t('العميد:', 'Dean:')) ?> <strong><?= htmlspecialchars($deanshipDeanDisplay) ?></strong></span>
                     </div>
@@ -67,13 +71,8 @@ $deanshipDeanDisplay = Lang::personName((string) ($deanship['dean_name'] ?? ''))
                 <div class="deanship-section-box deanship-dean-quote-box">
                     <div class="quote-header">
                         <div class="quote-dean-badge">
-                            <?php if (!empty($deanship['dean_photo'])): ?>
-                                <img src="<?= htmlspecialchars((string) $deanship['dean_photo']) ?>" alt="<?= htmlspecialchars($deanshipDeanDisplay) ?>" style="width:100px;height:100px;border-radius:50%;object-fit:cover;object-position:center 20%;border:3px solid #0086BF;flex-shrink:0;">
-                            <?php else: ?>
-                                <span class="dean-avatar-letter" style="width:100px;height:100px;font-size:2.5rem;"><?= mb_substr((string) $deanship['dean_name'], 0, 1) ?></span>
-                            <?php endif; ?>
                             <div>
-                                <strong><?= htmlspecialchars(__t('كلمة عمادة الكيان', 'Dean’s Word')) ?></strong>
+                                <strong><?= htmlspecialchars(__t('كلمة عمادة الكيان', 'Dean's Word')) ?></strong>
                                 <small><?= htmlspecialchars((string) $deanship['dean_name']) ?></small>
                             </div>
                         </div>
