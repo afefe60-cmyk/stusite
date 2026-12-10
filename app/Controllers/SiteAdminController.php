@@ -41,6 +41,7 @@ final class SiteAdminController extends Controller
             $colleges = $this->storage->getCollegesList();
         } elseif ($activeTab === 'deanships') {
             $deanships = $this->storage->getDeanships();
+            $allAdministrations = $this->storage->getAllAdministrations();
         } elseif ($activeTab === 'administrations') {
             $administrations = $this->storage->getUniversityAdministrations();
             $leadership = $this->storage->getLeadership();
@@ -67,6 +68,7 @@ final class SiteAdminController extends Controller
             'siteSettings' => $siteSettings,
             'colleges' => $colleges,
             'deanships' => $deanships,
+            'allAdministrations' => $allAdministrations ?? [],
             'administrations' => $administrations,
             'leadership' => $leadership,
             'facultyMembers' => $facultyMembers,
@@ -676,6 +678,7 @@ final class SiteAdminController extends Controller
 
         $this->storage->addAdministration([
             'college_slug' => '',
+            'deanship_slug' => $this->input('deanship_slug'),
             'supervisor_office' => $supervisorOffice,
             'name' => $name,
             'manager_name' => $this->input('manager_name'),
@@ -711,6 +714,7 @@ final class SiteAdminController extends Controller
 
         $this->storage->updateAdministration($id, [
             'college_slug' => '',
+            'deanship_slug' => $this->input('deanship_slug'),
             'supervisor_office' => $supervisorOffice,
             'name' => $name,
             'manager_name' => $this->input('manager_name'),
@@ -744,6 +748,93 @@ final class SiteAdminController extends Controller
         $this->storage->deleteAdministration($id);
         Session::flash('message', 'تم حذف الإدارة بنجاح.');
         $this->redirect('/site-admin?tab=administrations');
+    }
+
+    // =========================================================================
+    // DEANSHIP ADMINISTRATIONS CRUD (إدارة الإدارات التابعة للعمادات)
+    // =========================================================================
+    public function createDeanshipAdministration(): void
+    {
+        $this->validateCsrf();
+        Auth::requireRole('site_admin');
+
+        $name = trim($this->input('name'));
+        $deanshipSlug = trim($this->input('deanship_slug'));
+
+        if ($name === '' || $deanshipSlug === '') {
+            Session::flash('error', 'يرجى إدخال اسم الإدارة واختيار العمادة التابعة.');
+            $this->redirect('/site-admin?tab=deanships');
+        }
+
+        $this->storage->addAdministration([
+            'college_slug' => '',
+            'deanship_slug' => $deanshipSlug,
+            'supervisor_office' => 'president',
+            'name' => $name,
+            'manager_name' => $this->input('manager_name'),
+            'manager_photo' => $this->resolvePhotoInput('manager_photo_upload', 'manager_photo', 'current_manager_photo', 'deanship-administrations', 'dean_'),
+            'role_title' => $this->input('role_title', 'مدير الإدارة'),
+            'icon' => $this->input('icon', '🏛️'),
+            'description' => $this->input('description'),
+            'contact_info' => '',
+            'vision' => $this->input('vision'),
+            'office_hours' => $this->input('office_hours'),
+            'email' => $this->input('email'),
+            'phone' => $this->input('phone'),
+            'location' => $this->input('location'),
+        ]);
+
+        Session::flash('message', 'تمت إضافة الإدارة التابعة للعمادة بنجاح.');
+        $this->redirect('/site-admin?tab=deanships');
+    }
+
+    public function updateDeanshipAdministration(): void
+    {
+        $this->validateCsrf();
+        Auth::requireRole('site_admin');
+
+        $id = (int) $this->input('id');
+        $deanshipSlug = trim($this->input('deanship_slug'));
+        $name = trim($this->input('name'));
+
+        if ($id <= 0 || $name === '' || $deanshipSlug === '') {
+            Session::flash('error', 'بيانات الإدارة غير صحيحة.');
+            $this->redirect('/site-admin?tab=deanships');
+        }
+
+        $this->storage->updateDeanshipAdministration($id, $deanshipSlug, [
+            'name' => $name,
+            'manager_name' => $this->input('manager_name'),
+            'manager_photo' => $this->resolvePhotoInput('manager_photo_upload', 'manager_photo', 'current_manager_photo', 'deanship-administrations', 'dean_'),
+            'role_title' => $this->input('role_title', 'مدير الإدارة'),
+            'icon' => $this->input('icon', '🏛️'),
+            'description' => $this->input('description'),
+            'vision' => $this->input('vision'),
+            'office_hours' => $this->input('office_hours'),
+            'email' => $this->input('email'),
+            'phone' => $this->input('phone'),
+            'location' => $this->input('location'),
+        ]);
+
+        Session::flash('message', 'تم تحديث بيانات الإدارة التابعة للعمادة بنجاح.');
+        $this->redirect('/site-admin?tab=deanships');
+    }
+
+    public function deleteDeanshipAdministration(): void
+    {
+        $this->validateCsrf();
+        Auth::requireRole('site_admin');
+
+        $id = (int) $this->input('id');
+        $deanshipSlug = trim($this->input('deanship_slug'));
+        if ($id <= 0 || $deanshipSlug === '') {
+            Session::flash('error', 'معرف الإدارة أو العمادة غير صحيح.');
+            $this->redirect('/site-admin?tab=deanships');
+        }
+
+        $this->storage->deleteDeanshipAdministration($id, $deanshipSlug);
+        Session::flash('message', 'تم حذف الإدارة التابعة للعمادة بنجاح.');
+        $this->redirect('/site-admin?tab=deanships');
     }
 
     // =========================================================================

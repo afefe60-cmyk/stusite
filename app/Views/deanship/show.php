@@ -31,9 +31,9 @@ $deanshipDeanDisplay = Lang::personName((string) ($deanship['dean_name'] ?? ''))
                 <div class="deanship-lead-badge-strip">
                     <div class="lead-pill">
                         <?php if (!empty($deanship['dean_photo'])): ?>
-                            <img src="<?= htmlspecialchars((string) $deanship['dean_photo']) ?>" alt="<?= htmlspecialchars($deanshipDeanDisplay) ?>" style="width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid rgba(255,255,255,0.6);">
+                            <img src="<?= htmlspecialchars((string) $deanship['dean_photo']) ?>" alt="<?= htmlspecialchars($deanshipDeanDisplay) ?>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid rgba(255,255,255,0.8);">
                         <?php else: ?>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                         <?php endif; ?>
                         <span><?= htmlspecialchars(__t('العميد:', 'Dean:')) ?> <strong><?= htmlspecialchars($deanshipDeanDisplay) ?></strong></span>
                     </div>
@@ -68,9 +68,9 @@ $deanshipDeanDisplay = Lang::personName((string) ($deanship['dean_name'] ?? ''))
                     <div class="quote-header">
                         <div class="quote-dean-badge">
                             <?php if (!empty($deanship['dean_photo'])): ?>
-                                <img src="<?= htmlspecialchars((string) $deanship['dean_photo']) ?>" alt="<?= htmlspecialchars($deanshipDeanDisplay) ?>" style="width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid #0086BF;flex-shrink:0;">
+                                <img src="<?= htmlspecialchars((string) $deanship['dean_photo']) ?>" alt="<?= htmlspecialchars($deanshipDeanDisplay) ?>" style="width:100px;height:100px;border-radius:50%;object-fit:cover;object-position:center 20%;border:3px solid #0086BF;flex-shrink:0;">
                             <?php else: ?>
-                                <span class="dean-avatar-letter"><?= mb_substr((string) $deanship['dean_name'], 0, 1) ?></span>
+                                <span class="dean-avatar-letter" style="width:100px;height:100px;font-size:2.5rem;"><?= mb_substr((string) $deanship['dean_name'], 0, 1) ?></span>
                             <?php endif; ?>
                             <div>
                                 <strong><?= htmlspecialchars(__t('كلمة عمادة الكيان', 'Dean’s Word')) ?></strong>
@@ -144,7 +144,35 @@ $deanshipDeanDisplay = Lang::personName((string) ($deanship['dean_name'] ?? ''))
                 </div>
             <?php endif; ?>
 
-            <!-- 5. Electronic Services & Downloads -->
+            <!-- 5. Affiliated Administrations -->
+            <?php if (!empty($administrations) && is_array($administrations)): ?>
+                <div class="deanship-section-box">
+                    <h2 class="section-subheading"><?= htmlspecialchars(__t('الإدارات التابعة للعمادة', 'Affiliated Administrations')) ?></h2>
+                    <div class="units-cards-grid">
+                        <?php foreach ($administrations as $admin): ?>
+                            <div class="unit-detail-card">
+                                <div class="unit-card-top">
+                                    <span class="unit-badge" style="background:#e8f0fe;color:#0b5daa;border-color:#bfdbfe;"><?= htmlspecialchars(__t('إدارة تابعة', 'Affiliated Administration')) ?></span>
+                                    <h4><?= htmlspecialchars((string) ($admin['name'] ?? '')) ?></h4>
+                                </div>
+                                <?php if (!empty($admin['manager_name'])): ?>
+                                    <div class="unit-head-row" style="align-items:center;gap:8px;">
+                                        <?php if (!empty($admin['manager_photo'])): ?>
+                                            <img src="<?= htmlspecialchars((string) $admin['manager_photo']) ?>" alt="<?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?>" style="width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid #cbd5e1;">
+                                        <?php else: ?>
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                        <?php endif; ?>
+                                        <span><?= htmlspecialchars(__t('المدير:', 'Manager:')) ?> <strong><?= htmlspecialchars(Lang::personName((string) $admin['manager_name'])) ?></strong></span>
+                                    </div>
+                                <?php endif; ?>
+                                <p class="unit-desc"><?= htmlspecialchars((string) ($admin['description'] ?? '')) ?></p>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <!-- 6. Electronic Services & Downloads -->
             <?php if (!empty($services) && is_array($services)): ?>
                 <div class="deanship-section-box">
                     <h2 class="section-subheading"><?= htmlspecialchars(__t('دليل الخدمات والنماذج الطلابية', 'Services & Student Forms')) ?></h2>

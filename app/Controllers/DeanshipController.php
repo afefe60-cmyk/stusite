@@ -24,10 +24,12 @@ final class DeanshipController extends Controller
         }
 
         $allDeanships = $this->storage->getDeanships();
+        $administrations = $this->storage->getDeanshipAdministrations($slug);
 
         $this->render('deanship/show', [
             'deanship' => $deanship,
             'allDeanships' => $allDeanships,
+            'administrations' => $administrations,
         ]);
     }
 }

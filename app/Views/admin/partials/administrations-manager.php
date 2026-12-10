@@ -213,6 +213,17 @@
                                             </select>
                                         </label>
                                         <label>
+                                            <span>التبعية للعمادة (اختياري)</span>
+                                            <select name="deanship_slug">
+                                                <option value="">-- لا توجد --</option>
+                                                <?php foreach (($deanships ?? []) as $d): ?>
+                                                    <option value="<?= htmlspecialchars($d['slug']) ?>" <?= (isset($a['deanship_slug']) && $a['deanship_slug'] === $d['slug']) ? 'selected' : '' ?>>
+                                                        <?= htmlspecialchars($d['name']) ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </label>
+                                        <label>
                                             <span>اسم المدير / المشرف</span>
                                             <input type="text" name="manager_name" value="<?= htmlspecialchars($a['manager_name'] ?? '') ?>" placeholder="أ. الاسم">
                                         </label>
@@ -289,6 +300,15 @@
                             <select name="supervisor_office" required>
                                 <?php foreach ($officeMeta as $oKey => $oInfo): ?>
                                     <option value="<?= htmlspecialchars($oKey) ?>"><?= htmlspecialchars($oInfo['badge']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                        <label>
+                            <span>التبعية للعمادة (اختياري)</span>
+                            <select name="deanship_slug">
+                                <option value="">-- لا توجد --</option>
+                                <?php foreach (($deanships ?? []) as $d): ?>
+                                    <option value="<?= htmlspecialchars($d['slug']) ?>"><?= htmlspecialchars($d['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </label>

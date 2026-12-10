@@ -380,6 +380,7 @@ final class Storage
     public function getDeanships(): array { return $this->directory()->getDeanships(); }
     public function getUniversityAdministrations(): array { return $this->directory()->getUniversityAdministrations(); }
     public function getCollegeAdministrations(string $collegeSlug): array { return $this->directory()->getCollegeAdministrations($collegeSlug); }
+    public function getDeanshipAdministrations(string $deanshipSlug): array { return $this->directory()->getDeanshipAdministrations($deanshipSlug); }
     public function getCollegeFaculty(string $collegeSlug): array { return $this->directory()->getCollegeFaculty($collegeSlug); }
     public function getDeanshipBySlug(string $slug): ?array { return $this->directory()->getDeanshipBySlug($slug); }
     public function getAdministrationById(int $id): ?array { return $this->directory()->getAdministrationById($id); }
@@ -397,6 +398,8 @@ final class Storage
     public function deleteAdministration(int $id): void { $this->directory()->deleteAdministration($id); $this->cache = null; }
     public function updateCollegeAdministration(int $id, string $collegeSlug, array $data): void { $this->directory()->updateCollegeAdministration($id, $collegeSlug, $data); $this->cache = null; }
     public function deleteCollegeAdministration(int $id, string $collegeSlug): void { $this->directory()->deleteCollegeAdministration($id, $collegeSlug); $this->cache = null; }
+    public function updateDeanshipAdministration(int $id, string $deanshipSlug, array $data): void { $this->directory()->updateDeanshipAdministration($id, $deanshipSlug, $data); $this->cache = null; }
+    public function deleteDeanshipAdministration(int $id, string $deanshipSlug): void { $this->directory()->deleteDeanshipAdministration($id, $deanshipSlug); $this->cache = null; }
     public function getLeadership(): array { return $this->directory()->getLeadership(); }
     public function saveLeadershipOffice(string $officeKey, array $data): void { $this->directory()->saveLeadershipOffice($officeKey, $data); $this->cache = null; }
 

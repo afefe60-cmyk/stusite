@@ -5,6 +5,8 @@ declare(strict_types=1);
 final class Database
 {
     private ?PDO $pdo = null;
+    private const SCHEMA_VERSION_FILE = __DIR__ . '/../../storage/.schema_version';
+    private const CURRENT_SCHEMA_VERSION = 11;
 
     public function __construct(private array $config)
     {
@@ -45,6 +47,11 @@ final class Database
 
     public function initializeSchema(): void
     {
+        $currentVersion = $this->getSchemaVersion();
+        if ($currentVersion < self::CURRENT_SCHEMA_VERSION) {
+            $this->runMigrations($currentVersion);
+        }
+
         $this->pdo()->exec(
             'CREATE TABLE IF NOT EXISTS site_sections (
                 section_key VARCHAR(100) NOT NULL PRIMARY KEY,
@@ -251,6 +258,7 @@ final class Database
             $existingAdminCols = $this->pdo()->query('SHOW COLUMNS FROM administrations')->fetchAll(PDO::FETCH_COLUMN);
             $adminColsToAdd = [
                 'supervisor_office' => 'VARCHAR(40) NOT NULL DEFAULT "president" AFTER college_slug',
+                'deanship_slug' => 'VARCHAR(191) NULL AFTER college_slug',
                 'manager_photo' => 'TEXT NULL AFTER manager_name',
                 'vision' => 'TEXT NULL',
                 'responsibilities_json' => 'TEXT NULL',
@@ -390,5 +398,46 @@ final class Database
                 INDEX idx_log_time (verified_at)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
+    }
+
+    private function getSchemaVersion(): int
+    {
+        if (!is_file(self::SCHEMA_VERSION_FILE)) {
+            return 0;
+        }
+        $version = (int) trim(file_get_contents(self::SCHEMA_VERSION_FILE));
+        return $version;
+    }
+
+    private function setSchemaVersion(int $version): void
+    {
+        file_put_contents(self::SCHEMA_VERSION_FILE, (string) $version);
+    }
+
+    private function runMigrations(int $fromVersion): void
+    {
+        for ($v = $fromVersion + 1; $v <= self::CURRENT_SCHEMA_VERSION; $v++) {
+            $this->runMigration($v);
+        }
+        $this->setSchemaVersion(self::CURRENT_SCHEMA_VERSION);
+    }
+
+    private function runMigration(int $version): void
+    {
+        $pdo = $this->pdo();
+        try {
+            switch ($version) {
+                case 11:
+                    // Add deanship_slug column to administrations table
+                    $existingCols = $pdo->query('SHOW COLUMNS FROM administrations')->fetchAll(PDO::FETCH_COLUMN);
+                    if (!in_array('deanship_slug', $existingCols, true)) {
+                        $pdo->exec("ALTER TABLE administrations ADD COLUMN deanship_slug VARCHAR(191) NULL AFTER college_slug");
+                    }
+                    break;
+            }
+        } catch (Throwable $e) {
+            // Log error but continue
+            error_log("Migration v{$version} failed: " . $e->getMessage());
+        }
     }
 }

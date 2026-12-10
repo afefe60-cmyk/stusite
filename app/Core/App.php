@@ -142,6 +142,11 @@ final class App
         $router->post('/site-admin/deanships/update', [SiteAdminController::class, 'updateDeanship']);
         $router->post('/site-admin/deanships/delete', [SiteAdminController::class, 'deleteDeanship']);
 
+        // Deanship Administrations Management Routes
+        $router->post('/site-admin/deanship-administrations/create', [SiteAdminController::class, 'createDeanshipAdministration']);
+        $router->post('/site-admin/deanship-administrations/update', [SiteAdminController::class, 'updateDeanshipAdministration']);
+        $router->post('/site-admin/deanship-administrations/delete', [SiteAdminController::class, 'deleteDeanshipAdministration']);
+
         // Administrations & Leadership Management Routes
         $router->post('/site-admin/leadership/update', [SiteAdminController::class, 'updateLeadership']);
         $router->post('/site-admin/administrations/create', [SiteAdminController::class, 'createAdministration']);

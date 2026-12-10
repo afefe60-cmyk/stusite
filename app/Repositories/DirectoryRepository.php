@@ -67,6 +67,15 @@ final class DirectoryRepository
         return is_array($rows) ? $rows : [];
     }
 
+    public function getDeanshipAdministrations(string $deanshipSlug): array
+    {
+        $stmt = $this->database->pdo()->prepare('SELECT * FROM administrations WHERE deanship_slug = :slug ORDER BY id ASC');
+        $stmt->execute(['slug' => $deanshipSlug]);
+        $rows = $stmt->fetchAll();
+
+        return is_array($rows) ? $rows : [];
+    }
+
     public function getCollegeFaculty(string $collegeSlug): array
     {
         $stmt = $this->database->pdo()->prepare('SELECT * FROM faculty_members WHERE college_slug = :slug ORDER BY id ASC');
@@ -192,11 +201,12 @@ final class DirectoryRepository
     public function addAdministration(array $data): int
     {
         $stmt = $this->database->pdo()->prepare(
-            'INSERT INTO administrations (college_slug, supervisor_office, name, manager_name, manager_photo, role_title, icon, description, contact_info, vision, office_hours, email, phone, location)
-             VALUES (:college_slug, :supervisor_office, :name, :manager_name, :manager_photo, :role_title, :icon, :description, :contact_info, :vision, :office_hours, :email, :phone, :location)'
+            'INSERT INTO administrations (college_slug, deanship_slug, supervisor_office, name, manager_name, manager_photo, role_title, icon, description, contact_info, vision, office_hours, email, phone, location)
+             VALUES (:college_slug, :deanship_slug, :supervisor_office, :name, :manager_name, :manager_photo, :role_title, :icon, :description, :contact_info, :vision, :office_hours, :email, :phone, :location)'
         );
         $stmt->execute([
             'college_slug' => $data['college_slug'] ?? '',
+            'deanship_slug' => $data['deanship_slug'] ?? null,
             'supervisor_office' => $this->normalizeSupervisorOffice((string) ($data['supervisor_office'] ?? 'president')),
             'name' => $data['name'],
             'manager_name' => $data['manager_name'],
@@ -220,6 +230,7 @@ final class DirectoryRepository
         $stmt = $this->database->pdo()->prepare(
             'UPDATE administrations
              SET college_slug = :college_slug,
+                 deanship_slug = :deanship_slug,
                  supervisor_office = :supervisor_office,
                  name = :name,
                  manager_name = :manager_name,
@@ -238,6 +249,7 @@ final class DirectoryRepository
         $stmt->execute([
             'id' => $id,
             'college_slug' => $data['college_slug'] ?? '',
+            'deanship_slug' => $data['deanship_slug'] ?? null,
             'supervisor_office' => $this->normalizeSupervisorOffice((string) ($data['supervisor_office'] ?? 'president')),
             'name' => $data['name'],
             'manager_name' => $data['manager_name'],
@@ -288,12 +300,55 @@ final class DirectoryRepository
         ]);
     }
 
+    public function updateDeanshipAdministration(int $id, string $deanshipSlug, array $data): void
+    {
+        $stmt = $this->database->pdo()->prepare(
+            'UPDATE administrations
+             SET name = :name,
+                 manager_name = :manager_name,
+                 manager_photo = :manager_photo,
+                 role_title = :role_title,
+                 icon = :icon,
+                 description = :description,
+                 vision = :vision,
+                 office_hours = :office_hours,
+                 email = :email,
+                 phone = :phone,
+                 location = :location
+             WHERE id = :id AND deanship_slug = :deanship_slug'
+        );
+        $stmt->execute([
+            'id' => $id,
+            'deanship_slug' => $deanshipSlug,
+            'name' => $data['name'],
+            'manager_name' => $data['manager_name'],
+            'manager_photo' => $data['manager_photo'] ?? null,
+            'role_title' => !empty($data['role_title']) ? $data['role_title'] : 'مسؤول الوحدة',
+            'icon' => !empty($data['icon']) ? $data['icon'] : '🏢',
+            'description' => $data['description'],
+            'vision' => $data['vision'] ?? null,
+            'office_hours' => $data['office_hours'] ?? null,
+            'email' => $data['email'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'location' => $data['location'] ?? null,
+        ]);
+    }
+
     public function deleteCollegeAdministration(int $id, string $collegeSlug): void
     {
         $stmt = $this->database->pdo()->prepare('DELETE FROM administrations WHERE id = :id AND college_slug = :college_slug');
         $stmt->execute([
             'id' => $id,
             'college_slug' => $collegeSlug,
+        ]);
+    }
+
+    public function deleteDeanshipAdministration(int $id, string $deanshipSlug): void
+    {
+        $stmt = $this->database->pdo()->prepare('DELETE FROM administrations WHERE id = :id AND deanship_slug = :deanship_slug');
+        $stmt->execute([
+            'id' => $id,
+            'deanship_slug' => $deanshipSlug,
         ]);
     }
 
