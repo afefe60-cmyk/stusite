@@ -10,6 +10,21 @@ $deanshipDeanDisplay = Lang::personName((string) ($deanship['dean_name'] ?? ''))
 
 <style>
 /* Responsive Design for Deanship Page */
+@media (max-width: 1024px) {
+    /* Tablet: 2 columns for grids */
+    .deanship-duties-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    
+    .units-cards-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    
+    .services-list-container {
+        grid-template-columns: 1fr !important;
+    }
+}
+
 @media (max-width: 768px) {
     .deanship-top-section-grid {
         grid-template-columns: 1fr !important;
@@ -76,6 +91,38 @@ $deanshipDeanDisplay = Lang::personName((string) ($deanship['dean_name'] ?? ''))
     .dean-message-mobile p {
         text-align: center !important;
     }
+    
+    /* Mobile: 1 column for all grids */
+    .deanship-duties-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+    }
+    
+    .units-cards-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+    }
+    
+    .services-list-container {
+        grid-template-columns: 1fr !important;
+    }
+    
+    /* Reduce padding on mobile */
+    .deanship-section-box {
+        padding: 1rem !important;
+    }
+    
+    /* Manager photo size on mobile */
+    .unit-head-row img {
+        width: 35px !important;
+        height: 35px !important;
+    }
+    
+    /* Icon size on mobile */
+    .unit-head-row svg {
+        width: 16px !important;
+        height: 16px !important;
+    }
 }
 
 @media (max-width: 480px) {
@@ -110,6 +157,53 @@ $deanshipDeanDisplay = Lang::personName((string) ($deanship['dean_name'] ?? ''))
     .deanship-dean-photo {
         width: 45px !important;
         height: 45px !important;
+    }
+    
+    /* Smaller padding on small mobile */
+    .deanship-top-section {
+        padding: 0.5rem 0 !important;
+    }
+    
+    .deanship-dean-card {
+        padding: 0.75rem !important;
+    }
+    
+    .deanship-contact-card {
+        padding: 0.75rem !important;
+    }
+    
+    .deanship-vision-card {
+        padding: 0.75rem !important;
+    }
+    
+    .deanship-section-box {
+        padding: 0.75rem !important;
+    }
+    
+    /* Smaller gaps on small mobile */
+    .deanship-top-section-grid {
+        gap: 0.75rem !important;
+    }
+    
+    /* Smaller fonts on small mobile */
+    .section-subheading {
+        font-size: 1rem !important;
+    }
+    
+    /* Manager photo smaller on small mobile */
+    .unit-head-row img {
+        width: 30px !important;
+        height: 30px !important;
+    }
+    
+    /* Contact list items smaller padding */
+    .deanship-contact-card li {
+        padding: 0.25rem 0 !important;
+    }
+    
+    /* Other deanships links smaller padding */
+    .deanship-contact-card a {
+        padding: 0.25rem 0.4rem !important;
     }
 }
 </style>
